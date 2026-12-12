@@ -355,9 +355,26 @@ function lookupOrder(PDO $pdo, int $idDH, string $sdtKhach): ?array
     return $order;
 }
 
-function getAllMenus(PDO $pdo): array
+function getAllMenus(PDO $pdo, ?string $viTri = null, bool $onlyActive = false): array
 {
-    $stmt = $pdo->query("SELECT ID, ID_Cha, TenMenu, MoTa, url FROM Menu ORDER BY ID ASC");
+    $where = [];
+    $params = [];
+
+    if ($viTri !== null && $viTri !== '') {
+        $where[] = 'ViTri = ?';
+        $params[] = $viTri;
+    }
+    if ($onlyActive) {
+        $where[] = 'TrangThai = 1';
+    }
+
+    $whereSql = count($where) > 0 ? ('WHERE ' . implode(' AND ', $where)) : '';
+    $sql = "SELECT ID, ID_Cha, TenMenu, MoTa, url, MaQuyen, ViTri, ThuTu, TrangThai
+            FROM Menu
+            {$whereSql}
+            ORDER BY ThuTu ASC, ID ASC";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
     return $stmt->fetchAll();
 }
 

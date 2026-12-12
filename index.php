@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/config/auth.php';
 require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/config/permission.php';
 require_once __DIR__ . '/functions/helpers.php';
 require_once __DIR__ . '/functions/menu_functions.php';
 require_once __DIR__ . '/functions/business_functions.php';
@@ -22,12 +23,26 @@ $pages = [
     'cart' => 'pages/cart.php',
     'checkout' => 'pages/checkout.php',
     'order_lookup' => 'pages/order_lookup.php',
+    'login' => 'pages/login.php',
+    'register' => 'pages/register.php',
+    'profile' => 'pages/profile.php',
 ];
 
 $page = $_GET['page'] ?? 'home';
 if (!is_string($page) || !isset($pages[$page])) {
     http_response_code(404);
     $page = 'not_found';
+}
+
+// Bảo vệ trang cá nhân trước khi xuất HTML (Lab 10 / TX06)
+if ($page === 'profile' && !isLoggedIn()) {
+    setFlash('error', 'Vui lòng đăng nhập để xem thông tin cá nhân.');
+    header('Location: index.php?page=login');
+    exit;
+}
+if (($page === 'login' || $page === 'register') && isLoggedIn()) {
+    header('Location: index.php?page=profile');
+    exit;
 }
 
 $pageTitles = [
@@ -37,6 +52,9 @@ $pageTitles = [
     'cart' => 'Giỏ hàng',
     'checkout' => 'Đặt hàng',
     'order_lookup' => 'Tra cứu đơn hàng',
+    'login' => 'Đăng nhập',
+    'register' => 'Đăng ký tài khoản',
+    'profile' => 'Thông tin cá nhân',
     'not_found' => 'Không tìm thấy trang',
 ];
 $pageTitle = ($pageTitles[$page] ?? 'Trang chủ') . ' — Tiệm hoa Hanamiao';
@@ -48,7 +66,7 @@ $productTypes = [];
 
 try {
     $pdo = getConnection();
-    $menus = getAllMenus($pdo);
+    $menus = getAllMenus($pdo, 'storefront', true);
     $productTypes = getActiveProductTypes($pdo);
 } catch (PDOException $exception) {
     error_log('[Hanamiao Storefront DB] ' . $exception->getMessage());

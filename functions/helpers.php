@@ -30,7 +30,9 @@ function formatDate(?string $datetime, string $format = 'd/m/Y H:i'): string
 
 function setFlash(string $type, string $message): void
 {
-    if (session_status() === PHP_SESSION_NONE) {
+    if (function_exists('initSession')) {
+        initSession();
+    } elseif (session_status() === PHP_SESSION_NONE) {
         session_start();
     }
     $_SESSION['flash'] = [
@@ -41,7 +43,9 @@ function setFlash(string $type, string $message): void
 
 function getFlash(): ?array
 {
-    if (session_status() === PHP_SESSION_NONE) {
+    if (function_exists('initSession')) {
+        initSession();
+    } elseif (session_status() === PHP_SESSION_NONE) {
         session_start();
     }
     if (!isset($_SESSION['flash']) || !is_array($_SESSION['flash'])) {

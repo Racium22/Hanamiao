@@ -8,10 +8,12 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../config/auth.php';
 require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../config/permission.php';
 require_once __DIR__ . '/../../functions/helpers.php';
 require_once __DIR__ . '/../../functions/business_functions.php';
 
 requireAdminLogin('../login.php');
+requirePermission('notification.view', null, '../index.php?page=dashboard');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../index.php?page=notifications');

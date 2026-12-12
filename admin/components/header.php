@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Đầu trang Admin độc lập + nút chuông & panel thông báo theo chuẩn overlay.md.
  */
 $adminName = $currentAdmin['TenND'] ?? 'Nhân viên';
-$adminRoleLabel = ($currentAdmin['Quyen'] ?? '') === 'admin' ? 'Quản trị viên' : 'Nhân viên';
+$adminRoleLabel = $currentAdmin['TenVaiTro'] ?? (($currentAdmin['MaVaiTro'] ?? '') === 'admin' ? 'Quản trị viên' : 'Nhân viên');
 $notiPreview = array_slice($adminNotifications ?? [], 0, 6);
 $unreadCount = (int)($unreadNotiCount ?? 0);
 $bellAria = $unreadCount > 0 ? ('Thông báo, ' . $unreadCount . ' chưa đọc') : 'Thông báo';
@@ -100,9 +100,9 @@ $bellAria = $unreadCount > 0 ? ('Thông báo, ' . $unreadCount . ' chưa đọc'
             </div>
 
             <a class="admin-btn admin-btn-outline admin-btn-sm" href="../index.php?page=home">Xem cửa hàng</a>
-            <div class="admin-user-chip">
+            <a class="admin-user-chip" href="index.php?page=profile" title="Thông tin cá nhân" style="text-decoration:none;color:inherit;">
                 <span class="admin-user-name"><?php echo h($adminName); ?></span>
                 <span class="admin-user-role"><?php echo h($adminRoleLabel); ?></span>
-            </div>
+            </a>
         </div>
     </header>

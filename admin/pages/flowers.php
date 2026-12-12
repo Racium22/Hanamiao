@@ -11,6 +11,16 @@ $flowerTypes = [];
 $editFlower = null;
 $editId = isset($_GET['edit']) ? (int)$_GET['edit'] : 0;
 
+$canFlowerCreate = hasPermission('flower.create', $pdo);
+$canFlowerUpdate = hasPermission('flower.update', $pdo);
+$canFlowerDelete = hasPermission('flower.delete', $pdo);
+$canImportManage = hasPermission('import.manage', $pdo);
+$canWastageManage = hasPermission('wastage.manage', $pdo);
+
+if ($editId > 0 && !$canFlowerUpdate) {
+    renderForbiddenAndExit('Tài khoản của bạn không có quyền "flower.update" để chỉnh sửa hoa nguyên liệu.', 'index.php?page=flowers');
+}
+
 if ($pdo instanceof PDO) {
     try {
         $flowerTypes = $pdo->query('SELECT ID_LH, TenLH FROM LoaiHoa WHERE TrangThai = 1 ORDER BY TenLH ASC')->fetchAll();
@@ -39,8 +49,16 @@ if ($pdo instanceof PDO) {
         <p class="admin-page-subtitle">Theo dõi số lượng bông tồn kho; nhập thêm hoặc ghi hao hụt ở phân hệ tương ứng để đồng bộ tồn.</p>
     </div>
     <div class="admin-page-actions">
-        <a class="admin-btn admin-btn-outline" href="index.php?page=imports">Nhập thêm hoa</a>
-        <a class="admin-btn admin-btn-outline" href="index.php?page=wastage">Ghi hao hụt</a>
+        <?php if ($canImportManage): ?>
+            <a class="admin-btn admin-btn-outline" href="index.php?page=imports">Nhập thêm hoa</a>
+        <?php else: ?>
+            <button type="button" class="admin-btn admin-btn-outline" disabled title="Chưa có quyền import.manage">Nhập thêm hoa</button>
+        <?php endif; ?>
+        <?php if ($canWastageManage): ?>
+            <a class="admin-btn admin-btn-outline" href="index.php?page=wastage">Ghi hao hụt</a>
+        <?php else: ?>
+            <button type="button" class="admin-btn admin-btn-outline" disabled title="Chưa có quyền wastage.manage">Ghi hao hụt</button>
+        <?php endif; ?>
     </div>
 </div>
 
@@ -118,7 +136,8 @@ if ($pdo instanceof PDO) {
                 <?php if ($editFlower): ?>
                     <a class="admin-btn admin-btn-outline" href="index.php?page=flowers">Hủy</a>
                 <?php endif; ?>
-                <button type="submit" class="admin-btn admin-btn-primary">
+                <?php $canSubmitFlower = $editFlower ? $canFlowerUpdate : $canFlowerCreate; ?>
+                <button type="submit" class="admin-btn admin-btn-primary"<?php echo $canSubmitFlower ? '' : ' disabled title="Chưa được cấp quyền ' . ($editFlower ? 'flower.update' : 'flower.create') . '"'; ?>>
                     <?php echo $editFlower ? 'Lưu thay đổi' : 'Thêm vào kho'; ?>
                 </button>
             </div>
@@ -175,15 +194,25 @@ if ($pdo instanceof PDO) {
                                 </td>
                                 <td class="text-right">
                                     <div class="admin-row-actions">
-                                        <a class="admin-btn admin-btn-outline admin-btn-sm" href="index.php?page=flowers&amp;edit=<?php echo $id; ?>">Sửa</a>
-                                        <form action="actions/flower_save.php" method="post">
-                                            <?php echo csrfInput(); ?>
-                                            <input type="hidden" name="action" value="toggle">
-                                            <input type="hidden" name="id_h" value="<?php echo $id; ?>">
-                                            <button type="submit" class="admin-btn <?php echo $active ? 'admin-btn-danger' : 'admin-btn-outline'; ?> admin-btn-sm">
+                                        <?php if ($canFlowerUpdate): ?>
+                                            <a class="admin-btn admin-btn-outline admin-btn-sm" href="index.php?page=flowers&amp;edit=<?php echo $id; ?>">Sửa</a>
+                                        <?php else: ?>
+                                            <button type="button" class="admin-btn admin-btn-outline admin-btn-sm" disabled title="Chưa có quyền flower.update">Sửa</button>
+                                        <?php endif; ?>
+                                        <?php if ($canFlowerDelete): ?>
+                                            <form action="actions/flower_save.php" method="post">
+                                                <?php echo csrfInput(); ?>
+                                                <input type="hidden" name="action" value="toggle">
+                                                <input type="hidden" name="id_h" value="<?php echo $id; ?>">
+                                                <button type="submit" class="admin-btn <?php echo $active ? 'admin-btn-danger' : 'admin-btn-outline'; ?> admin-btn-sm">
+                                                    <?php echo $active ? 'Ngừng' : 'Mở lại'; ?>
+                                                </button>
+                                            </form>
+                                        <?php else: ?>
+                                            <button type="button" class="admin-btn admin-btn-outline admin-btn-sm" disabled title="Chưa có quyền flower.delete">
                                                 <?php echo $active ? 'Ngừng' : 'Mở lại'; ?>
                                             </button>
-                                        </form>
+                                        <?php endif; ?>
                                     </div>
                                 </td>
                             </tr>

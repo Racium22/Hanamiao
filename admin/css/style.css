@@ -1384,3 +1384,24 @@ body.admin-body {
     flex-direction: column;
   }
 }
+
+
+/* RBAC 5 bảng: trạng thái Enable/Disable cho menu & nút thao tác thiếu quyền (Lab 11 / TX08) */
+.admin-nav-link.is-disabled,
+.admin-nav-heading.is-disabled,
+.admin-nav-sublabel.is-disabled {
+    color: #999999;
+    opacity: 0.55;
+    cursor: not-allowed;
+    pointer-events: none;
+    user-select: none;
+}
+.admin-nav-nested {
+    padding-left: 14px;
+}
+.admin-btn[disabled],
+.admin-btn.is-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+}

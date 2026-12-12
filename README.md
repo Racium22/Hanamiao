@@ -39,11 +39,11 @@ Hệ thống web quản lý tiệm hoa **Hanamiao** được xây dựng bằng 
 
 ---
 
-## 3. Cấu trúc Cơ sở dữ liệu (`hanamiao_db` — 15 bảng)
+## 3. Cấu trúc Cơ sở dữ liệu (`hanamiao_db` — 18 bảng, RBAC 5 bảng)
 
-Thiết kế chuẩn theo [`CSDLHanamiao.docx`](file:///e:/NAM4_HK1/Cong_nghe_web/tailieu/CSDLHanamiao.docx), chia thành 4 nhóm bảng liên kết chặt chẽ:
+Thiết kế chuẩn theo [`CSDLHanamiao_HieuChinh.docx`](file:///e:/NAM4_HK1/Cong_nghe_web/tailieu/CSDLHanamiao_HieuChinh.docx), chia thành 4 nhóm bảng liên kết chặt chẽ:
 
-1. **Hệ thống & Điều hướng:** `NguoiDung`, `Menu` (cấu trúc cây cha – con qua `ID_Cha`).
+1. **Hệ thống, Phân quyền RBAC 5 bảng & Điều hướng:** `VaiTro`, `Quyen`, `VaiTroQuyen`, `NguoiDung`, `Menu` (cấu trúc cây cha – con qua `ID_Cha`, gắn `MaQuyen`, `ViTri`, `ThuTu`, `TrangThai`).
 2. **Kho hoa nguyên liệu:** `NhaCungCap`, `LoaiHoa`, `Hoa`, `PhieuNhap`, `ChiTietPhieuNhap`, `HaoHut`, `ChiTietHaoHut`.
 3. **Sản phẩm & Định giá:** `LoaiSanPham`, `SanPham`, `ThanhPhanBo` (liên kết `SanPham` – `Hoa`), `LichSuGia` (giá theo `NgayBatDau` – `NgayKetThuc`).
 4. **Bán hàng:** `DonHang`, `ChiTietDonHang`.
@@ -78,9 +78,8 @@ C:\xampp\htdocs\Hanamiao
 
 ### Bước 3: Khởi tạo & Import Cơ sở dữ liệu
 1. Mở trình duyệt và truy cập: `http://localhost/phpmyadmin`
-2. Tạo hoặc chọn tab **Import**, chọn tệp `database/hanamiao_schema.sql` -> nhấn **Go** để tạo CSDL `hanamiao_db` cùng 15 bảng.
-3. Tiếp tục **Import** tệp `database/hanamiao_seed.sql` để nạp dữ liệu mẫu (hoa, sản phẩm, giá bán, menu, tài khoản quản trị).
-4. Kiểm tra trong `hanamiao_db` thấy đủ 15 bảng và dữ liệu mẫu ở bảng `Hoa`, `SanPham`, `NguoiDung`, `Menu`.
+2. Chọn tab **Import**, chọn tệp `database/hanamiao_export.sql` (gồm đủ 18 bảng + dữ liệu mẫu) **hoặc** chạy lần lượt `database/hanamiao_schema.sql` → `database/hanamiao_seed.sql` (nếu nâng cấp từ bản 15 bảng cũ thì chạy `database/hanamiao_migration_rbac.sql` → `database/hanamiao_seed.sql`).
+3. Kiểm tra trong `hanamiao_db` thấy đủ **18 bảng** (`VaiTro`, `Quyen`, `VaiTroQuyen`, `NguoiDung`, `Menu` và 13 bảng nghiệp vụ tiệm hoa).
 
 ### Bước 4: Kiểm tra cấu hình kết nối
 Mở tệp `config/database.php` và đối chiếu thông số máy cục bộ:
@@ -95,9 +94,11 @@ $password = ''; // Điền mật khẩu nếu MySQL máy bạn có đặt mật 
 ### Bước 5: Chạy thử trên trình duyệt
 - **Trang khách hàng (Storefront):** `http://localhost/Hanamiao/` *(nếu XAMPP đổi cổng Apache như cổng `8001`, truy cập `http://localhost:8001/Hanamiao/`)*
 - **Trang quản trị (Admin):** `http://localhost/Hanamiao/admin/` *(hoặc `http://localhost:8001/Hanamiao/admin/`)*
-  - Tài khoản mẫu trong `database/hanamiao_seed.sql`:
-    - Quản trị viên: `admin` / `admin123`
-    - Nhân viên: `nhanvien` / `nv123456`
+  - Tài khoản mẫu trong `database/hanamiao_seed.sql` (hỗ trợ đăng nhập bằng Tên đăng nhập hoặc Email):
+    - **Quản trị viên (`admin`):** `admin` / `admin123` (`admin@hanamiao.local`) — Toàn quyền & Ma trận phân quyền RBAC
+    - **Quản lý (`quanly`):** `quanly` / `ql123456` (`quanly@hanamiao.local`) — Nghiệp vụ + Báo cáo thống kê (`order.report`)
+    - **Nhân viên (`nhanvien`):** `nhanvien` / `nv123456` (`nhanvien@hanamiao.local`) — Vận hành đơn, xem SP/kho, nhập/hao hụt (minh họa Enable/Disable & 403)
+    - **Khách hàng (`khachhang`):** `khachhang` / `kh123456` (`khachhang@hanamiao.local`) — Đăng nhập Storefront & trang cá nhân `profile`
 
 ---
 

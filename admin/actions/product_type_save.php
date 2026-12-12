@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../config/auth.php';
 require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../config/permission.php';
 require_once __DIR__ . '/../../functions/helpers.php';
 
 requireAdminLogin('../login.php');
@@ -25,6 +26,14 @@ if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_toke
 
 $action = trim((string)($_POST['action'] ?? 'save'));
 $idLsp = filter_input(INPUT_POST, 'id_lsp', FILTER_VALIDATE_INT) ?: 0;
+
+if ($action === 'toggle') {
+    requirePermission('product.delete', null, '../index.php?page=product_types');
+} elseif ($idLsp > 0) {
+    requirePermission('product.update', null, '../index.php?page=product_types');
+} else {
+    requirePermission('product.create', null, '../index.php?page=product_types');
+}
 
 try {
     $pdo = getConnection();

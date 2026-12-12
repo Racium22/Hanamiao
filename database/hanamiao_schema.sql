@@ -1,7 +1,9 @@
 -- ============================================================================
 -- FILE: database/hanamiao_schema.sql
 -- Dự án: Xây dựng phần mềm quản lý tiệm hoa - Hanamiao
--- CSDL: hanamiao_db (15 bảng chuẩn theo CSDLHanamiao.docx)
+-- CSDL: hanamiao_db (18 bảng chuẩn theo CSDLHanamiao_HieuChinh.docx)
+--       Bao gồm 13 bảng nghiệp vụ tiệm hoa + 5 bảng mô hình RBAC
+--       (VaiTro, Quyen, VaiTroQuyen, NguoiDung, Menu)
 -- Engine: InnoDB | Charset: utf8mb4 / utf8mb4_unicode_ci
 -- ============================================================================
 
@@ -14,20 +16,53 @@ USE `hanamiao_db`;
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
--- 1. Người dùng (Quản trị viên, Nhân viên)
+-- 1. Vai trò (RBAC: admin, quanly, nhanvien, khachhang, guest)
+CREATE TABLE IF NOT EXISTS `VaiTro` (
+    `MaVaiTro` VARCHAR(30) NOT NULL,
+    `TenVaiTro` VARCHAR(100) NOT NULL,
+    `MoTa` VARCHAR(255) DEFAULT NULL,
+    PRIMARY KEY (`MaVaiTro`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 2. Danh mục quyền nghiệp vụ (RBAC: module.action và public)
+CREATE TABLE IF NOT EXISTS `Quyen` (
+    `MaQuyen` VARCHAR(60) NOT NULL,
+    `TenQuyen` VARCHAR(120) NOT NULL,
+    `MoTa` VARCHAR(255) DEFAULT NULL,
+    PRIMARY KEY (`MaQuyen`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 3. Bảng trung gian Vai trò - Quyền (khóa chính ghép chống cấp trùng)
+CREATE TABLE IF NOT EXISTS `VaiTroQuyen` (
+    `MaVaiTro` VARCHAR(30) NOT NULL,
+    `MaQuyen` VARCHAR(60) NOT NULL,
+    PRIMARY KEY (`MaVaiTro`, `MaQuyen`),
+    KEY `idx_vtq_quyen` (`MaQuyen`),
+    CONSTRAINT `fk_vtq_vaitro` FOREIGN KEY (`MaVaiTro`)
+        REFERENCES `VaiTro` (`MaVaiTro`) ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT `fk_vtq_quyen` FOREIGN KEY (`MaQuyen`)
+        REFERENCES `Quyen` (`MaQuyen`) ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 4. Người dùng (Quản trị viên, Quản lý, Nhân viên, Khách hàng thành viên)
 CREATE TABLE IF NOT EXISTS `NguoiDung` (
     `ID_ND` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `TenND` VARCHAR(120) NOT NULL,
     `TenDangNhap` VARCHAR(60) NOT NULL,
+    `Email` VARCHAR(150) NOT NULL,
     `MatKhau` VARCHAR(255) NOT NULL,
-    `Quyen` VARCHAR(30) NOT NULL DEFAULT 'nhanvien',
+    `MaVaiTro` VARCHAR(30) NOT NULL DEFAULT 'nhanvien',
     `TrangThai` TINYINT(1) NOT NULL DEFAULT 1,
+    `NgayTao` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`ID_ND`),
     UNIQUE KEY `uq_nguoidung_tendangnhap` (`TenDangNhap`),
-    KEY `idx_nguoidung_quyen` (`Quyen`, `TrangThai`)
+    UNIQUE KEY `uq_nguoidung_email` (`Email`),
+    KEY `idx_nguoidung_vaitro` (`MaVaiTro`, `TrangThai`),
+    CONSTRAINT `fk_nguoidung_vaitro` FOREIGN KEY (`MaVaiTro`)
+        REFERENCES `VaiTro` (`MaVaiTro`) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 2. Nhà cung cấp hoa tươi / phụ liệu
+-- 5. Nhà cung cấp hoa tươi / phụ liệu
 CREATE TABLE IF NOT EXISTS `NhaCungCap` (
     `ID_NCC` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `TenNCC` VARCHAR(150) NOT NULL,
@@ -38,7 +73,7 @@ CREATE TABLE IF NOT EXISTS `NhaCungCap` (
     KEY `idx_ncc_trangthai` (`TrangThai`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 3. Loại hoa nguyên liệu
+-- 6. Loại hoa nguyên liệu
 CREATE TABLE IF NOT EXISTS `LoaiHoa` (
     `ID_LH` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `TenLH` VARCHAR(100) NOT NULL,
@@ -47,7 +82,7 @@ CREATE TABLE IF NOT EXISTS `LoaiHoa` (
     KEY `idx_loaihoa_trangthai` (`TrangThai`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 4. Hoa nguyên liệu & Tồn kho theo bông/cành
+-- 7. Hoa nguyên liệu & Tồn kho theo bông/cành
 CREATE TABLE IF NOT EXISTS `Hoa` (
     `ID_H` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `TenHoa` VARCHAR(150) NOT NULL,
@@ -62,7 +97,7 @@ CREATE TABLE IF NOT EXISTS `Hoa` (
         REFERENCES `LoaiHoa` (`ID_LH`) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 5. Loại sản phẩm bán (Bó hoa, Giỏ hoa, Lẵng hoa...)
+-- 8. Loại sản phẩm bán (Bó hoa, Giỏ hoa, Lẵng hoa...)
 CREATE TABLE IF NOT EXISTS `LoaiSanPham` (
     `ID_LSP` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `TenLoaiSanPham` VARCHAR(120) NOT NULL,
@@ -71,7 +106,7 @@ CREATE TABLE IF NOT EXISTS `LoaiSanPham` (
     KEY `idx_lsp_trangthai` (`TrangThai`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 6. Sản phẩm thành phẩm bán cho khách
+-- 9. Sản phẩm thành phẩm bán cho khách
 CREATE TABLE IF NOT EXISTS `SanPham` (
     `ID_SP` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `TenSanPham` VARCHAR(180) NOT NULL,
@@ -86,7 +121,7 @@ CREATE TABLE IF NOT EXISTS `SanPham` (
         REFERENCES `LoaiSanPham` (`ID_LSP`) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 7. Thành phần bó hoa (BOM: 1 sản phẩm gồm những hoa nào, bao nhiêu bông)
+-- 10. Thành phần bó hoa (BOM: 1 sản phẩm gồm những hoa nào, bao nhiêu bông)
 CREATE TABLE IF NOT EXISTS `ThanhPhanBo` (
     `ID_TPB` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `ID_SP` INT UNSIGNED NOT NULL,
@@ -101,7 +136,7 @@ CREATE TABLE IF NOT EXISTS `ThanhPhanBo` (
         REFERENCES `Hoa` (`ID_H`) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 8. Lịch sử giá bán theo khoảng thời gian
+-- 11. Lịch sử giá bán theo khoảng thời gian
 CREATE TABLE IF NOT EXISTS `LichSuGia` (
     `ID_GB` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `ID_SP` INT UNSIGNED NOT NULL,
@@ -114,7 +149,7 @@ CREATE TABLE IF NOT EXISTS `LichSuGia` (
         REFERENCES `SanPham` (`ID_SP`) ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 9. Phiếu ghi nhận hao hụt hoa tươi
+-- 12. Phiếu ghi nhận hao hụt hoa tươi
 CREATE TABLE IF NOT EXISTS `HaoHut` (
     `ID_HH` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `ID_ND` INT UNSIGNED NOT NULL,
@@ -127,7 +162,7 @@ CREATE TABLE IF NOT EXISTS `HaoHut` (
         REFERENCES `NguoiDung` (`ID_ND`) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 10. Chi tiết hao hụt
+-- 13. Chi tiết hao hụt
 CREATE TABLE IF NOT EXISTS `ChiTietHaoHut` (
     `ID_CTHH` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `ID_HH` INT UNSIGNED NOT NULL,
@@ -142,7 +177,7 @@ CREATE TABLE IF NOT EXISTS `ChiTietHaoHut` (
         REFERENCES `Hoa` (`ID_H`) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 11. Phiếu nhập kho hoa nguyên liệu
+-- 14. Phiếu nhập kho hoa nguyên liệu
 CREATE TABLE IF NOT EXISTS `PhieuNhap` (
     `ID_PN` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `ID_ND` INT UNSIGNED NOT NULL,
@@ -158,7 +193,7 @@ CREATE TABLE IF NOT EXISTS `PhieuNhap` (
         REFERENCES `NhaCungCap` (`ID_NCC`) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 12. Chi tiết phiếu nhập
+-- 15. Chi tiết phiếu nhập
 CREATE TABLE IF NOT EXISTS `ChiTietPhieuNhap` (
     `ID_CTPN` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `ID_PN` INT UNSIGNED NOT NULL,
@@ -175,7 +210,7 @@ CREATE TABLE IF NOT EXISTS `ChiTietPhieuNhap` (
         REFERENCES `Hoa` (`ID_H`) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 13. Đơn hàng (Hỗ trợ đặt tặng: tách thông tin người đặt và người nhận)
+-- 16. Đơn hàng (Hỗ trợ đặt tặng: tách thông tin người đặt và người nhận)
 CREATE TABLE IF NOT EXISTS `DonHang` (
     `ID_DH` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `ID_ND` INT UNSIGNED DEFAULT NULL,
@@ -198,7 +233,7 @@ CREATE TABLE IF NOT EXISTS `DonHang` (
         REFERENCES `NguoiDung` (`ID_ND`) ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 14. Chi tiết đơn hàng
+-- 17. Chi tiết đơn hàng
 CREATE TABLE IF NOT EXISTS `ChiTietDonHang` (
     `ID_CTDH` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `ID_DH` INT UNSIGNED NOT NULL,
@@ -215,16 +250,23 @@ CREATE TABLE IF NOT EXISTS `ChiTietDonHang` (
         REFERENCES `SanPham` (`ID_SP`) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 15. Menu đa cấp (kế thừa cấu trúc cha - con Lab 08)
+-- 18. Menu đa cấp gắn quyền (RBAC 5 bảng: Lab 08 + Lab 11 + TX08)
 CREATE TABLE IF NOT EXISTS `Menu` (
     `ID` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `ID_Cha` INT UNSIGNED NOT NULL DEFAULT 0,
     `TenMenu` VARCHAR(150) NOT NULL,
     `MoTa` VARCHAR(255) DEFAULT NULL,
     `url` VARCHAR(255) DEFAULT NULL,
+    `MaQuyen` VARCHAR(60) DEFAULT NULL,
+    `ViTri` VARCHAR(20) NOT NULL DEFAULT 'storefront',
+    `ThuTu` INT UNSIGNED NOT NULL DEFAULT 0,
+    `TrangThai` TINYINT(1) NOT NULL DEFAULT 1,
     PRIMARY KEY (`ID`),
-    KEY `idx_menu_cha` (`ID_Cha`)
+    KEY `idx_menu_cha` (`ID_Cha`),
+    KEY `idx_menu_vitri` (`ViTri`, `TrangThai`, `ThuTu`),
+    KEY `idx_menu_quyen` (`MaQuyen`),
+    CONSTRAINT `fk_menu_quyen` FOREIGN KEY (`MaQuyen`)
+        REFERENCES `Quyen` (`MaQuyen`) ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;
-

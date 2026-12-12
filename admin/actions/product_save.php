@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../config/auth.php';
 require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../config/permission.php';
 require_once __DIR__ . '/../../functions/helpers.php';
 
 requireAdminLogin('../login.php');
@@ -25,6 +26,15 @@ if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_toke
 
 $action = trim((string)($_POST['action'] ?? 'save'));
 $idSp = filter_input(INPUT_POST, 'id_sp', FILTER_VALIDATE_INT) ?: 0;
+
+// Kiểm tra quyền nghiệp vụ chi tiết trên máy chủ (trả HTTP 403 nếu trái quyền)
+if ($action === 'toggle') {
+    requirePermission('product.delete', null, '../index.php?page=products');
+} elseif ($idSp > 0) {
+    requirePermission('product.update', null, '../index.php?page=products');
+} else {
+    requirePermission('product.create', null, '../index.php?page=products');
+}
 
 try {
     $pdo = getConnection();

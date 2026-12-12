@@ -3,14 +3,17 @@ declare(strict_types=1);
 
 /**
  * FILE: admin/actions/user_save.php
- * Xử lý thêm/sửa/khóa mở tài khoản NguoiDung (chỉ quyền admin).
+ * Xử lý đăng ký / cập nhật / khóa mở tài khoản NguoiDung theo chuẩn LAB_DangKy & TX05 + RBAC.
+ * Lưu ý: Không thay đổi Session Admin hiện tại khi tạo tài khoản mới.
  */
 
 require_once __DIR__ . '/../../config/auth.php';
 require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../config/permission.php';
 require_once __DIR__ . '/../../functions/helpers.php';
 
-requireRole(['admin'], '../index.php?page=dashboard');
+requireAdminLogin('../login.php');
+requirePermission('user.manage', null, '../index.php?page=dashboard');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../index.php?page=users');
@@ -46,32 +49,55 @@ try {
 
     $tenNd = trim((string)($_POST['ten_nd'] ?? ''));
     $tenDangNhap = trim((string)($_POST['ten_dang_nhap'] ?? ''));
+    $email = trim((string)($_POST['email'] ?? ''));
     $matKhau = (string)($_POST['mat_khau'] ?? '');
-    $quyen = trim((string)($_POST['quyen'] ?? 'nhanvien'));
+    $confirmPassword = (string)($_POST['confirm_password'] ?? '');
+    $maVaiTro = trim((string)($_POST['ma_vai_tro'] ?? ($_POST['quyen'] ?? 'nhanvien')));
     $trangThai = ((int)($_POST['trang_thai'] ?? 1)) === 1 ? 1 : 0;
 
-    if ($tenNd === '' || $tenDangNhap === '') {
-        setFlash('error', 'Vui lòng nhập đầy đủ Họ tên và Tên đăng nhập.');
-        header('Location: ../index.php?page=users' . ($idNd > 0 ? '&edit=' . $idNd : ''));
+    $backUrl = '../index.php?page=users' . ($idNd > 0 ? '&edit=' . $idNd : '');
+
+    if ($tenNd === '' || $tenDangNhap === '' || $email === '') {
+        setFlash('error', 'Vui lòng nhập đầy đủ Họ tên, Tên đăng nhập và Email.');
+        header('Location: ' . $backUrl);
         exit;
     }
 
-    if (!in_array($quyen, ['admin', 'nhanvien'], true)) {
-        $quyen = 'nhanvien';
-    }
-
-    if ($idNd === (int)$currentAdmin['ID_ND'] && ($trangThai === 0 || $quyen !== 'admin')) {
-        setFlash('error', 'Không thể tự khóa hoặc hạ quyền tài khoản đang đăng nhập.');
-        header('Location: ../index.php?page=users&edit=' . $idNd);
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        setFlash('error', 'Địa chỉ Email không đúng định dạng.');
+        header('Location: ' . $backUrl);
         exit;
     }
 
-    // Kiểm tra trùng tên đăng nhập
-    $dupStmt = $pdo->prepare('SELECT COUNT(*) FROM NguoiDung WHERE TenDangNhap = ? AND ID_ND <> ?');
-    $dupStmt->execute([$tenDangNhap, $idNd]);
-    if ((int)$dupStmt->fetchColumn() > 0) {
+    // Kiểm tra vai trò hợp lệ từ bảng VaiTro (không cho gán guest)
+    $roleStmt = $pdo->prepare("SELECT MaVaiTro FROM VaiTro WHERE MaVaiTro = ? AND MaVaiTro <> 'guest' LIMIT 1");
+    $roleStmt->execute([$maVaiTro]);
+    if (!$roleStmt->fetchColumn()) {
+        setFlash('error', 'Vai trò được chọn không hợp lệ.');
+        header('Location: ' . $backUrl);
+        exit;
+    }
+
+    if ($idNd === (int)$currentAdmin['ID_ND'] && ($trangThai === 0 || $maVaiTro !== (string)$currentAdmin['MaVaiTro'])) {
+        setFlash('error', 'Không thể tự khóa hoặc tự đổi vai trò tài khoản đang đăng nhập.');
+        header('Location: ' . $backUrl);
+        exit;
+    }
+
+    // Kiểm tra trùng TenDangNhap và trùng Email
+    $dupUser = $pdo->prepare('SELECT COUNT(*) FROM NguoiDung WHERE TenDangNhap = ? AND ID_ND <> ?');
+    $dupUser->execute([$tenDangNhap, $idNd]);
+    if ((int)$dupUser->fetchColumn() > 0) {
         setFlash('error', 'Tên đăng nhập "' . $tenDangNhap . '" đã tồn tại.');
-        header('Location: ../index.php?page=users' . ($idNd > 0 ? '&edit=' . $idNd : ''));
+        header('Location: ' . $backUrl);
+        exit;
+    }
+
+    $dupEmail = $pdo->prepare('SELECT COUNT(*) FROM NguoiDung WHERE Email = ? AND ID_ND <> ?');
+    $dupEmail->execute([$email, $idNd]);
+    if ((int)$dupEmail->fetchColumn() > 0) {
+        setFlash('error', 'Email "' . $email . '" đã tồn tại ở tài khoản khác.');
+        header('Location: ' . $backUrl);
         exit;
     }
 
@@ -81,29 +107,45 @@ try {
             header('Location: ../index.php?page=users');
             exit;
         }
+        if ($matKhau !== $confirmPassword) {
+            setFlash('error', 'Hai mật khẩu nhập lại không giống nhau.');
+            header('Location: ../index.php?page=users');
+            exit;
+        }
         $hash = password_hash($matKhau, PASSWORD_DEFAULT);
         $stmt = $pdo->prepare(
-            'INSERT INTO NguoiDung (TenND, TenDangNhap, MatKhau, Quyen, TrangThai) VALUES (?, ?, ?, ?, ?)'
+            'INSERT INTO NguoiDung (TenND, TenDangNhap, Email, MatKhau, MaVaiTro, TrangThai)
+             VALUES (?, ?, ?, ?, ?, ?)'
         );
-        $stmt->execute([$tenNd, $tenDangNhap, $hash, $quyen, $trangThai]);
-        setFlash('success', 'Đã tạo tài khoản "' . $tenDangNhap . '" thành công.');
+        $stmt->execute([$tenNd, $tenDangNhap, $email, $hash, $maVaiTro, $trangThai]);
+        setFlash('success', 'Đã đăng ký tài khoản "' . $tenDangNhap . '" thành công.');
     } else {
         if ($matKhau !== '') {
             if (mb_strlen($matKhau) < 6) {
                 setFlash('error', 'Mật khẩu mới phải có ít nhất 6 ký tự.');
-                header('Location: ../index.php?page=users&edit=' . $idNd);
+                header('Location: ' . $backUrl);
+                exit;
+            }
+            if ($matKhau !== $confirmPassword) {
+                setFlash('error', 'Hai mật khẩu mới không khớp nhau.');
+                header('Location: ' . $backUrl);
                 exit;
             }
             $hash = password_hash($matKhau, PASSWORD_DEFAULT);
             $stmt = $pdo->prepare(
-                'UPDATE NguoiDung SET TenND = ?, TenDangNhap = ?, MatKhau = ?, Quyen = ?, TrangThai = ? WHERE ID_ND = ?'
+                'UPDATE NguoiDung
+                 SET TenND = ?, TenDangNhap = ?, Email = ?, MatKhau = ?, MaVaiTro = ?, TrangThai = ?
+                 WHERE ID_ND = ?'
             );
-            $stmt->execute([$tenNd, $tenDangNhap, $hash, $quyen, $trangThai, $idNd]);
+            $stmt->execute([$tenNd, $tenDangNhap, $email, $hash, $maVaiTro, $trangThai, $idNd]);
         } else {
+            // Để trống mật khẩu -> giữ nguyên mật khẩu cũ (TX05)
             $stmt = $pdo->prepare(
-                'UPDATE NguoiDung SET TenND = ?, TenDangNhap = ?, Quyen = ?, TrangThai = ? WHERE ID_ND = ?'
+                'UPDATE NguoiDung
+                 SET TenND = ?, TenDangNhap = ?, Email = ?, MaVaiTro = ?, TrangThai = ?
+                 WHERE ID_ND = ?'
             );
-            $stmt->execute([$tenNd, $tenDangNhap, $quyen, $trangThai, $idNd]);
+            $stmt->execute([$tenNd, $tenDangNhap, $email, $maVaiTro, $trangThai, $idNd]);
         }
         setFlash('success', 'Đã cập nhật thông tin tài khoản.');
     }
@@ -114,4 +156,3 @@ try {
 
 header('Location: ../index.php?page=users');
 exit;
-

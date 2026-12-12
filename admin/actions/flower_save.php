@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../config/auth.php';
 require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../config/permission.php';
 require_once __DIR__ . '/../../functions/helpers.php';
 
 requireAdminLogin('../login.php');
@@ -25,6 +26,14 @@ if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_toke
 
 $action = trim((string)($_POST['action'] ?? 'save'));
 $idH = filter_input(INPUT_POST, 'id_h', FILTER_VALIDATE_INT) ?: 0;
+
+if ($action === 'toggle') {
+    requirePermission('flower.delete', null, '../index.php?page=flowers');
+} elseif ($idH > 0) {
+    requirePermission('flower.update', null, '../index.php?page=flowers');
+} else {
+    requirePermission('flower.create', null, '../index.php?page=flowers');
+}
 
 try {
     $pdo = getConnection();

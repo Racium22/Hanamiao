@@ -3,15 +3,17 @@ declare(strict_types=1);
 
 /**
  * FILE: admin/actions/menu_save.php
- * Xử lý thêm / sửa / xóa bảng Menu đa cấp (chỉ quyền admin, kiểm tra menu con & URL nội bộ).
+ * Xử lý thêm / sửa / xóa bảng Menu đa cấp gắn mã quyền RBAC (Lab 08 / Lab 11 / TX08).
  */
 
 require_once __DIR__ . '/../../config/auth.php';
 require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../config/permission.php';
 require_once __DIR__ . '/../../functions/helpers.php';
 require_once __DIR__ . '/../../functions/menu_functions.php';
 
-requireRole(['admin'], '../index.php?page=dashboard');
+requireAdminLogin('../login.php');
+requirePermission('menu.manage', null, '../index.php?page=dashboard');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../index.php?page=menus');
@@ -77,23 +79,47 @@ try {
     $idCha = filter_input(INPUT_POST, 'id_cha', FILTER_VALIDATE_INT);
     $moTa = trim((string)($_POST['mo_ta'] ?? ''));
     $url = trim((string)($_POST['url'] ?? ''));
+    $maQuyen = trim((string)($_POST['ma_quyen'] ?? ''));
+    $viTri = trim((string)($_POST['vi_tri'] ?? 'storefront'));
+    $thuTu = filter_input(INPUT_POST, 'thu_tu', FILTER_VALIDATE_INT);
+    $trangThai = ((int)($_POST['trang_thai'] ?? 1)) === 1 ? 1 : 0;
+
+    $backUrl = '../index.php?page=menus' . ($id > 0 ? '&edit=' . $id : '');
 
     if ($tenMenu === '') {
         setFlash('error', 'Tên danh mục menu không được để trống.');
-        header('Location: ../index.php?page=menus' . ($id > 0 ? '&edit=' . $id : ''));
+        header('Location: ' . $backUrl);
         exit;
     }
 
     if ($idCha === false || $idCha === null || $idCha < 0) {
         setFlash('error', 'Danh mục cha không hợp lệ.');
-        header('Location: ../index.php?page=menus' . ($id > 0 ? '&edit=' . $id : ''));
+        header('Location: ' . $backUrl);
         exit;
+    }
+
+    if (!in_array($viTri, ['storefront', 'admin'], true)) {
+        $viTri = 'storefront';
+    }
+
+    if ($thuTu === false || $thuTu === null || $thuTu < 0) {
+        $thuTu = 0;
     }
 
     if ($url !== '' && !isSafeInternalUrl($url)) {
         setFlash('error', 'URL phải có dạng nội bộ hợp lệ (ví dụ: index.php?page=products&lsp=1).');
-        header('Location: ../index.php?page=menus' . ($id > 0 ? '&edit=' . $id : ''));
+        header('Location: ' . $backUrl);
         exit;
+    }
+
+    if ($maQuyen !== '') {
+        $pStmt = $pdo->prepare('SELECT COUNT(*) FROM Quyen WHERE MaQuyen = ?');
+        $pStmt->execute([$maQuyen]);
+        if ((int)$pStmt->fetchColumn() === 0) {
+            setFlash('error', 'Mã quyền truy cập không tồn tại trong bảng Quyen.');
+            header('Location: ' . $backUrl);
+            exit;
+        }
     }
 
     if ($idCha > 0) {
@@ -101,7 +127,7 @@ try {
         $parentStmt->execute([$idCha]);
         if ((int)$parentStmt->fetchColumn() === 0) {
             setFlash('error', 'Danh mục cha không tồn tại.');
-            header('Location: ../index.php?page=menus' . ($id > 0 ? '&edit=' . $id : ''));
+            header('Location: ' . $backUrl);
             exit;
         }
     }
@@ -114,22 +140,37 @@ try {
             exit;
         }
 
-        $updStmt = $pdo->prepare('UPDATE Menu SET ID_Cha = ?, TenMenu = ?, MoTa = ?, url = ? WHERE ID = ?');
+        $updStmt = $pdo->prepare(
+            'UPDATE Menu
+             SET ID_Cha = ?, TenMenu = ?, MoTa = ?, url = ?, MaQuyen = ?, ViTri = ?, ThuTu = ?, TrangThai = ?
+             WHERE ID = ?'
+        );
         $updStmt->execute([
             $idCha,
             $tenMenu,
             $moTa === '' ? null : $moTa,
             $url === '' ? null : $url,
+            $maQuyen === '' ? null : $maQuyen,
+            $viTri,
+            $thuTu,
+            $trangThai,
             $id,
         ]);
         setFlash('success', 'Đã cập nhật danh mục menu.');
     } else {
-        $insStmt = $pdo->prepare('INSERT INTO Menu (ID_Cha, TenMenu, MoTa, url) VALUES (?, ?, ?, ?)');
+        $insStmt = $pdo->prepare(
+            'INSERT INTO Menu (ID_Cha, TenMenu, MoTa, url, MaQuyen, ViTri, ThuTu, TrangThai)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+        );
         $insStmt->execute([
             $idCha,
             $tenMenu,
             $moTa === '' ? null : $moTa,
             $url === '' ? null : $url,
+            $maQuyen === '' ? null : $maQuyen,
+            $viTri,
+            $thuTu,
+            $trangThai,
         ]);
         setFlash('success', 'Đã thêm danh mục menu "' . $tenMenu . '".');
     }
@@ -140,4 +181,3 @@ try {
 
 header('Location: ../index.php?page=menus');
 exit;
-

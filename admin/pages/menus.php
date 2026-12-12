@@ -3,18 +3,33 @@ declare(strict_types=1);
 
 /**
  * FILE: admin/pages/menus.php
- * Quản lý Menu đa cấp (kế thừa Lab 08 / TX04 — chỉ dành cho quyền admin).
+ * Quản lý Menu đa cấp gắn mã quyền RBAC (Lab 08 / TX04 / Lab 11 / TX08).
  */
 
 $menus = [];
+$allMenusForParent = [];
+$permissionsList = [];
 $editMenu = null;
 $editId = isset($_GET['edit']) ? (int)$_GET['edit'] : 0;
+$filterPos = trim((string)($_GET['vitri'] ?? 'all'));
+if (!in_array($filterPos, ['all', 'storefront', 'admin'], true)) {
+    $filterPos = 'all';
+}
 
 if ($pdo instanceof PDO) {
     try {
-        $menus = getAllMenus($pdo);
+        $allMenusForParent = getAllMenus($pdo, null, false);
+        $menus = $filterPos === 'all' ? $allMenusForParent : getAllMenus($pdo, $filterPos, false);
+
+        $permissionsList = $pdo->query(
+            'SELECT MaQuyen, TenQuyen FROM Quyen ORDER BY MaQuyen ASC'
+        )->fetchAll();
+
         if ($editId > 0) {
-            $stmt = $pdo->prepare('SELECT ID, ID_Cha, TenMenu, MoTa, url FROM Menu WHERE ID = ?');
+            $stmt = $pdo->prepare(
+                'SELECT ID, ID_Cha, TenMenu, MoTa, url, MaQuyen, ViTri, ThuTu, TrangThai
+                 FROM Menu WHERE ID = ? LIMIT 1'
+            );
             $stmt->execute([$editId]);
             $editMenu = $stmt->fetch() ?: null;
         }
@@ -25,15 +40,19 @@ if ($pdo instanceof PDO) {
 }
 
 $menuNamesById = [0 => 'Menu gốc'];
-foreach ($menus as $m) {
+foreach ($allMenusForParent as $m) {
     $menuNamesById[(int)$m['ID']] = (string)$m['TenMenu'];
+}
+$permNamesByCode = [];
+foreach ($permissionsList as $p) {
+    $permNamesByCode[(string)$p['MaQuyen']] = (string)$p['TenQuyen'];
 }
 ?>
 
 <div class="admin-page-head">
     <div>
-        <h1 class="admin-page-title">Quản lý menu đa cấp</h1>
-        <p class="admin-page-subtitle">Cấu hình cây điều hướng hiển thị động trên Storefront (hỗ trợ đa cấp cha – con theo chuẩn Lab 08).</p>
+        <h1 class="admin-page-title">Quản lý menu đa cấp &amp; phân quyền</h1>
+        <p class="admin-page-subtitle">Cấu hình cây menu đa cấp cho Storefront và Admin, gán mã quyền truy cập từ bảng Quyen (RBAC 5 bảng).</p>
     </div>
     <?php if ($editMenu): ?>
         <a class="admin-btn admin-btn-outline" href="index.php?page=menus">Thêm menu mới</a>
@@ -57,11 +76,35 @@ foreach ($menus as $m) {
                     <input id="ten_menu" name="ten_menu" type="text" class="admin-input" maxlength="150" value="<?php echo h($editMenu['TenMenu'] ?? ''); ?>" required>
                 </div>
 
+                <div class="admin-form-row">
+                    <div class="admin-field">
+                        <label for="vi_tri" class="admin-label">Khu vực hiển thị <span class="required-mark">*</span></label>
+                        <?php $selPos = (string)($editMenu['ViTri'] ?? ($filterPos !== 'all' ? $filterPos : 'storefront')); ?>
+                        <select id="vi_tri" name="vi_tri" class="admin-input" required>
+                            <option value="storefront"<?php echo $selPos === 'storefront' ? ' selected' : ''; ?>>Storefront (Khách hàng)</option>
+                            <option value="admin"<?php echo $selPos === 'admin' ? ' selected' : ''; ?>>Admin (Quản trị)</option>
+                        </select>
+                    </div>
+
+                    <div class="admin-field">
+                        <label for="id_cha" class="admin-label">Danh mục cha <span class="required-mark">*</span></label>
+                        <select id="id_cha" name="id_cha" class="admin-input" required>
+                            <option value="0">-- Menu gốc --</option>
+                            <?php inTuyChonCha($allMenusForParent, 0, 0, (int)($editMenu['ID_Cha'] ?? 0), (int)($editMenu['ID'] ?? 0)); ?>
+                        </select>
+                    </div>
+                </div>
+
                 <div class="admin-field">
-                    <label for="id_cha" class="admin-label">Danh mục cha <span class="required-mark">*</span></label>
-                    <select id="id_cha" name="id_cha" class="admin-input" required>
-                        <option value="0">-- Menu gốc --</option>
-                        <?php inTuyChonCha($menus, 0, 0, (int)($editMenu['ID_Cha'] ?? 0), (int)($editMenu['ID'] ?? 0)); ?>
+                    <label for="ma_quyen" class="admin-label">Quyền truy cập (từ bảng Quyen)</label>
+                    <?php $selPerm = (string)($editMenu['MaQuyen'] ?? ''); ?>
+                    <select id="ma_quyen" name="ma_quyen" class="admin-input">
+                        <option value="">-- Không gán (Menu nhóm không có URL) --</option>
+                        <?php foreach ($permissionsList as $p): ?>
+                            <option value="<?php echo h($p['MaQuyen']); ?>"<?php echo $selPerm === $p['MaQuyen'] ? ' selected' : ''; ?>>
+                                <?php echo h($p['TenQuyen'] . ' (' . $p['MaQuyen'] . ')'); ?>
+                            </option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
 
@@ -84,6 +127,22 @@ foreach ($menus as $m) {
                     <span class="cell-sub">Chỉ chấp nhận đường dẫn nội bộ dạng <code>index.php?page=...</code> hoặc để trống.</span>
                 </div>
 
+                <div class="admin-form-row">
+                    <div class="admin-field">
+                        <label for="thu_tu" class="admin-label">Thứ tự hiển thị</label>
+                        <input id="thu_tu" name="thu_tu" type="number" min="0" max="999" class="admin-input tabular-nums" value="<?php echo (int)($editMenu['ThuTu'] ?? 0); ?>">
+                    </div>
+
+                    <div class="admin-field">
+                        <label for="trang_thai" class="admin-label">Trạng thái</label>
+                        <?php $selSt = (int)($editMenu['TrangThai'] ?? 1); ?>
+                        <select id="trang_thai" name="trang_thai" class="admin-input">
+                            <option value="1"<?php echo $selSt === 1 ? ' selected' : ''; ?>>Hiển thị</option>
+                            <option value="0"<?php echo $selSt === 0 ? ' selected' : ''; ?>>Đang ẩn</option>
+                        </select>
+                    </div>
+                </div>
+
                 <div class="admin-form-actions">
                     <?php if ($editMenu): ?>
                         <a class="admin-btn admin-btn-outline" href="index.php?page=menus">Hủy</a>
@@ -97,7 +156,7 @@ foreach ($menus as $m) {
 
         <section class="admin-card">
             <div class="admin-card-head">
-                <h2 class="admin-card-title">Xem trước cây menu</h2>
+                <h2 class="admin-card-title">Xem trước cây menu (<?php echo $filterPos === 'all' ? 'Storefront + Admin' : strtoupper($filterPos); ?>)</h2>
             </div>
             <?php if (count($menus) === 0): ?>
                 <p class="admin-muted">Chưa có mục menu nào.</p>
@@ -110,8 +169,13 @@ foreach ($menus as $m) {
     </div>
 
     <section class="admin-card">
-        <div class="admin-card-head">
+        <div class="admin-card-head" style="flex-wrap:wrap;gap:10px;">
             <h2 class="admin-card-title">Danh sách menu (<?php echo count($menus); ?>)</h2>
+            <div class="admin-row-actions">
+                <a class="admin-btn admin-btn-sm <?php echo $filterPos === 'all' ? 'admin-btn-primary' : 'admin-btn-outline'; ?>" href="index.php?page=menus">Tất cả</a>
+                <a class="admin-btn admin-btn-sm <?php echo $filterPos === 'storefront' ? 'admin-btn-primary' : 'admin-btn-outline'; ?>" href="index.php?page=menus&amp;vitri=storefront">Storefront</a>
+                <a class="admin-btn admin-btn-sm <?php echo $filterPos === 'admin' ? 'admin-btn-primary' : 'admin-btn-outline'; ?>" href="index.php?page=menus&amp;vitri=admin">Admin</a>
+            </div>
         </div>
 
         <?php if (count($menus) === 0): ?>
@@ -123,28 +187,44 @@ foreach ($menus as $m) {
                         <tr>
                             <th>ID</th>
                             <th>Tên menu</th>
-                            <th>Menu cha</th>
-                            <th>URL</th>
+                            <th>Khu vực / Cha</th>
+                            <th>Quyền truy cập</th>
                             <th class="text-right">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($menus as $m): ?>
-                            <?php $mid = (int)$m['ID']; $pid = (int)$m['ID_Cha']; ?>
+                            <?php
+                            $mid = (int)$m['ID'];
+                            $pid = (int)$m['ID_Cha'];
+                            $mq = (string)($m['MaQuyen'] ?? '');
+                            $active = (int)$m['TrangThai'] === 1;
+                            ?>
                             <tr>
                                 <td class="tabular-nums">#<?php echo $mid; ?></td>
                                 <td>
-                                    <div class="cell-primary"><?php echo h($m['TenMenu']); ?></div>
-                                    <?php if (!empty($m['MoTa'])): ?>
-                                        <div class="cell-sub"><?php echo h($m['MoTa']); ?></div>
-                                    <?php endif; ?>
+                                    <div class="cell-primary">
+                                        <?php echo h($m['TenMenu']); ?>
+                                        <?php if (!$active): ?>
+                                            <span class="admin-badge badge-error" style="margin-left:4px;">Ẩn</span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="cell-sub"><?php echo !empty($m['url']) ? h($m['url']) : 'Nhóm menu (không URL)'; ?></div>
                                 </td>
                                 <td>
-                                    <span class="admin-badge <?php echo $pid === 0 ? 'badge-primary' : 'badge-neutral'; ?>">
-                                        <?php echo h($menuNamesById[$pid] ?? ('#' . $pid)); ?>
+                                    <span class="admin-badge <?php echo $m['ViTri'] === 'admin' ? 'badge-primary' : 'badge-neutral'; ?>">
+                                        <?php echo $m['ViTri'] === 'admin' ? 'Admin' : 'Storefront'; ?>
                                     </span>
+                                    <div class="cell-sub" style="margin-top:4px;">Cha: <?php echo h($menuNamesById[$pid] ?? ('#' . $pid)); ?></div>
                                 </td>
-                                <td class="cell-sub"><?php echo !empty($m['url']) ? h($m['url']) : '—'; ?></td>
+                                <td>
+                                    <?php if ($mq !== ''): ?>
+                                        <span class="admin-badge badge-success"><?php echo h($mq); ?></span>
+                                        <div class="cell-sub" style="margin-top:4px;"><?php echo h($permNamesByCode[$mq] ?? ''); ?></div>
+                                    <?php else: ?>
+                                        <span class="admin-muted">—</span>
+                                    <?php endif; ?>
+                                </td>
                                 <td class="text-right">
                                     <div class="admin-row-actions">
                                         <a class="admin-btn admin-btn-outline admin-btn-sm" href="index.php?page=menus&amp;edit=<?php echo $mid; ?>">Sửa</a>
@@ -164,4 +244,3 @@ foreach ($menus as $m) {
         <?php endif; ?>
     </section>
 </div>
-

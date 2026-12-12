@@ -11,6 +11,17 @@ $productTypes = [];
 $editProduct = null;
 $editId = isset($_GET['edit']) ? (int)$_GET['edit'] : 0;
 
+$canProductCreate = hasPermission('product.create', $pdo);
+$canProductUpdate = hasPermission('product.update', $pdo);
+$canProductDelete = hasPermission('product.delete', $pdo);
+$canBomManage = hasPermission('bom.manage', $pdo);
+$canPriceManage = hasPermission('price.manage', $pdo);
+
+// Chặn truy cập trực tiếp ?edit=... khi không có quyền product.update (Lab 11 / TX08)
+if ($editId > 0 && !$canProductUpdate) {
+    renderForbiddenAndExit('Tài khoản của bạn không có quyền "product.update" để chỉnh sửa sản phẩm.', 'index.php?page=products');
+}
+
 if ($pdo instanceof PDO) {
     try {
         $productTypes = $pdo->query('SELECT ID_LSP, TenLoaiSanPham FROM LoaiSanPham WHERE TrangThai = 1 ORDER BY TenLoaiSanPham ASC')->fetchAll();
@@ -115,7 +126,8 @@ if ($pdo instanceof PDO) {
                 <?php if ($editProduct): ?>
                     <a class="admin-btn admin-btn-outline" href="index.php?page=products">Hủy</a>
                 <?php endif; ?>
-                <button type="submit" class="admin-btn admin-btn-primary">
+                <?php $canSubmitProduct = $editProduct ? $canProductUpdate : $canProductCreate; ?>
+                <button type="submit" class="admin-btn admin-btn-primary"<?php echo $canSubmitProduct ? '' : ' disabled title="Chưa được cấp quyền ' . ($editProduct ? 'product.update' : 'product.create') . '"'; ?>>
                     <?php echo $editProduct ? 'Lưu thay đổi' : 'Thêm sản phẩm'; ?>
                 </button>
             </div>
@@ -167,9 +179,35 @@ if ($pdo instanceof PDO) {
                                 </td>
                                 <td class="text-right">
                                     <div class="admin-row-actions">
-                                        <a class="admin-btn admin-btn-outline admin-btn-sm" href="index.php?page=product_bom&amp;sp=<?php echo $id; ?>">Bó hoa</a>
-                                        <a class="admin-btn admin-btn-outline admin-btn-sm" href="index.php?page=product_prices&amp;sp=<?php echo $id; ?>">Giá</a>
-                                        <a class="admin-btn admin-btn-outline admin-btn-sm" href="index.php?page=products&amp;edit=<?php echo $id; ?>">Sửa</a>
+                                        <?php if ($canBomManage): ?>
+                                            <a class="admin-btn admin-btn-outline admin-btn-sm" href="index.php?page=product_bom&amp;sp=<?php echo $id; ?>">Bó hoa</a>
+                                        <?php else: ?>
+                                            <button type="button" class="admin-btn admin-btn-outline admin-btn-sm" disabled title="Chưa có quyền bom.manage">Bó hoa</button>
+                                        <?php endif; ?>
+                                        <?php if ($canPriceManage): ?>
+                                            <a class="admin-btn admin-btn-outline admin-btn-sm" href="index.php?page=product_prices&amp;sp=<?php echo $id; ?>">Giá</a>
+                                        <?php else: ?>
+                                            <button type="button" class="admin-btn admin-btn-outline admin-btn-sm" disabled title="Chưa có quyền price.manage">Giá</button>
+                                        <?php endif; ?>
+                                        <?php if ($canProductUpdate): ?>
+                                            <a class="admin-btn admin-btn-outline admin-btn-sm" href="index.php?page=products&amp;edit=<?php echo $id; ?>">Sửa</a>
+                                        <?php else: ?>
+                                            <button type="button" class="admin-btn admin-btn-outline admin-btn-sm" disabled title="Chưa có quyền product.update">Sửa</button>
+                                        <?php endif; ?>
+                                        <?php if ($canProductDelete): ?>
+                                            <form action="actions/product_save.php" method="post" data-confirm="Xác nhận thay đổi trạng thái bán sản phẩm này?">
+                                                <?php echo csrfInput(); ?>
+                                                <input type="hidden" name="action" value="toggle">
+                                                <input type="hidden" name="id_sp" value="<?php echo $id; ?>">
+                                                <button type="submit" class="admin-btn <?php echo $active ? 'admin-btn-danger' : 'admin-btn-outline'; ?> admin-btn-sm">
+                                                    <?php echo $active ? 'Ngừng' : 'Mở bán'; ?>
+                                                </button>
+                                            </form>
+                                        <?php else: ?>
+                                            <button type="button" class="admin-btn admin-btn-outline admin-btn-sm" disabled title="Chưa có quyền product.delete">
+                                                <?php echo $active ? 'Ngừng' : 'Mở bán'; ?>
+                                            </button>
+                                        <?php endif; ?>
                                     </div>
                                 </td>
                             </tr>

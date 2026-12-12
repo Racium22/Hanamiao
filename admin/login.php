@@ -40,21 +40,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 $pdo = getConnection();
                 $stmt = $pdo->prepare(
-                    'SELECT ID_ND, TenND, TenDangNhap, MatKhau, Quyen, TrangThai
-                     FROM NguoiDung
-                     WHERE TenDangNhap = ?
+                    'SELECT nd.ID_ND, nd.TenND, nd.TenDangNhap, nd.Email, nd.MatKhau, nd.MaVaiTro, nd.TrangThai, vt.TenVaiTro
+                     FROM NguoiDung nd
+                     INNER JOIN VaiTro vt ON vt.MaVaiTro = nd.MaVaiTro
+                     WHERE nd.TenDangNhap = ? OR nd.Email = ?
                      LIMIT 1'
                 );
-                $stmt->execute([$username]);
+                $stmt->execute([$username, $username]);
                 $user = $stmt->fetch();
 
                 if (!$user || !password_verify($password, (string)$user['MatKhau'])) {
-                    $error = 'Tên đăng nhập hoặc mật khẩu không chính xác.';
+                    $error = 'Tên đăng nhập / Email hoặc mật khẩu không chính xác.';
                 } elseif ((int)$user['TrangThai'] !== 1) {
                     $error = 'Tài khoản này đang bị khóa. Vui lòng liên hệ quản trị viên.';
+                } elseif (in_array((string)$user['MaVaiTro'], ['khachhang', 'guest'], true)) {
+                    $error = 'Tài khoản khách hàng không có quyền đăng nhập vào khu vực quản trị.';
                 } else {
                     loginAdmin($user);
-                    setFlash('success', 'Đăng nhập thành công. Xin chào ' . $user['TenND'] . '.');
+                    setFlash('success', 'Đăng nhập thành công. Xin chào ' . $user['TenND'] . ' (' . $user['TenVaiTro'] . ').');
                     header('Location: index.php?page=dashboard');
                     exit;
                 }
@@ -98,14 +101,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <div class="admin-field">
                     <label for="ten_dang_nhap" class="admin-label">
-                        Tên đăng nhập <span class="required-mark" aria-hidden="true">*</span>
+                        Tên đăng nhập hoặc Email <span class="required-mark" aria-hidden="true">*</span>
                     </label>
                     <input
                         id="ten_dang_nhap"
                         name="ten_dang_nhap"
                         type="text"
                         class="admin-input admin-input-lg<?php echo $fieldErrors['username'] !== '' ? ' is-error' : ''; ?>"
-                        placeholder="Nhập tên đăng nhập"
+                        placeholder="Nhập tên đăng nhập hoặc email"
                         value="<?php echo h($username); ?>"
                         autocomplete="username"
                         autofocus

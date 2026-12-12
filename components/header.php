@@ -7,6 +7,7 @@ declare(strict_types=1);
 $cartCount = getCartCount();
 $rootMenus = layMenuCon($menus, 0);
 $searchKeyword = isset($_GET['q']) && is_string($_GET['q']) ? trim($_GET['q']) : '';
+$loggedInUser = getCurrentUser();
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -54,7 +55,21 @@ $searchKeyword = isset($_GET['q']) && is_string($_GET['q']) ? trim($_GET['q']) :
                         </svg>
                         <span class="count-pill tabular-nums"><?php echo $cartCount; ?></span>
                     </a>
-                    <a class="btn btn-ghost" href="admin/index.php">Quản trị</a>
+                    <?php if ($loggedInUser !== null): ?>
+                        <a class="btn btn-ghost" href="index.php?page=profile" title="Thông tin cá nhân">
+                            Xin chào, <?php echo h($loggedInUser['TenND']); ?>
+                        </a>
+                        <?php if (isAdminLoggedIn()): ?>
+                            <a class="btn btn-ghost" href="admin/index.php">Quản trị</a>
+                        <?php endif; ?>
+                        <form action="actions/logout_action.php" method="post" style="display:inline;margin:0;">
+                            <?php echo csrfInput(); ?>
+                            <button type="submit" class="btn btn-outline">Đăng xuất</button>
+                        </form>
+                    <?php else: ?>
+                        <a class="btn btn-ghost" href="index.php?page=login">Đăng nhập</a>
+                        <a class="btn btn-ghost" href="admin/index.php">Quản trị</a>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
