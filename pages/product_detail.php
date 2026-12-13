@@ -61,8 +61,8 @@ if ($pdo instanceof PDO && $idSp > 0) {
             <div class="detail-info">
                 <div class="detail-badges">
                     <span class="badge badge-neutral"><?php echo h($product['TenLoaiSanPham']); ?></span>
-                    <span class="badge <?php echo $canBuy ? 'badge-success' : 'badge-error'; ?> tabular-nums">
-                        <?php echo $canBuy ? ('Đủ hoa cho ' . $availableQty . ' sản phẩm') : 'Tạm hết nguyên liệu'; ?>
+                    <span class="badge <?php echo $canBuy ? 'badge-success' : 'badge-error'; ?>">
+                        <?php echo $canBuy ? 'Còn hàng' : 'Tạm hết hàng'; ?>
                     </span>
                 </div>
 
@@ -132,25 +132,15 @@ if ($pdo instanceof PDO && $idSp > 0) {
                             <th>Nguyên liệu hoa</th>
                             <th>Loại hoa</th>
                             <th class="text-right">Định mức / bó</th>
-                            <th class="text-right">Tình trạng kho</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($bomList as $part): ?>
-                            <?php
-                            $soBong = (int)$part['SoBong'];
-                            $ton = (int)$part['SoLuongTon'];
-                            $enough = ((int)$part['TrangThai'] === 1 && $ton >= $soBong);
-                            ?>
+                            <?php $soBong = (int)$part['SoBong']; ?>
                             <tr>
                                 <td class="font-medium"><?php echo h($part['TenHoa']); ?></td>
                                 <td class="text-muted"><?php echo h($part['TenLH']); ?></td>
                                 <td class="text-right tabular-nums"><?php echo $soBong; ?> bông</td>
-                                <td class="text-right">
-                                    <span class="badge <?php echo $enough ? 'badge-success' : 'badge-error'; ?> tabular-nums">
-                                        <?php echo $enough ? ('Còn ' . $ton . ' bông') : ('Thiếu (' . $ton . ' bông)'); ?>
-                                    </span>
-                                </td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

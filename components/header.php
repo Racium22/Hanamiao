@@ -25,7 +25,16 @@ $loggedInUser = getCurrentUser();
         <div class="header-top">
             <div class="site-container header-top-inner">
                 <a class="brand" href="index.php?page=home">
-                    <span class="brand-mark" aria-hidden="true">H</span>
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4.5 11.5L6 4.5l4.2 3.2a6.8 6.8 0 0 1 3.6 0L18 4.5l1.5 7a6.5 6.5 0 0 1-15 0Z"/>
+                            <circle cx="12" cy="12.8" r="1.4" fill="currentColor" stroke="none"/>
+                            <circle cx="12" cy="10.2" r="1.2" fill="currentColor" stroke="none"/>
+                            <circle cx="12" cy="15.4" r="1.2" fill="currentColor" stroke="none"/>
+                            <circle cx="9.4" cy="12.8" r="1.2" fill="currentColor" stroke="none"/>
+                            <circle cx="14.6" cy="12.8" r="1.2" fill="currentColor" stroke="none"/>
+                        </svg>
+                    </span>
                     <span class="brand-text">
                         <strong>Hanamiao</strong>
                         <small>Tiệm hoa tươi mỗi ngày</small>

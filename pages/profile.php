@@ -45,7 +45,7 @@ if ($pdo instanceof PDO && $currentUser !== null) {
             </div>
             <div>
                 <div class="text-muted" style="font-size:12px;">Vai trò</div>
-                <strong><?php echo h($profileRow['TenVaiTro']); ?> (<?php echo h($profileRow['MaVaiTro']); ?>)</strong>
+                <strong><?php echo h($profileRow['TenVaiTro']); ?></strong>
             </div>
             <div>
                 <div class="text-muted" style="font-size:12px;">Ngày tạo tài khoản</div>

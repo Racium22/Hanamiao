@@ -6,7 +6,7 @@ declare(strict_types=1);
  */
 ?>
     <footer class="admin-footer">
-        Khu vực Quản trị Hanamiao &middot; PHP PDO &amp; MySQL
+        Khu vực Quản trị Hanamiao
     </footer>
 </div>
 <script src="../js/vendor/lucide.min.js"></script>

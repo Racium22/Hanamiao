@@ -9,7 +9,7 @@ declare(strict_types=1);
         <div class="site-container footer-inner">
             <p class="footer-brand"><strong>Tiệm hoa Hanamiao</strong> — Phần mềm quản lý tiệm hoa</p>
             <p class="footer-meta">
-                Địa chỉ: 123 Đường Hoa Tươi, Quận 1, TP. Hồ Chí Minh
+                Địa chỉ: Phường Hiệp Hoà, Quảng Ninh
                 <span aria-hidden="true">·</span>
                 Email: lienhe@hanamiao.vn
                 <span aria-hidden="true">·</span>

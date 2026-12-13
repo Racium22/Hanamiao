@@ -30,7 +30,7 @@ $cartItemsCount = getCartCount();
 <section class="widget">
     <h2 class="widget-title">Cam kết Hanamiao</h2>
     <p class="widget-desc">
-        Hoa tươi nhập mới từ Đà Lạt mỗi sáng, đúng định mức số bông theo công thức bó và kiểm tra tươi trước khi giao.
+        Hoa tươi được tuyển chọn kỹ lưỡng mỗi sáng từ các nhà vườn uy tín, kết đúng định mức số bông và kiểm tra tươi trước khi giao.
     </p>
 </section>
 
