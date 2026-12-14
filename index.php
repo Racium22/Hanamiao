@@ -26,6 +26,8 @@ $pages = [
     'login' => 'pages/login.php',
     'register' => 'pages/register.php',
     'profile' => 'pages/profile.php',
+    'addresses' => 'pages/addresses.php',
+    'my_orders' => 'pages/my_orders.php',
 ];
 
 $page = $_GET['page'] ?? 'home';
@@ -34,9 +36,9 @@ if (!is_string($page) || !isset($pages[$page])) {
     $page = 'not_found';
 }
 
-// Bảo vệ trang cá nhân trước khi xuất HTML (Lab 10 / TX06)
-if ($page === 'profile' && !isLoggedIn()) {
-    setFlash('error', 'Vui lòng đăng nhập để xem thông tin cá nhân.');
+// Bảo vệ các trang cá nhân trước khi xuất HTML (Lab 10 / TX06 / Phase 6)
+if (in_array($page, ['profile', 'addresses', 'my_orders'], true) && !isLoggedIn()) {
+    setFlash('error', 'Vui lòng đăng nhập để sử dụng chức năng này.');
     header('Location: index.php?page=login');
     exit;
 }
@@ -55,6 +57,8 @@ $pageTitles = [
     'login' => 'Đăng nhập',
     'register' => 'Đăng ký tài khoản',
     'profile' => 'Thông tin cá nhân',
+    'addresses' => 'Sổ địa chỉ',
+    'my_orders' => 'Đơn hàng của tôi',
     'not_found' => 'Không tìm thấy trang',
 ];
 $pageTitle = ($pageTitles[$page] ?? 'Trang chủ') . ' — Tiệm hoa Hanamiao';
@@ -90,6 +94,26 @@ require __DIR__ . '/components/header.php';
     <?php if ($dbError !== ''): ?>
         <div class="alert alert-error" role="alert">
             <?php echo h($dbError); ?>
+        </div>
+    <?php endif; ?>
+
+    <?php
+    $showMissingAddressNotice = false;
+    if ($pdo instanceof PDO && isLoggedIn() && !in_array($page, ['addresses', 'login', 'register'], true)) {
+        try {
+            $uNow = getCurrentUser();
+            if ($uNow !== null && !hasUserAddress($pdo, (int)$uNow['ID_ND'])) {
+                $showMissingAddressNotice = true;
+            }
+        } catch (PDOException $e) {
+            // Bỏ qua nếu chưa có bảng
+        }
+    }
+    ?>
+    <?php if ($showMissingAddressNotice): ?>
+        <div class="alert alert-warning" role="status" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fffbeb;border:1px solid #fcd34d;color:#92400e;">
+            <span>Tài khoản của bạn chưa cập nhật <strong>số điện thoại và địa chỉ giao hàng</strong>. Hãy bổ sung để tự động điền khi đặt hoa.</span>
+            <a class="btn btn-outline" style="padding:4px 12px;font-size:13px;background:#fff;" href="index.php?page=addresses">Cập nhật ngay</a>
         </div>
     <?php endif; ?>
 

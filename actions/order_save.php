@@ -87,7 +87,11 @@ try {
     $cartData = getCartDetailedItems($pdo, $sessionCart);
     if (count($cartData['items']) === 0 || $cartData['has_issue']) {
         $pdo->rollBack();
-        setFlash('error', 'Một số sản phẩm trong giỏ không đủ nguyên liệu hoặc đã đổi trạng thái. Vui lòng kiểm tra lại giỏ hàng.');
+        $sharedIssues = $cartData['shared_stock_issues'] ?? [];
+        $errMsg = count($sharedIssues) > 0
+            ? implode(' ', $sharedIssues)
+            : 'Một số sản phẩm trong giỏ không đủ nguyên liệu hoặc đã đổi trạng thái. Vui lòng kiểm tra lại giỏ hàng.';
+        setFlash('error', $errMsg);
         header('Location: ../index.php?page=cart');
         exit;
     }
@@ -97,12 +101,16 @@ try {
         $tongTien += (float)$item['ThanhTien'];
     }
 
+    $currentUser = getCurrentUser();
+    $idKhachHang = $currentUser !== null ? (int)$currentUser['ID_ND'] : null;
+
     $insertOrderSql = "INSERT INTO DonHang (
-                           ID_ND, NgayLapDon, TenKhach, SDTKhach, DiaChiGiao,
+                           ID_ND, ID_KhachHang, NgayLapDon, TenKhach, SDTKhach, DiaChiGiao,
                            NgayGiao, TrangThaiDon, TenNguoiNhan, SDTNguoiNhan, GhiChu, TongTien
-                       ) VALUES (NULL, NOW(), ?, ?, ?, ?, 'ChoXacNhan', ?, ?, ?, ?)";
+                       ) VALUES (NULL, ?, NOW(), ?, ?, ?, ?, 'ChoXacNhan', ?, ?, ?, ?)";
     $orderStmt = $pdo->prepare($insertOrderSql);
     $orderStmt->execute([
+        $idKhachHang,
         $old['ten_khach'],
         $old['sdt_khach'],
         $old['dia_chi_giao'],

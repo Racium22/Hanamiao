@@ -210,11 +210,13 @@ CREATE TABLE IF NOT EXISTS `ChiTietPhieuNhap` (
         REFERENCES `Hoa` (`ID_H`) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 16. Đơn hàng (Hỗ trợ đặt tặng: tách thông tin người đặt và người nhận)
+-- 16. Đơn hàng (Hỗ trợ đặt tặng: tách người đặt, người nhận, khách đặt & NV xử lý)
 CREATE TABLE IF NOT EXISTS `DonHang` (
     `ID_DH` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `ID_ND` INT UNSIGNED DEFAULT NULL,
+    `ID_KhachHang` INT UNSIGNED DEFAULT NULL,
     `NgayLapDon` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `NgayDuyet` DATETIME DEFAULT NULL,
     `TenKhach` VARCHAR(120) NOT NULL,
     `SDTKhach` VARCHAR(20) NOT NULL,
     `DiaChiGiao` VARCHAR(255) NOT NULL,
@@ -226,10 +228,13 @@ CREATE TABLE IF NOT EXISTS `DonHang` (
     `TongTien` DECIMAL(14, 0) NOT NULL DEFAULT 0,
     PRIMARY KEY (`ID_DH`),
     KEY `idx_dh_nd` (`ID_ND`),
+    KEY `idx_dh_khachhang` (`ID_KhachHang`),
     KEY `idx_dh_trangthai` (`TrangThaiDon`),
     KEY `idx_dh_sdt` (`SDTKhach`),
     KEY `idx_dh_ngaylap` (`NgayLapDon`),
     CONSTRAINT `fk_dh_nguoidung` FOREIGN KEY (`ID_ND`)
+        REFERENCES `NguoiDung` (`ID_ND`) ON UPDATE CASCADE ON DELETE SET NULL,
+    CONSTRAINT `fk_dh_khachhang` FOREIGN KEY (`ID_KhachHang`)
         REFERENCES `NguoiDung` (`ID_ND`) ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -267,6 +272,22 @@ CREATE TABLE IF NOT EXISTS `Menu` (
     KEY `idx_menu_quyen` (`MaQuyen`),
     CONSTRAINT `fk_menu_quyen` FOREIGN KEY (`MaQuyen`)
         REFERENCES `Quyen` (`MaQuyen`) ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 19. Sổ địa chỉ người dùng (chuẩn Shopee: nhiều địa chỉ, 1 địa chỉ mặc định)
+CREATE TABLE IF NOT EXISTS `DiaChiNguoiDung` (
+    `ID_DC` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `ID_ND` INT UNSIGNED NOT NULL,
+    `TenNguoiLienHe` VARCHAR(120) NOT NULL,
+    `SDT` VARCHAR(20) NOT NULL,
+    `DiaChiChiTiet` VARCHAR(255) NOT NULL,
+    `LoaiDiaChi` VARCHAR(20) NOT NULL DEFAULT 'NhaRieng',
+    `MacDinh` TINYINT(1) NOT NULL DEFAULT 0,
+    `NgayTao` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`ID_DC`),
+    KEY `idx_dc_nd_macdinh` (`ID_ND`, `MacDinh`),
+    CONSTRAINT `fk_dc_nguoidung` FOREIGN KEY (`ID_ND`)
+        REFERENCES `NguoiDung` (`ID_ND`) ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;

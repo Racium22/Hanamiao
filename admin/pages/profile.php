@@ -77,6 +77,11 @@ if ($pdo instanceof PDO && $currentAdmin !== null) {
                     <input id="email" name="email" type="email" class="admin-input" maxlength="150" value="<?php echo h($profileRow['Email']); ?>" required>
                 </div>
 
+                <div class="admin-field">
+                    <label for="mat_khau_cu" class="admin-label">Mật khẩu hiện tại (chỉ nhập khi muốn đổi mật khẩu)</label>
+                    <input id="mat_khau_cu" name="mat_khau_cu" type="password" class="admin-input" autocomplete="current-password">
+                </div>
+
                 <div class="admin-form-row">
                     <div class="admin-field">
                         <label for="mat_khau_moi" class="admin-label">Mật khẩu mới (để trống nếu giữ nguyên)</label>

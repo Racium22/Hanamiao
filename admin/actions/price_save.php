@@ -32,8 +32,8 @@ if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_toke
 }
 
 $rawGia = trim((string)($_POST['gia_ban'] ?? ''));
-if ($idSp <= 0 || $rawGia === '' || !is_numeric($rawGia) || (float)$rawGia < 0) {
-    setFlash('error', 'Vui lòng nhập mức giá bán hợp lệ (>= 0).');
+if ($idSp <= 0 || $rawGia === '' || !is_numeric($rawGia) || (float)$rawGia <= 0) {
+    setFlash('error', 'Vui lòng nhập mức giá bán hợp lệ (lớn hơn 0 đ).');
     header('Location: ' . $backUrl);
     exit;
 }

@@ -151,7 +151,11 @@ try {
         }
     }
 
-    $updStmt = $pdo->prepare('UPDATE DonHang SET TrangThaiDon = ?, ID_ND = ? WHERE ID_DH = ?');
+    if ($currentStatus === 'ChoXacNhan' && $nextStatus === 'DangChuanBi') {
+        $updStmt = $pdo->prepare('UPDATE DonHang SET TrangThaiDon = ?, ID_ND = ?, NgayDuyet = NOW() WHERE ID_DH = ?');
+    } else {
+        $updStmt = $pdo->prepare('UPDATE DonHang SET TrangThaiDon = ?, ID_ND = ? WHERE ID_DH = ?');
+    }
     $updStmt->execute([$nextStatus, (int)$currentAdmin['ID_ND'], $idDh]);
 
     $pdo->commit();

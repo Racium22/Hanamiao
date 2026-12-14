@@ -120,6 +120,12 @@ try {
         $stmt->execute([$tenNd, $tenDangNhap, $email, $hash, $maVaiTro, $trangThai]);
         setFlash('success', 'Đã đăng ký tài khoản "' . $tenDangNhap . '" thành công.');
     } else {
+        if ($matKhau === '' && $confirmPassword !== '') {
+            setFlash('error', 'Bạn đã nhập ô "Nhập lại mật khẩu" nhưng chưa nhập "Mật khẩu mới". Vui lòng kiểm tra lại.');
+            header('Location: ' . $backUrl);
+            exit;
+        }
+        $passwordChanged = false;
         if ($matKhau !== '') {
             if (mb_strlen($matKhau) < 6) {
                 setFlash('error', 'Mật khẩu mới phải có ít nhất 6 ký tự.');
@@ -138,8 +144,9 @@ try {
                  WHERE ID_ND = ?'
             );
             $stmt->execute([$tenNd, $tenDangNhap, $email, $hash, $maVaiTro, $trangThai, $idNd]);
+            $passwordChanged = true;
         } else {
-            // Để trống mật khẩu -> giữ nguyên mật khẩu cũ (TX05)
+            // Để trống cả 2 ô mật khẩu -> giữ nguyên mật khẩu cũ (TX05)
             $stmt = $pdo->prepare(
                 'UPDATE NguoiDung
                  SET TenND = ?, TenDangNhap = ?, Email = ?, MaVaiTro = ?, TrangThai = ?
@@ -147,7 +154,10 @@ try {
             );
             $stmt->execute([$tenNd, $tenDangNhap, $email, $maVaiTro, $trangThai, $idNd]);
         }
-        setFlash('success', 'Đã cập nhật thông tin tài khoản.');
+        if ($idNd === (int)$currentAdmin['ID_ND']) {
+            refreshSessionUser(['TenND' => $tenNd, 'TenDangNhap' => $tenDangNhap, 'Email' => $email]);
+        }
+        setFlash('success', $passwordChanged ? 'Đã cập nhật thông tin và đổi mật khẩu tài khoản.' : 'Đã cập nhật thông tin tài khoản.');
     }
 } catch (PDOException $exception) {
     error_log('[Hanamiao User Save] ' . $exception->getMessage());

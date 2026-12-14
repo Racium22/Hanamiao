@@ -223,7 +223,7 @@ function getCartDetailedItems(PDO $pdo, array $cart): array
     }
 
     if (count($cleanCart) === 0) {
-        return ['items' => [], 'total' => 0.0, 'has_issue' => false];
+        return ['items' => [], 'total' => 0.0, 'has_issue' => false, 'shared_stock_issues' => []];
     }
 
     $ids = array_keys($cleanCart);
@@ -316,10 +316,48 @@ function getCartDetailedItems(PDO $pdo, array $cart): array
         ];
     }
 
+    // Kiểm tra tồn kho chéo: cộng dồn tổng số bông cần dùng theo từng ID_H trên toàn bộ giỏ hàng
+    $sharedStockIssues = [];
+    if (count($cleanCart) > 0) {
+        $bomSql = "SELECT t.ID_SP, t.ID_H, t.SoBong, h.TenHoa, h.SoLuongTon, h.TrangThai
+                   FROM ThanhPhanBo t
+                   INNER JOIN Hoa h ON h.ID_H = t.ID_H
+                   WHERE t.ID_SP IN ({$placeholders})";
+        $bomStmt = $pdo->prepare($bomSql);
+        $bomStmt->execute($ids);
+        $bomRows = $bomStmt->fetchAll();
+
+        $flowerDemand = [];
+        foreach ($bomRows as $br) {
+            $spId = (int)$br['ID_SP'];
+            $qtyInCart = $cleanCart[$spId] ?? 0;
+            if ($qtyInCart <= 0) {
+                continue;
+            }
+            $idH = (int)$br['ID_H'];
+            if (!isset($flowerDemand[$idH])) {
+                $flowerDemand[$idH] = [
+                    'TenHoa' => (string)$br['TenHoa'],
+                    'SoLuongTon' => (int)$br['TrangThai'] === 1 ? (int)$br['SoLuongTon'] : 0,
+                    'TongCan' => 0,
+                ];
+            }
+            $flowerDemand[$idH]['TongCan'] += $qtyInCart * (int)$br['SoBong'];
+        }
+
+        foreach ($flowerDemand as $fd) {
+            if ($fd['TongCan'] > $fd['SoLuongTon']) {
+                $hasIssue = true;
+                $sharedStockIssues[] = 'Tổng số lượng trong giỏ vượt quá nguồn hoa tươi hiện có đối với "' . $fd['TenHoa'] . '". Vui lòng giảm số lượng sản phẩm.';
+            }
+        }
+    }
+
     return [
         'items' => $items,
         'total' => $total,
         'has_issue' => $hasIssue,
+        'shared_stock_issues' => $sharedStockIssues,
     ];
 }
 
@@ -555,4 +593,93 @@ function getAdminNotifications(PDO $pdo, array $readKeys = []): array
     });
 
     return $notifications;
+}
+
+/**
+ * Sổ địa chỉ người dùng (Phase 6 - chuẩn Shopee: nhiều địa chỉ, 1 mặc định).
+ */
+function getUserAddresses(PDO $pdo, int $idNd): array
+{
+    if ($idNd <= 0) {
+        return [];
+    }
+    $stmt = $pdo->prepare(
+        'SELECT ID_DC, ID_ND, TenNguoiLienHe, SDT, DiaChiChiTiet, LoaiDiaChi, MacDinh, NgayTao
+         FROM DiaChiNguoiDung
+         WHERE ID_ND = ?
+         ORDER BY MacDinh DESC, ID_DC DESC'
+    );
+    $stmt->execute([$idNd]);
+    return $stmt->fetchAll();
+}
+
+function getUserDefaultAddress(PDO $pdo, int $idNd): ?array
+{
+    if ($idNd <= 0) {
+        return null;
+    }
+    $stmt = $pdo->prepare(
+        'SELECT ID_DC, ID_ND, TenNguoiLienHe, SDT, DiaChiChiTiet, LoaiDiaChi, MacDinh, NgayTao
+         FROM DiaChiNguoiDung
+         WHERE ID_ND = ?
+         ORDER BY MacDinh DESC, ID_DC ASC
+         LIMIT 1'
+    );
+    $stmt->execute([$idNd]);
+    $row = $stmt->fetch();
+    return $row ?: null;
+}
+
+function hasUserAddress(PDO $pdo, int $idNd): bool
+{
+    if ($idNd <= 0) {
+        return false;
+    }
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM DiaChiNguoiDung WHERE ID_ND = ?');
+    $stmt->execute([$idNd]);
+    return (int)$stmt->fetchColumn() > 0;
+}
+
+/**
+ * Quy tắc nghiệp vụ cho phép Khách hàng sửa thông tin / hủy đơn hàng (Phase 6):
+ * - ChoXacNhan (chưa duyệt): luôn được phép sửa thông tin và hủy đơn.
+ * - DangChuanBi (đã duyệt): chỉ được phép sửa/hủy trong CÙNG NGÀY ĐẶT (DATE(NgayLapDon) = hôm nay).
+ *   Nếu đã sang ngày mới kể từ lúc đặt thì khóa hoàn toàn sửa & hủy.
+ * - DangGiao / HoanThanh / DaHuy: không được phép sửa hoặc hủy.
+ */
+function canCustomerModifyOrder(array $order): array
+{
+    $status = (string)($order['TrangThaiDon'] ?? '');
+    $orderDateRaw = (string)($order['NgayLapDon'] ?? '');
+    $orderDay = $orderDateRaw !== '' ? date('Y-m-d', strtotime($orderDateRaw)) : '';
+    $today = date('Y-m-d');
+
+    if ($status === 'ChoXacNhan') {
+        return [
+            'can_edit' => true,
+            'can_cancel' => true,
+            'reason' => 'Đơn hàng đang chờ xác nhận, bạn có thể sửa thông tin hoặc hủy đơn.',
+        ];
+    }
+
+    if ($status === 'DangChuanBi') {
+        if ($orderDay !== '' && $orderDay === $today) {
+            return [
+                'can_edit' => true,
+                'can_cancel' => true,
+                'reason' => 'Đơn hàng đã được xác nhận trong hôm nay, bạn vẫn có thể chỉnh sửa hoặc hủy trong ngày đặt.',
+            ];
+        }
+        return [
+            'can_edit' => false,
+            'can_cancel' => false,
+            'reason' => 'Đơn hàng đã được xác nhận và đã sang ngày mới kể từ lúc đặt, không thể sửa thông tin hay hủy đơn. Vui lòng liên hệ hotline 0909 123 456 nếu cần hỗ trợ.',
+        ];
+    }
+
+    return [
+        'can_edit' => false,
+        'can_cancel' => false,
+        'reason' => 'Đơn hàng ở trạng thái hiện tại không hỗ trợ chỉnh sửa hoặc hủy.',
+    ];
 }

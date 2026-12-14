@@ -65,6 +65,7 @@ $loggedInUser = getCurrentUser();
                         <span class="count-pill tabular-nums"><?php echo $cartCount; ?></span>
                     </a>
                     <?php if ($loggedInUser !== null): ?>
+                        <a class="btn btn-ghost" href="index.php?page=my_orders" title="Đơn hàng của tôi">Đơn mua</a>
                         <a class="btn btn-ghost" href="index.php?page=profile" title="Thông tin cá nhân">
                             Xin chào, <?php echo h($loggedInUser['TenND']); ?>
                         </a>

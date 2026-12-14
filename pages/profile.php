@@ -32,7 +32,11 @@ if ($pdo instanceof PDO && $currentUser !== null) {
             <h1 class="page-title">Thông tin cá nhân</h1>
             <p class="text-muted">Quản lý thông tin tài khoản và bảo mật phiên đăng nhập của bạn.</p>
         </div>
-        <span class="badge badge-primary"><?php echo h($profileRow['TenVaiTro'] ?? ($currentUser['TenVaiTro'] ?? 'Thành viên')); ?></span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <a class="btn btn-outline" href="index.php?page=addresses">Sổ địa chỉ</a>
+            <a class="btn btn-outline" href="index.php?page=my_orders">Đơn hàng của tôi</a>
+            <span class="badge badge-primary"><?php echo h($profileRow['TenVaiTro'] ?? ($currentUser['TenVaiTro'] ?? 'Thành viên')); ?></span>
+        </div>
     </div>
 
     <?php if ($profileRow === null): ?>
@@ -64,6 +68,11 @@ if ($pdo instanceof PDO && $currentUser !== null) {
             <div class="form-group">
                 <label for="pf_email" class="form-label">Email <span class="required-mark">*</span></label>
                 <input id="pf_email" name="email" type="email" class="input-control" maxlength="150" value="<?php echo h($profileRow['Email']); ?>" required>
+            </div>
+
+            <div class="form-group">
+                <label for="pf_mat_khau_cu" class="form-label">Mật khẩu hiện tại (chỉ nhập khi muốn đổi mật khẩu)</label>
+                <input id="pf_mat_khau_cu" name="mat_khau_cu" type="password" class="input-control" autocomplete="current-password">
             </div>
 
             <div class="form-group">

@@ -230,6 +230,17 @@ INSERT INTO `ChiTietDonHang` (`ID_CTDH`, `ID_DH`, `ID_SP`, `SoLuong`, `DonGia`, 
 (2, 2, 2, 2, 520000, 1040000)
 ON DUPLICATE KEY UPDATE `ThanhTien` = VALUES(`ThanhTien`);
 
+-- 19. DiaChiNguoiDung (mẫu sổ địa chỉ cho tài khoản khachhang ID_ND = 4)
+INSERT INTO `DiaChiNguoiDung` (`ID_DC`, `ID_ND`, `TenNguoiLienHe`, `SDT`, `DiaChiChiTiet`, `LoaiDiaChi`, `MacDinh`, `NgayTao`) VALUES
+(1, 4, 'Phạm Ngọc Lan', '0987654321', 'Số 18, Khu 2, Phường Hiệp Hoà, Quảng Ninh', 'NhaRieng', 1, '2026-11-25 10:05:00'),
+(2, 4, 'Phạm Ngọc Lan', '0987654321', 'Tầng 3, Tòa nhà Văn phòng, Phường Hiệp Hoà, Quảng Ninh', 'VanPhong', 0, '2026-11-26 09:00:00')
+ON DUPLICATE KEY UPDATE
+    `TenNguoiLienHe` = VALUES(`TenNguoiLienHe`),
+    `SDT` = VALUES(`SDT`),
+    `DiaChiChiTiet` = VALUES(`DiaChiChiTiet`),
+    `LoaiDiaChi` = VALUES(`LoaiDiaChi`),
+    `MacDinh` = VALUES(`MacDinh`);
+
 -- 18. Menu đa cấp gắn quyền RBAC (storefront + admin)
 INSERT INTO `Menu` (`ID`, `ID_Cha`, `TenMenu`, `MoTa`, `url`, `MaQuyen`, `ViTri`, `ThuTu`, `TrangThai`) VALUES
 -- Khu vực Storefront (Khách hàng)

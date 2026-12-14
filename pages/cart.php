@@ -21,6 +21,7 @@ if ($pdo instanceof PDO && count($sessionCart) > 0) {
 $items = $cartData['items'];
 $totalAmount = (float)$cartData['total'];
 $hasIssue = (bool)$cartData['has_issue'];
+$sharedStockIssues = $cartData['shared_stock_issues'] ?? [];
 ?>
 
 <section class="content-section">
@@ -49,7 +50,11 @@ $hasIssue = (bool)$cartData['has_issue'];
     <?php else: ?>
         <?php if ($hasIssue): ?>
             <div class="alert alert-error" role="alert">
-                Một số sản phẩm trong giỏ vượt quá số lượng hoa tồn kho hoặc đã ngừng bán. Vui lòng điều chỉnh trước khi đặt hàng.
+                <?php if (count($sharedStockIssues) > 0): ?>
+                    <?php echo h(implode(' ', $sharedStockIssues)); ?>
+                <?php else: ?>
+                    Một số sản phẩm trong giỏ vượt quá số lượng hoa tồn kho hoặc đã ngừng bán. Vui lòng điều chỉnh trước khi đặt hàng.
+                <?php endif; ?>
             </div>
         <?php endif; ?>
 

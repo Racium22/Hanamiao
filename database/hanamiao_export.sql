@@ -42,7 +42,7 @@ CREATE TABLE `chitietdonhang` (
   KEY `idx_ctdh_sp` (`ID_SP`),
   CONSTRAINT `fk_ctdh_donhang` FOREIGN KEY (`ID_DH`) REFERENCES `donhang` (`ID_DH`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_ctdh_sanpham` FOREIGN KEY (`ID_SP`) REFERENCES `sanpham` (`ID_SP`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -118,6 +118,38 @@ INSERT INTO `chitietphieunhap` VALUES (1,1,1,150,9000,1350000),(2,1,3,65,14000,9
 UNLOCK TABLES;
 
 --
+-- Table structure for table `diachinguoidung`
+--
+
+DROP TABLE IF EXISTS `diachinguoidung`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `diachinguoidung` (
+  `ID_DC` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `ID_ND` int(10) unsigned NOT NULL,
+  `TenNguoiLienHe` varchar(120) NOT NULL,
+  `SDT` varchar(20) NOT NULL,
+  `DiaChiChiTiet` varchar(255) NOT NULL,
+  `LoaiDiaChi` varchar(20) NOT NULL DEFAULT 'NhaRieng',
+  `MacDinh` tinyint(1) NOT NULL DEFAULT 0,
+  `NgayTao` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`ID_DC`),
+  KEY `idx_dc_nd_macdinh` (`ID_ND`,`MacDinh`),
+  CONSTRAINT `fk_dc_nguoidung` FOREIGN KEY (`ID_ND`) REFERENCES `nguoidung` (`ID_ND`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `diachinguoidung`
+--
+
+LOCK TABLES `diachinguoidung` WRITE;
+/*!40000 ALTER TABLE `diachinguoidung` DISABLE KEYS */;
+INSERT INTO `diachinguoidung` VALUES (1,4,'Phạm Ngọc Lan','0987654321','Số 18, Khu 2, Phường Hiệp Hoà, Quảng Ninh','NhaRieng',1,'2026-11-25 10:05:00'),(2,4,'Phạm Ngọc Lan','0987654321','Tầng 3, Tòa nhà Văn phòng, Phường Hiệp Hoà, Quảng Ninh','VanPhong',0,'2026-11-26 09:00:00');
+/*!40000 ALTER TABLE `diachinguoidung` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `donhang`
 --
 
@@ -127,7 +159,9 @@ DROP TABLE IF EXISTS `donhang`;
 CREATE TABLE `donhang` (
   `ID_DH` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `ID_ND` int(10) unsigned DEFAULT NULL,
+  `ID_KhachHang` int(10) unsigned DEFAULT NULL,
   `NgayLapDon` datetime NOT NULL DEFAULT current_timestamp(),
+  `NgayDuyet` datetime DEFAULT NULL,
   `TenKhach` varchar(120) NOT NULL,
   `SDTKhach` varchar(20) NOT NULL,
   `DiaChiGiao` varchar(255) NOT NULL,
@@ -142,8 +176,10 @@ CREATE TABLE `donhang` (
   KEY `idx_dh_trangthai` (`TrangThaiDon`),
   KEY `idx_dh_sdt` (`SDTKhach`),
   KEY `idx_dh_ngaylap` (`NgayLapDon`),
+  KEY `idx_dh_khachhang` (`ID_KhachHang`),
+  CONSTRAINT `fk_dh_khachhang` FOREIGN KEY (`ID_KhachHang`) REFERENCES `nguoidung` (`ID_ND`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_dh_nguoidung` FOREIGN KEY (`ID_ND`) REFERENCES `nguoidung` (`ID_ND`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -152,7 +188,7 @@ CREATE TABLE `donhang` (
 
 LOCK TABLES `donhang` WRITE;
 /*!40000 ALTER TABLE `donhang` DISABLE KEYS */;
-INSERT INTO `donhang` VALUES (1,2,'2026-11-25 09:15:00','Lê Quốc Bảo','0912345678','25 Nguyễn Huệ, Quận 1, TP.HCM','2026-11-26 10:00:00','HoanThanh','Phạm Ngọc Lan','0987654321','Ghi thiệp: Chúc mừng kỷ niệm 2 năm!',450000),(2,NULL,'2026-11-26 14:20:00','Võ Hoàng Yến','0938112233','88 Pasteur, Quận 3, TP.HCM','2026-11-27 09:00:00','ChoXacNhan','Công ty TNHH Ánh Dương','02838223344','Giao trước 9h sáng giúp mình',1040000);
+INSERT INTO `donhang` VALUES (1,2,NULL,'2026-11-25 09:15:00',NULL,'Lê Quốc Bảo','0912345678','25 Nguyễn Huệ, Quận 1, TP.HCM','2026-11-26 10:00:00','HoanThanh','Phạm Ngọc Lan','0987654321','Ghi thiệp: Chúc mừng kỷ niệm 2 năm!',450000),(2,NULL,NULL,'2026-11-26 14:20:00',NULL,'Võ Hoàng Yến','0938112233','88 Pasteur, Quận 3, TP.HCM','2026-11-27 09:00:00','ChoXacNhan','Công ty TNHH Ánh Dương','02838223344','Giao trước 9h sáng giúp mình',1040000);
 /*!40000 ALTER TABLE `donhang` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -352,7 +388,7 @@ CREATE TABLE `nguoidung` (
   UNIQUE KEY `uq_nguoidung_email` (`Email`),
   KEY `idx_nguoidung_quyen` (`MaVaiTro`,`TrangThai`),
   CONSTRAINT `fk_nguoidung_vaitro` FOREIGN KEY (`MaVaiTro`) REFERENCES `vaitro` (`MaVaiTro`) ON DELETE NO ACTION ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -575,4 +611,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-12 16:59:42
+-- Dump completed on 2026-12-14 23:03:11

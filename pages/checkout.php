@@ -26,6 +26,33 @@ $old = isset($_SESSION['checkout_old']) && is_array($_SESSION['checkout_old']) ?
 $errors = isset($_SESSION['checkout_errors']) && is_array($_SESSION['checkout_errors']) ? $_SESSION['checkout_errors'] : [];
 unset($_SESSION['checkout_old'], $_SESSION['checkout_errors']);
 
+// Tự động nạp Sổ địa chỉ và điền địa chỉ mặc định nếu khách đã đăng nhập (chuẩn Shopee)
+$currentUser = getCurrentUser();
+$userAddresses = [];
+$defaultAddr = null;
+if ($pdo instanceof PDO && $currentUser !== null) {
+    try {
+        $userAddresses = getUserAddresses($pdo, (int)$currentUser['ID_ND']);
+        if (count($userAddresses) > 0) {
+            $defaultAddr = $userAddresses[0]; // Đã sắp xếp MacDinh DESC
+        }
+    } catch (PDOException $exception) {
+        error_log('[Hanamiao Checkout Addresses] ' . $exception->getMessage());
+    }
+}
+
+if (count($old) === 0 && $currentUser !== null) {
+    if ($defaultAddr !== null) {
+        $old['ten_khach'] = (string)$defaultAddr['TenNguoiLienHe'];
+        $old['sdt_khach'] = (string)$defaultAddr['SDT'];
+        $old['ten_nguoi_nhan'] = (string)$defaultAddr['TenNguoiLienHe'];
+        $old['sdt_nguoi_nhan'] = (string)$defaultAddr['SDT'];
+        $old['dia_chi_giao'] = (string)$defaultAddr['DiaChiChiTiet'];
+    } else {
+        $old['ten_khach'] = (string)($currentUser['TenND'] ?? '');
+    }
+}
+
 $defaultDelivery = date('Y-m-d\TH:i', strtotime('+3 hours'));
 ?>
 
@@ -50,6 +77,32 @@ $defaultDelivery = date('Y-m-d\TH:i', strtotime('+3 hours'));
         <div class="checkout-grid">
             <form class="panel checkout-form" action="actions/order_save.php" method="post" novalidate>
                 <?php echo csrfInput(); ?>
+
+                <?php if ($currentUser !== null && count($userAddresses) > 0): ?>
+                    <div class="form-section" style="padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--background);margin-bottom:16px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+                            <label for="savedAddressSelect" class="field-label" style="margin:0;font-weight:600;">Chọn nhanh từ Sổ địa chỉ đã lưu</label>
+                            <a class="link-inline" href="index.php?page=addresses" style="font-size:13px;">Quản lý sổ địa chỉ</a>
+                        </div>
+                        <select id="savedAddressSelect" class="input-control">
+                            <?php foreach ($userAddresses as $idx => $ua): ?>
+                                <?php
+                                $loaiLbl = $ua['LoaiDiaChi'] === 'VanPhong' ? 'Văn phòng' : 'Nhà riêng';
+                                $defTag = (int)$ua['MacDinh'] === 1 ? ' [Mặc định]' : '';
+                                ?>
+                                <option
+                                    value="<?php echo (int)$ua['ID_DC']; ?>"
+                                    data-name="<?php echo h($ua['TenNguoiLienHe']); ?>"
+                                    data-phone="<?php echo h($ua['SDT']); ?>"
+                                    data-address="<?php echo h($ua['DiaChiChiTiet']); ?>"
+                                    <?php echo $idx === 0 ? 'selected' : ''; ?>
+                                >
+                                    <?php echo h($ua['TenNguoiLienHe'] . ' · ' . $ua['SDT'] . ' · ' . $ua['DiaChiChiTiet'] . ' (' . $loaiLbl . ')' . $defTag); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                <?php endif; ?>
 
                 <fieldset class="form-section">
                     <legend class="form-section-title">1. Thông tin người đặt</legend>
@@ -208,6 +261,31 @@ $defaultDelivery = date('Y-m-d\TH:i', strtotime('+3 hours'));
                 </p>
             </aside>
         </div>
+        <?php if ($currentUser !== null && count($userAddresses) > 0): ?>
+            <script>
+                (function () {
+                    var sel = document.getElementById('savedAddressSelect');
+                    if (!sel) return;
+                    sel.addEventListener('change', function () {
+                        var opt = sel.options[sel.selectedIndex];
+                        if (!opt) return;
+                        var name = opt.getAttribute('data-name') || '';
+                        var phone = opt.getAttribute('data-phone') || '';
+                        var addr = opt.getAttribute('data-address') || '';
+                        var fBuyerName = document.getElementById('ten_khach');
+                        var fBuyerPhone = document.getElementById('sdt_khach');
+                        var fRecName = document.getElementById('ten_nguoi_nhan');
+                        var fRecPhone = document.getElementById('sdt_nguoi_nhan');
+                        var fAddr = document.getElementById('dia_chi_giao');
+                        if (fBuyerName) fBuyerName.value = name;
+                        if (fBuyerPhone) fBuyerPhone.value = phone;
+                        if (fRecName) fRecName.value = name;
+                        if (fRecPhone) fRecPhone.value = phone;
+                        if (fAddr) fAddr.value = addr;
+                    });
+                })();
+            </script>
+        <?php endif; ?>
     <?php endif; ?>
 </section>
 
