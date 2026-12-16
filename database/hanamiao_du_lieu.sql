@@ -150,7 +150,7 @@ INSERT INTO `LoaiSanPham` (`ID_LSP`, `TenLoaiSanPham`, `TrangThai`) VALUES
 (3, 'Hoa Cưới & Sự Kiện', 1)
 ON DUPLICATE KEY UPDATE `TenLoaiSanPham` = VALUES(`TenLoaiSanPham`);
 
--- 9. SanPham (14 mẫu hoa đầy đủ mô tả phục vụ trình diễn phân trang & danh mục)
+-- 9. SanPham (30 mẫu hoa đầy đủ mô tả phục vụ trình diễn danh mục, bộ lọc giá & phân trang)
 INSERT INTO `SanPham` (`ID_SP`, `TenSanPham`, `ID_LSP`, `HinhAnh`, `MoTa`, `TrangThai`) VALUES
 (1, 'Bó Hoa Hồng Đỏ Phối Baby Trắng Cao Cấp', 1, 'images/sanpham/bo-hoa-hong-do.jpg', 'Kết hợp 15 bông hồng đỏ tuyển chọn cùng hoa baby trắng và lá bạc thơm dịu, gói giấy lụa Hàn Quốc sang trọng. Thích hợp tặng sinh nhật, kỷ niệm ngày cưới hoặc lễ tình nhân.', 1),
 (2, 'Giỏ Hoa Nắng Mai Hướng Dương', 2, 'images/sanpham/gio-hoa-huong-duong.jpg', 'Giỏ hoa hướng dương rực rỡ phối cùng baby trắng và lá phụ tươi mát, mang thông điệp năng lượng tích cực. Phù hợp tặng khai trương, sinh nhật và lễ tốt nghiệp.', 1),
@@ -165,7 +165,23 @@ INSERT INTO `SanPham` (`ID_SP`, `TenSanPham`, `ID_LSP`, `HinhAnh`, `MoTa`, `Tran
 (11, 'Bó Hoa Tulip Hồng & Baby Trắng', 1, 'images/sanpham/bo-hoa-tulip-hong.jpg', 'Sự kết hợp hài hòa giữa tulip hồng dịu mắt và những chùm baby trắng nhỏ xinh. Thiết kế tối giản theo phong cách Hàn Quốc trẻ trung.', 1),
 (12, 'Giỏ Hoa Sắc Xuân Rạng Rỡ', 2, 'images/sanpham/bo-hoa-hong-kem.jpg', 'Giỏ hoa phối sắc hồng kem, cẩm tú cầu và baby trắng tươi tắn, kèm nơ ruy băng thủ công. Phù hợp tặng sinh nhật, thăm hỏi và chúc mừng.', 1),
 (13, 'Bó Hoa Tốt Nghiệp Hướng Dương Rực Rỡ', 1, 'images/sanpham/gio-hoa-huong-duong.jpg', '5 bông hướng dương nở to phối baby trắng và giấy gói kraft trẻ trung. Món quà ý nghĩa gửi lời chúc thành công trong lễ tốt nghiệp.', 1),
-(14, 'Hoa Cầm Tay Sự Kiện Hồng Đỏ & Mẫu Đơn', 3, 'images/sanpham/bo-hoa-mau-don.jpg', 'Thiết kế kết hợp mẫu đơn phấn và hồng đỏ tạo điểm nhấn nổi bật cho sự kiện, lễ trao giải hoặc chụp ảnh nghệ thuật.', 1)
+(14, 'Hoa Cầm Tay Sự Kiện Hồng Đỏ & Mẫu Đơn', 3, 'images/sanpham/bo-hoa-mau-don.jpg', 'Thiết kế kết hợp mẫu đơn phấn và hồng đỏ tạo điểm nhấn nổi bật cho sự kiện, lễ trao giải hoặc chụp ảnh nghệ thuật.', 1),
+(15, 'Bó Hoa Hồng Đỏ Trái Tim Nồng Cháy', 1, 'images/sanpham/bo-hoa-hong-do.jpg', '25 bông hồng đỏ thắm kết dáng tròn đầy đặn, phối lá bạc và giấy gói đỏ trầm đồng điệu. Thích hợp tặng sinh nhật người yêu hoặc lễ kỷ niệm.', 1),
+(16, 'Bó Hoa Baby Trắng Mây Ngàn', 1, 'images/sanpham/bo-hoa-hong-kem.jpg', 'Chùm hoa baby trắng bông xốp kết thành bó lớn tinh khôi, điểm vài nhành hồng kem dịu dàng. Phong cách nhẹ nhàng rất được giới trẻ yêu thích.', 1),
+(17, 'Giỏ Hoa Khai Trương Vạn Lộc', 2, 'images/sanpham/gio-hoa-huong-duong.jpg', 'Giỏ hoa hướng dương kết hợp hồng đỏ rực rỡ mang sắc vàng đỏ cát tường, lời chúc kinh doanh hồng phát và tài lộc dồi dào.', 1),
+(18, 'Bó Hoa Sinh Nhật Hồng Kem & Cẩm Tú Cầu', 1, 'images/sanpham/gio-hoa-cam-tu-cau.jpg', 'Phối màu pastel giữa cẩm tú cầu xanh dịu và hồng kem dâu tạo tổng thể mềm mại, sang trọng cho món quà sinh nhật tinh tế.', 1),
+(19, 'Bó Hoa Tulip Hồng Pastel Hàn Quốc', 1, 'images/sanpham/bo-hoa-tulip-hong.jpg', '8 bông tulip hồng phấn cánh mịn buộc giấy trắng mờ thanh lịch, mang hơi thở tinh khôi phù hợp hẹn hò và chúc mừng sinh nhật.', 1),
+(20, 'Giỏ Hoa Tri Ân Hướng Dương & Hồng Kem', 2, 'images/sanpham/gio-hoa-huong-duong.jpg', 'Giỏ hoa ấm áp kết hợp hướng dương và hồng kem dâu, thay lời cảm ơn chân thành gửi đến thầy cô, cha mẹ hoặc đối tác.', 1),
+(21, 'Hoa Cưới Cầm Tay Hồng Kem & Baby', 3, 'images/sanpham/bo-hoa-hong-kem.jpg', 'Thiết kế bó tròn gọn nhẹ từ hồng kem dâu và baby trắng, quấn tay cầm ruy băng satin trắng tinh tế cho cô dâu hiện đại.', 1),
+(22, 'Bó Hoa Hồng Đỏ Tối Giản 10 Bông', 1, 'images/sanpham/bo-hoa-hong-do.jpg', '10 bông hồng đỏ tươi tắn phối lá bạc gọn gàng, mức giá dễ tiếp cận cho những buổi hẹn bất ngờ hoặc lời chúc ngọt ngào hằng ngày.', 1),
+(23, 'Giỏ Hoa Tân Gia Thanh Bình', 2, 'images/sanpham/gio-hoa-cam-tu-cau.jpg', 'Giỏ hoa cẩm tú cầu xanh phối baby trắng và lá bạc mang lại cảm giác mát lành, trang nhã cho phòng khách nhà mới.', 1),
+(24, 'Bó Hoa Mẫu Đơn & Tulip Sang Trọng', 3, 'images/sanpham/bo-hoa-mau-don.jpg', 'Phối hợp cao cấp giữa mẫu đơn phấn và tulip hồng, thiết kế dành riêng cho tiệc cưới, lễ đính hôn và sự kiện doanh nghiệp.', 1),
+(25, 'Bó Hoa Hướng Dương & Hồng Đỏ Nhiệt Huyết', 1, 'images/sanpham/gio-hoa-huong-duong.jpg', 'Sắc vàng rực của hướng dương hòa cùng đỏ thắm của hoa hồng tạo nguồn năng lượng mạnh mẽ, phù hợp chúc mừng thành công.', 1),
+(26, 'Giỏ Hoa Sinh Nhật Hồng Đỏ Quý Phái', 2, 'images/sanpham/bo-hoa-hong-do.jpg', 'Giỏ hoa mây cắm đầy hồng đỏ và baby trắng, tạo điểm nhấn nổi bật khi trưng bày trên bàn tiệc sinh nhật hoặc văn phòng.', 1),
+(27, 'Bó Hoa Cưới Tulip Trắng Hồng Thanh Tao', 3, 'images/sanpham/bo-hoa-tulip-hong.jpg', 'Bó hoa cầm tay dáng rủ tự nhiên với tulip hồng phấn và lá bạc, tôn lên vẻ đẹp dịu dàng, tinh tế cho cô dâu.', 1),
+(28, 'Giỏ Hoa Chúc Mừng Khởi Đầu Mới', 2, 'images/sanpham/bo-hoa-hong-kem.jpg', 'Sự kết hợp hài hòa của hồng kem, hướng dương và lá phụ tạo giỏ hoa tươi sáng gửi lời chúc thuận buồm xuôi gió.', 1),
+(29, 'Bó Hoa Hồng Kem Phối Lá Bạc Nhỏ Xinh', 1, 'images/sanpham/bo-hoa-hong-kem.jpg', 'Bó hoa cỡ vừa gồm 8 bông hồng kem dâu và lá bạc thơm nhẹ, thích hợp tặng bạn thân, đồng nghiệp hoặc chúc mừng sinh nhật.', 1),
+(30, 'Hoa Sự Kiện Cẩm Tú Cầu & Mẫu Đơn Cao Cấp', 3, 'images/sanpham/bo-hoa-mau-don.jpg', 'Thiết kế hoa nghệ thuật phối cẩm tú cầu xanh, mẫu đơn phấn và lá bạc cho sân khấu, lễ kỷ niệm hoặc tặng khách mời VIP.', 1)
 ON DUPLICATE KEY UPDATE
     `TenSanPham` = VALUES(`TenSanPham`),
     `HinhAnh` = VALUES(`HinhAnh`),
@@ -173,37 +189,36 @@ ON DUPLICATE KEY UPDATE
 
 -- 10. ThanhPhanBo
 INSERT INTO `ThanhPhanBo` (`ID_TPB`, `ID_SP`, `ID_H`, `SoBong`) VALUES
-(1, 1, 1, 15),
-(2, 1, 4, 3),
-(3, 1, 5, 4),
-(4, 2, 3, 8),
-(5, 2, 4, 4),
-(6, 2, 5, 5),
-(7, 3, 2, 12),
-(8, 3, 4, 2),
-(9, 4, 6, 5),
-(10, 4, 5, 3),
-(11, 5, 8, 3),
-(12, 5, 2, 10),
+(1, 1, 1, 15), (2, 1, 4, 3), (3, 1, 5, 4),
+(4, 2, 3, 8), (5, 2, 4, 4), (6, 2, 5, 5),
+(7, 3, 2, 12), (8, 3, 4, 2),
+(9, 4, 6, 5), (10, 4, 5, 3),
+(11, 5, 8, 3), (12, 5, 2, 10),
 (13, 6, 7, 5),
-(14, 7, 1, 20),
-(15, 7, 5, 5),
-(16, 8, 3, 10),
-(17, 8, 1, 12),
-(18, 8, 5, 6),
-(19, 9, 2, 10),
-(20, 9, 5, 4),
-(21, 10, 8, 2),
-(22, 10, 4, 4),
-(23, 11, 6, 6),
-(24, 11, 4, 3),
-(25, 12, 2, 8),
-(26, 12, 8, 2),
-(27, 12, 4, 3),
-(28, 13, 3, 5),
-(29, 13, 4, 3),
-(30, 14, 7, 4),
-(31, 14, 1, 8)
+(14, 7, 1, 20), (15, 7, 5, 5),
+(16, 8, 3, 10), (17, 8, 1, 12), (18, 8, 5, 6),
+(19, 9, 2, 10), (20, 9, 5, 4),
+(21, 10, 8, 2), (22, 10, 4, 4),
+(23, 11, 6, 6), (24, 11, 4, 3),
+(25, 12, 2, 8), (26, 12, 8, 2), (27, 12, 4, 3),
+(28, 13, 3, 5), (29, 13, 4, 3),
+(30, 14, 7, 4), (31, 14, 1, 8),
+(32, 15, 1, 25), (33, 15, 5, 6),
+(34, 16, 4, 8), (35, 16, 2, 5),
+(36, 17, 3, 10), (37, 17, 1, 10), (38, 17, 5, 5),
+(39, 18, 8, 2), (40, 18, 2, 8),
+(41, 19, 6, 8), (42, 19, 5, 4),
+(43, 20, 3, 6), (44, 20, 2, 8), (45, 20, 4, 3),
+(46, 21, 2, 10), (47, 21, 4, 4),
+(48, 22, 1, 10), (49, 22, 5, 3),
+(50, 23, 8, 3), (51, 23, 4, 4), (52, 23, 5, 4),
+(53, 24, 7, 4), (54, 24, 6, 5),
+(55, 25, 3, 6), (56, 25, 1, 8),
+(57, 26, 1, 16), (58, 26, 4, 4),
+(59, 27, 6, 7), (60, 27, 5, 4),
+(61, 28, 2, 10), (62, 28, 3, 5), (63, 28, 5, 4),
+(64, 29, 2, 8), (65, 29, 5, 3),
+(66, 30, 8, 3), (67, 30, 7, 4), (68, 30, 5, 5)
 ON DUPLICATE KEY UPDATE `SoBong` = VALUES(`SoBong`);
 
 -- 11. LichSuGia
@@ -222,7 +237,23 @@ INSERT INTO `LichSuGia` (`ID_GB`, `ID_SP`, `GiaBan`, `NgayBatDau`, `NgayKetThuc`
 (12, 11, 690000, '2026-11-01 00:00:00', NULL),
 (13, 12, 560000, '2026-11-01 00:00:00', NULL),
 (14, 13, 320000, '2026-11-01 00:00:00', NULL),
-(15, 14, 920000, '2026-11-01 00:00:00', NULL)
+(15, 14, 920000, '2026-11-01 00:00:00', NULL),
+(16, 15, 680000, '2026-11-05 00:00:00', NULL),
+(17, 16, 390000, '2026-11-05 00:00:00', NULL),
+(18, 17, 820000, '2026-11-05 00:00:00', NULL),
+(19, 18, 480000, '2026-11-05 00:00:00', NULL),
+(20, 19, 750000, '2026-11-05 00:00:00', NULL),
+(21, 20, 540000, '2026-11-05 00:00:00', NULL),
+(22, 21, 460000, '2026-11-05 00:00:00', NULL),
+(23, 22, 290000, '2026-11-05 00:00:00', NULL),
+(24, 23, 610000, '2026-11-05 00:00:00', NULL),
+(25, 24, 980000, '2026-11-05 00:00:00', NULL),
+(26, 25, 430000, '2026-11-05 00:00:00', NULL),
+(27, 26, 640000, '2026-11-05 00:00:00', NULL),
+(28, 27, 720000, '2026-11-05 00:00:00', NULL),
+(29, 28, 580000, '2026-11-05 00:00:00', NULL),
+(30, 29, 310000, '2026-11-05 00:00:00', NULL),
+(31, 30, 1050000, '2026-11-05 00:00:00', NULL)
 ON DUPLICATE KEY UPDATE
     `GiaBan` = VALUES(`GiaBan`),
     `NgayKetThuc` = VALUES(`NgayKetThuc`);

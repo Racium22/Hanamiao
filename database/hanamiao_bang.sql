@@ -289,6 +289,7 @@ CREATE TABLE IF NOT EXISTS `DiaChiNguoiDung` (
     `DiaChiChiTiet` VARCHAR(255) NOT NULL,
     `LoaiDiaChi` VARCHAR(20) NOT NULL DEFAULT 'NhaRieng',
     `MacDinh` TINYINT(1) NOT NULL DEFAULT 0,
+    `TrangThai` TINYINT(1) NOT NULL DEFAULT 1,
     `NgayTao` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`ID_DC`),
     KEY `idx_dc_nd_macdinh` (`ID_ND`, `MacDinh`),
