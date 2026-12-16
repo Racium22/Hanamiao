@@ -36,10 +36,6 @@ if ($pdo instanceof PDO && $idNd > 0) {
             <h1 class="page-title">Sổ địa chỉ của tôi</h1>
             <p class="section-subtitle">Lưu nhiều mẫu địa chỉ &amp; số điện thoại để tự động điền địa chỉ mặc định khi đặt hoa.</p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a class="btn btn-outline" href="index.php?page=profile">Thông tin cá nhân</a>
-            <a class="btn btn-outline" href="index.php?page=my_orders">Đơn hàng của tôi</a>
-        </div>
     </div>
 
     <div class="checkout-grid">

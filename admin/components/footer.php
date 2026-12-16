@@ -10,6 +10,7 @@ declare(strict_types=1);
     </footer>
 </div>
 <script src="../js/vendor/lucide.min.js"></script>
-<script src="js/admin.js"></script>
+<script src="../js/vendor/sweetalert2.all.min.js"></script>
+<script src="js/admin.js?v=8"></script>
 </body>
 </html>

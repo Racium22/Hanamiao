@@ -87,12 +87,23 @@ try {
     $cartData = getCartDetailedItems($pdo, $sessionCart);
     if (count($cartData['items']) === 0 || $cartData['has_issue']) {
         $pdo->rollBack();
-        $sharedIssues = $cartData['shared_stock_issues'] ?? [];
-        $errMsg = count($sharedIssues) > 0
-            ? implode(' ', $sharedIssues)
-            : 'Một số sản phẩm trong giỏ không đủ nguyên liệu hoặc đã đổi trạng thái. Vui lòng kiểm tra lại giỏ hàng.';
-        setFlash('error', $errMsg);
+        setFlash('error', 'Một số sản phẩm trong giỏ đã ngừng kinh doanh hoặc chưa có giá hiệu lực. Vui lòng kiểm tra lại giỏ hàng.');
         header('Location: ../index.php?page=cart');
+        exit;
+    }
+
+    // Nghiệp vụ kho theo ngày giao:
+    // - Giao trong ngày hôm nay: bắt buộc đủ tổng hoa nguyên liệu dùng chung trong kho hiện tại.
+    // - Giao từ ngày mai trở đi: cho phép đặt trước tự do để tiệm nhập hoa mới.
+    $isSameDayDelivery = (date('Y-m-d', $deliveryTimestamp) === date('Y-m-d'));
+    if ($isSameDayDelivery && !empty($cartData['needs_preorder'])) {
+        $pdo->rollBack();
+        $_SESSION['checkout_old'] = $old;
+        $_SESSION['checkout_errors'] = [
+            'ngay_giao' => 'Kho hoa hôm nay không đủ nguyên liệu cho số lượng trong giỏ. Vui lòng chọn ngày giao từ ngày mai trở đi để tiệm nhập thêm hoa tươi, hoặc giảm số lượng.',
+        ];
+        setFlash('error', 'Kho hôm nay không đủ hoa cho đơn giao ngay trong ngày. Hãy chọn ngày giao từ ngày mai trở đi.');
+        header('Location: ../index.php?page=checkout');
         exit;
     }
 

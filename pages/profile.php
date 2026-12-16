@@ -30,35 +30,32 @@ if ($pdo instanceof PDO && $currentUser !== null) {
     <div class="section-head">
         <div>
             <h1 class="page-title">Thông tin cá nhân</h1>
-            <p class="text-muted">Quản lý thông tin tài khoản và bảo mật phiên đăng nhập của bạn.</p>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <a class="btn btn-outline" href="index.php?page=addresses">Sổ địa chỉ</a>
-            <a class="btn btn-outline" href="index.php?page=my_orders">Đơn hàng của tôi</a>
-            <span class="badge badge-primary"><?php echo h($profileRow['TenVaiTro'] ?? ($currentUser['TenVaiTro'] ?? 'Thành viên')); ?></span>
+            <p class="text-muted">Quản lý thông tin tài khoản và bảo mật đăng nhập của bạn.</p>
         </div>
     </div>
 
     <?php if ($profileRow === null): ?>
         <p class="text-muted">Không tải được thông tin tài khoản.</p>
     <?php else: ?>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:20px;padding:14px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--background);">
-            <div>
-                <div class="text-muted" style="font-size:12px;">Tên đăng nhập</div>
-                <strong><?php echo h($profileRow['TenDangNhap']); ?></strong>
-            </div>
-            <div>
-                <div class="text-muted" style="font-size:12px;">Vai trò</div>
-                <strong><?php echo h($profileRow['TenVaiTro']); ?></strong>
-            </div>
-            <div>
-                <div class="text-muted" style="font-size:12px;">Ngày tạo tài khoản</div>
-                <strong class="tabular-nums"><?php echo h(formatDate((string)$profileRow['NgayTao'])); ?></strong>
-            </div>
-        </div>
-
         <form action="actions/profile_save.php" method="post" class="checkout-form">
             <?php echo csrfInput(); ?>
+
+            <div class="form-group">
+                <label for="pf_ten_dang_nhap" class="form-label">Tên đăng nhập <span class="required-mark">*</span></label>
+                <input
+                    id="pf_ten_dang_nhap"
+                    name="ten_dang_nhap"
+                    type="text"
+                    class="input-control"
+                    minlength="3"
+                    maxlength="60"
+                    pattern="[A-Za-z0-9._-]{3,60}"
+                    title="Tên đăng nhập gồm 3–60 ký tự chữ, số hoặc dấu chấm, gạch dưới, gạch nối (không có khoảng trắng)."
+                    value="<?php echo h($profileRow['TenDangNhap']); ?>"
+                    autocomplete="username"
+                    required
+                >
+            </div>
 
             <div class="form-group">
                 <label for="pf_ten_nd" class="form-label">Họ và tên <span class="required-mark">*</span></label>

@@ -60,17 +60,18 @@ try {
             exit;
         }
 
-        $childStmt = $pdo->prepare('SELECT COUNT(*) FROM Menu WHERE ID_Cha = ?');
+        $childStmt = $pdo->prepare('SELECT COUNT(*) FROM Menu WHERE ID_Cha = ? AND TrangThai = 1');
         $childStmt->execute([$id]);
         if ((int)$childStmt->fetchColumn() > 0) {
-            setFlash('error', 'Không thể xóa menu này vì vẫn còn menu con bên dưới. Hãy xóa hoặc chuyển menu con trước.');
+            setFlash('error', 'Không thể ẩn menu này vì vẫn còn menu con đang hiển thị bên dưới. Hãy ẩn hoặc chuyển menu con trước.');
             header('Location: ../index.php?page=menus');
             exit;
         }
 
-        $delStmt = $pdo->prepare('DELETE FROM Menu WHERE ID = ?');
+        // Xóa mềm: chỉ cập nhật TrangThai = 0, giữ nguyên dữ liệu lịch sử để có thể bật lại
+        $delStmt = $pdo->prepare('UPDATE Menu SET TrangThai = 0 WHERE ID = ?');
         $delStmt->execute([$id]);
-        setFlash('success', 'Đã xóa danh mục menu.');
+        setFlash('success', 'Đã chuyển mục menu sang trạng thái ẩn (ngừng hiển thị).');
         header('Location: ../index.php?page=menus');
         exit;
     }
@@ -116,7 +117,7 @@ try {
         $pStmt = $pdo->prepare('SELECT COUNT(*) FROM Quyen WHERE MaQuyen = ?');
         $pStmt->execute([$maQuyen]);
         if ((int)$pStmt->fetchColumn() === 0) {
-            setFlash('error', 'Mã quyền truy cập không tồn tại trong bảng Quyen.');
+            setFlash('error', 'Mã quyền truy cập không hợp lệ.');
             header('Location: ' . $backUrl);
             exit;
         }

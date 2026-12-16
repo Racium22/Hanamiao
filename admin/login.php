@@ -57,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $error = 'Tài khoản khách hàng không có quyền đăng nhập vào khu vực quản trị.';
                 } else {
                     loginAdmin($user);
-                    setFlash('success', 'Đăng nhập thành công. Xin chào ' . $user['TenND'] . ' (' . $user['TenVaiTro'] . ').');
+                    setFlash('success', 'Đăng nhập thành công. Xin chào ' . $user['TenND'] . '!');
                     header('Location: index.php?page=dashboard');
                     exit;
                 }

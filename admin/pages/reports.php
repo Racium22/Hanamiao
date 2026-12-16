@@ -9,8 +9,29 @@ declare(strict_types=1);
 
 requirePermission('order.report', $pdo, 'index.php?page=dashboard');
 
-$fromDate = trim((string)($_GET['tu_ngay'] ?? date('Y-m-01', strtotime('-1 month'))));
-$toDate = trim((string)($_GET['den_ngay'] ?? date('Y-m-d')));
+$filterType = trim((string)($_GET['loai'] ?? 'khoangngay'));
+if (!in_array($filterType, ['khoangngay', 'thang', 'quy', 'nam'], true)) {
+    $filterType = 'khoangngay';
+}
+$selMonth = max(1, min(12, (int)($_GET['thang'] ?? date('n'))));
+$selQuarter = max(1, min(4, (int)($_GET['quy'] ?? (int)ceil((int)date('n') / 3))));
+$selYear = max(2020, min(2035, (int)($_GET['nam'] ?? date('Y'))));
+
+if ($filterType === 'thang') {
+    $fromDate = sprintf('%04d-%02d-01', $selYear, $selMonth);
+    $toDate = date('Y-m-t', strtotime($fromDate));
+} elseif ($filterType === 'quy') {
+    $startMonth = ($selQuarter - 1) * 3 + 1;
+    $endMonth = $startMonth + 2;
+    $fromDate = sprintf('%04d-%02d-01', $selYear, $startMonth);
+    $toDate = date('Y-m-t', strtotime(sprintf('%04d-%02d-01', $selYear, $endMonth)));
+} elseif ($filterType === 'nam') {
+    $fromDate = sprintf('%04d-01-01', $selYear);
+    $toDate = sprintf('%04d-12-31', $selYear);
+} else {
+    $fromDate = trim((string)($_GET['tu_ngay'] ?? date('Y-m-01', strtotime('-1 month'))));
+    $toDate = trim((string)($_GET['den_ngay'] ?? date('Y-m-d')));
+}
 
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $fromDate)) {
     $fromDate = date('Y-m-01', strtotime('-1 month'));
@@ -130,14 +151,69 @@ if ($pdo instanceof PDO) {
     <form method="get" action="index.php" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
         <input type="hidden" name="page" value="reports">
         <div class="admin-field" style="margin:0;">
-            <label for="tu_ngay" class="admin-label">Từ ngày</label>
-            <input id="tu_ngay" name="tu_ngay" type="date" class="admin-input" value="<?php echo h($fromDate); ?>">
+            <label for="loai_tk" class="admin-label">Loại thống kê</label>
+            <select id="loai_tk" name="loai" class="admin-input" onchange="this.form.submit()">
+                <option value="khoangngay"<?php echo $filterType === 'khoangngay' ? ' selected' : ''; ?>>Theo khoảng ngày</option>
+                <option value="thang"<?php echo $filterType === 'thang' ? ' selected' : ''; ?>>Theo tháng</option>
+                <option value="quy"<?php echo $filterType === 'quy' ? ' selected' : ''; ?>>Theo quý</option>
+                <option value="nam"<?php echo $filterType === 'nam' ? ' selected' : ''; ?>>Theo năm</option>
+            </select>
         </div>
-        <div class="admin-field" style="margin:0;">
-            <label for="den_ngay" class="admin-label">Đến ngày</label>
-            <input id="den_ngay" name="den_ngay" type="date" class="admin-input" value="<?php echo h($toDate); ?>">
-        </div>
-        <button type="submit" class="admin-btn admin-btn-primary">Lọc thống kê</button>
+
+        <?php if ($filterType === 'thang'): ?>
+            <div class="admin-field" style="margin:0;">
+                <label for="tk_thang" class="admin-label">Tháng</label>
+                <select id="tk_thang" name="thang" class="admin-input">
+                    <?php for ($m = 1; $m <= 12; $m++): ?>
+                        <option value="<?php echo $m; ?>"<?php echo $selMonth === $m ? ' selected' : ''; ?>>Tháng <?php echo $m; ?></option>
+                    <?php endfor; ?>
+                </select>
+            </div>
+            <div class="admin-field" style="margin:0;">
+                <label for="tk_nam" class="admin-label">Năm</label>
+                <select id="tk_nam" name="nam" class="admin-input">
+                    <?php for ($y = (int)date('Y') - 2; $y <= (int)date('Y') + 1; $y++): ?>
+                        <option value="<?php echo $y; ?>"<?php echo $selYear === $y ? ' selected' : ''; ?>><?php echo $y; ?></option>
+                    <?php endfor; ?>
+                </select>
+            </div>
+        <?php elseif ($filterType === 'quy'): ?>
+            <div class="admin-field" style="margin:0;">
+                <label for="tk_quy" class="admin-label">Quý</label>
+                <select id="tk_quy" name="quy" class="admin-input">
+                    <?php for ($q = 1; $q <= 4; $q++): ?>
+                        <option value="<?php echo $q; ?>"<?php echo $selQuarter === $q ? ' selected' : ''; ?>>Quý <?php echo $q; ?></option>
+                    <?php endfor; ?>
+                </select>
+            </div>
+            <div class="admin-field" style="margin:0;">
+                <label for="tk_nam_q" class="admin-label">Năm</label>
+                <select id="tk_nam_q" name="nam" class="admin-input">
+                    <?php for ($y = (int)date('Y') - 2; $y <= (int)date('Y') + 1; $y++): ?>
+                        <option value="<?php echo $y; ?>"<?php echo $selYear === $y ? ' selected' : ''; ?>><?php echo $y; ?></option>
+                    <?php endfor; ?>
+                </select>
+            </div>
+        <?php elseif ($filterType === 'nam'): ?>
+            <div class="admin-field" style="margin:0;">
+                <label for="tk_nam_y" class="admin-label">Năm</label>
+                <select id="tk_nam_y" name="nam" class="admin-input">
+                    <?php for ($y = (int)date('Y') - 2; $y <= (int)date('Y') + 1; $y++): ?>
+                        <option value="<?php echo $y; ?>"<?php echo $selYear === $y ? ' selected' : ''; ?>><?php echo $y; ?></option>
+                    <?php endfor; ?>
+                </select>
+            </div>
+        <?php else: ?>
+            <div class="admin-field" style="margin:0;">
+                <label for="tu_ngay" class="admin-label">Từ ngày</label>
+                <input id="tu_ngay" name="tu_ngay" type="date" class="admin-input" value="<?php echo h($fromDate); ?>">
+            </div>
+            <div class="admin-field" style="margin:0;">
+                <label for="den_ngay" class="admin-label">Đến ngày</label>
+                <input id="den_ngay" name="den_ngay" type="date" class="admin-input" value="<?php echo h($toDate); ?>">
+            </div>
+        <?php endif; ?>
+        <button type="submit" class="admin-btn admin-btn-primary">Thống kê</button>
     </form>
 </section>
 
@@ -163,6 +239,101 @@ if ($pdo instanceof PDO) {
         <span class="admin-kpi-note">Tổng ghi nhận hỏng / héo</span>
     </article>
 </section>
+
+<?php
+$rptColors = [
+    'ChoXacNhan' => '#d97706',
+    'DangChuanBi' => '#7a2e4d',
+    'DangGiao' => '#2563eb',
+    'HoanThanh' => '#007a55',
+    'DaHuy' => '#c70036',
+];
+$maxProdRev = 1.0;
+foreach ($topProducts as $tpRow) {
+    $maxProdRev = max($maxProdRev, (float)$tpRow['TongDoanhThu']);
+}
+?>
+<div class="admin-chart-grid" style="margin-bottom:16px;">
+    <section class="admin-card">
+        <div class="admin-card-head">
+            <h2 class="admin-card-title">Biểu đồ cơ cấu đơn hàng</h2>
+            <span class="cell-sub tabular-nums"><?php echo h($fromDate); ?> &rarr; <?php echo h($toDate); ?></span>
+        </div>
+        <?php if ($summary['total_orders'] === 0): ?>
+            <div class="admin-empty-inline"><p class="admin-muted">Không có đơn hàng trong giai đoạn đã chọn.</p></div>
+        <?php else: ?>
+            <div class="admin-donut-wrap">
+                <svg class="admin-donut-svg" viewBox="0 0 120 120" width="136" height="136" role="img" aria-label="Biểu đồ cơ cấu đơn hàng">
+                    <circle cx="60" cy="60" r="44" fill="none" stroke="#f0f0f3" stroke-width="18"></circle>
+                    <?php
+                    $circ = 2 * M_PI * 44;
+                    $offset = 0.0;
+                    foreach ($ordersByStatus as $st):
+                        $cnt = (int)$st['SoDon'];
+                        $dash = ($cnt / $summary['total_orders']) * $circ;
+                        $color = $rptColors[(string)$st['TrangThaiDon']] ?? '#7a2e4d';
+                    ?>
+                        <circle
+                            cx="60" cy="60" r="44" fill="none"
+                            stroke="<?php echo h($color); ?>" stroke-width="18"
+                            stroke-dasharray="<?php echo number_format($dash, 2, '.', ''); ?> <?php echo number_format($circ, 2, '.', ''); ?>"
+                            stroke-dashoffset="<?php echo number_format(-$offset, 2, '.', ''); ?>"
+                            transform="rotate(-90 60 60)"
+                        ></circle>
+                    <?php
+                        $offset += $dash;
+                    endforeach;
+                    ?>
+                    <text x="60" y="57" text-anchor="middle" font-size="18" font-weight="700" fill="#2c2c2c"><?php echo (int)$summary['total_orders']; ?></text>
+                    <text x="60" y="72" text-anchor="middle" font-size="10" fill="#707070">Đơn hàng</text>
+                </svg>
+                <ul class="admin-chart-legend">
+                    <?php foreach ($ordersByStatus as $st): ?>
+                        <?php
+                        $stCode = (string)$st['TrangThaiDon'];
+                        $stMeta = getOrderStatusMeta($stCode);
+                        $cnt = (int)$st['SoDon'];
+                        $pct = round(($cnt / $summary['total_orders']) * 100);
+                        $color = $rptColors[$stCode] ?? '#7a2e4d';
+                        ?>
+                        <li>
+                            <span class="legend-dot" style="background:<?php echo h($color); ?>;"></span>
+                            <span class="legend-label"><?php echo h($stMeta['label']); ?></span>
+                            <strong class="legend-val tabular-nums"><?php echo $cnt; ?> (<?php echo $pct; ?>%)</strong>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+        <?php endif; ?>
+    </section>
+
+    <section class="admin-card">
+        <div class="admin-card-head">
+            <h2 class="admin-card-title">Biểu đồ doanh thu Top sản phẩm</h2>
+        </div>
+        <?php if (count($topProducts) === 0): ?>
+            <div class="admin-empty-inline"><p class="admin-muted">Chưa có dữ liệu doanh thu sản phẩm trong kỳ.</p></div>
+        <?php else: ?>
+            <div class="admin-bar-list">
+                <?php foreach (array_slice($topProducts, 0, 5) as $tp): ?>
+                    <?php
+                    $rev = (float)$tp['TongDoanhThu'];
+                    $wPct = max(6, (int)round(($rev / $maxProdRev) * 100));
+                    ?>
+                    <div class="admin-bar-item">
+                        <div class="admin-bar-head">
+                            <span><?php echo h($tp['TenSanPham']); ?></span>
+                            <strong class="tabular-nums"><?php echo h(formatMoney($rev)); ?></strong>
+                        </div>
+                        <div class="admin-bar-track">
+                            <div class="admin-bar-fill" style="width:<?php echo $wPct; ?>%;background:#7a2e4d;"></div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </section>
+</div>
 
 <div class="admin-split-grid">
     <section class="admin-card">

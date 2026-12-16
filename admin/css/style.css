@@ -1405,3 +1405,103 @@ body.admin-body {
     cursor: not-allowed;
     pointer-events: none;
 }
+
+
+/* ==========================================================================
+ * PHASE 8 — BIỂU ĐỒ THỐNG KÊ LOCAL (SVG DONUT & HORIZONTAL BAR)
+ * ========================================================================== */
+.admin-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.admin-donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.admin-donut-svg {
+  flex-shrink: 0;
+}
+
+.admin-chart-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-chart-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.legend-label {
+  color: var(--muted);
+  flex: 1;
+}
+
+.legend-val {
+  color: var(--foreground);
+}
+
+.admin-bar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-bar-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.admin-bar-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.admin-bar-head span {
+  color: var(--foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-bar-track {
+  height: 10px;
+  border-radius: 9999px;
+  background-color: var(--background);
+  overflow: hidden;
+}
+
+.admin-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 320ms ease;
+}
+
+@media (max-width: 900px) {
+  .admin-chart-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

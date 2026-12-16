@@ -13,6 +13,29 @@ require_once __DIR__ . '/../functions/business_functions.php';
 
 initSession();
 
+$isAjax = (
+    (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower((string)$_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest')
+    || ((string)($_POST['ajax'] ?? '') === '1')
+);
+
+$respond = static function (bool $ok, string $message, string $redirectTarget) use ($isAjax): void {
+    if ($isAjax) {
+        header('Content-Type: application/json; charset=UTF-8');
+        if (!$ok) {
+            http_response_code(400);
+        }
+        echo json_encode([
+            'ok' => $ok,
+            'message' => $message,
+            'cart_count' => getCartCount(),
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    setFlash($ok ? 'success' : 'error', $message);
+    header('Location: ' . $redirectTarget);
+    exit;
+};
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../index.php?page=cart');
     exit;
@@ -20,9 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $token = $_POST['csrf_token'] ?? null;
 if (!verifyCsrfToken(is_string($token) ? $token : null)) {
-    setFlash('error', 'Phiên biểu mẫu không hợp lệ. Vui lòng thử lại.');
-    header('Location: ../index.php?page=cart');
-    exit;
+    $respond(false, 'Phiên biểu mẫu không hợp lệ. Vui lòng thử lại.', '../index.php?page=cart');
 }
 
 $action = trim((string)($_POST['action'] ?? ''));
@@ -32,6 +53,7 @@ $redirect = trim((string)($_POST['redirect'] ?? 'cart'));
 
 $allowedRedirects = [
     'cart' => '../index.php?page=cart',
+    'checkout' => '../index.php?page=checkout',
     'products' => '../index.php?page=products',
     'home' => '../index.php?page=home',
 ];
@@ -58,9 +80,7 @@ if ($action === 'remove') {
 }
 
 if ($idSp === false || $idSp === null || $idSp <= 0) {
-    setFlash('error', 'Sản phẩm không hợp lệ.');
-    header('Location: ' . $redirectUrl);
-    exit;
+    $respond(false, 'Sản phẩm không hợp lệ.', $redirectUrl);
 }
 
 try {
@@ -68,59 +88,42 @@ try {
     $product = getProductDetailById($pdo, $idSp);
 
     if ($product === null) {
-        setFlash('error', 'Sản phẩm không tồn tại hoặc đã ngừng kinh doanh.');
-        header('Location: ' . $redirectUrl);
-        exit;
+        $respond(false, 'Sản phẩm không tồn tại hoặc đã ngừng kinh doanh.', $redirectUrl);
     }
 
     if ($product['GiaBanHienTai'] === null) {
-        setFlash('error', 'Sản phẩm chưa có giá bán hiệu lực, chưa thể đặt mua.');
-        header('Location: ' . $redirectUrl);
-        exit;
+        $respond(false, 'Sản phẩm chưa có giá bán hiệu lực, chưa thể đặt mua.', $redirectUrl);
     }
 
-    $maxQty = (int)$product['SoLuongKhaDung'];
-    if ($maxQty <= 0) {
-        setFlash('error', 'Sản phẩm "' . $product['TenSanPham'] . '" hiện tạm hết nguyên liệu hoa.');
-        header('Location: ' . $redirectUrl);
-        exit;
-    }
+    $maxPerOrder = 50;
+    $todayStock = (int)$product['SoLuongKhaDung'];
 
     if ($action === 'add') {
         $addQty = ($qty === false || $qty === null || $qty < 1) ? 1 : $qty;
         $currentQty = (int)($_SESSION['cart'][$idSp] ?? 0);
-        $newQty = $currentQty + $addQty;
+        $newQty = min($maxPerOrder, $currentQty + $addQty);
 
-        if ($newQty > $maxQty) {
-            $_SESSION['cart'][$idSp] = $maxQty;
-            setFlash(
-                'error',
-                'Kho hoa chỉ đủ đáp ứng tối đa ' . $maxQty . ' sản phẩm "' . $product['TenSanPham'] . '". Đã cập nhật số lượng tối đa.'
-            );
-        } else {
-            $_SESSION['cart'][$idSp] = $newQty;
-            setFlash('success', 'Đã thêm "' . $product['TenSanPham'] . '" vào giỏ hàng.');
-        }
+        $_SESSION['cart'][$idSp] = $newQty;
+        $msg = ($newQty > $todayStock)
+            ? 'Đã thêm "' . $product['TenSanPham'] . '" vào giỏ hàng (đặt trước giao từ ngày mai).'
+            : 'Đã thêm "' . $product['TenSanPham'] . '" vào giỏ hàng.';
+        $respond(true, $msg, $redirectUrl);
     } elseif ($action === 'update') {
         if ($qty === false || $qty === null || $qty <= 0) {
             unset($_SESSION['cart'][$idSp]);
-            setFlash('success', 'Đã xóa "' . $product['TenSanPham'] . '" khỏi giỏ hàng.');
-        } elseif ($qty > $maxQty) {
-            $_SESSION['cart'][$idSp] = $maxQty;
-            setFlash(
-                'error',
-                'Số lượng vượt tồn kho hoa tươi. Đã điều chỉnh "' . $product['TenSanPham'] . '" về tối đa ' . $maxQty . '.'
-            );
+            $respond(true, 'Đã xóa "' . $product['TenSanPham'] . '" khỏi giỏ hàng.', $redirectUrl);
         } else {
-            $_SESSION['cart'][$idSp] = $qty;
-            setFlash('success', 'Đã cập nhật số lượng cho "' . $product['TenSanPham'] . '".');
+            $newQty = min($maxPerOrder, $qty);
+            $_SESSION['cart'][$idSp] = $newQty;
+            $msg = ($newQty > $todayStock)
+                ? 'Đã cập nhật số lượng cho "' . $product['TenSanPham'] . '". Với số lượng này, bạn có thể chọn ngày giao từ ngày mai trở đi để tiệm nhập thêm hoa tươi.'
+                : 'Đã cập nhật số lượng cho "' . $product['TenSanPham'] . '".';
+            $respond(true, $msg, $redirectUrl);
         }
     }
+    $respond(false, 'Thao tác giỏ hàng không hợp lệ.', $redirectUrl);
 } catch (PDOException $exception) {
     error_log('[Hanamiao Cart Action] ' . $exception->getMessage());
-    setFlash('error', 'Không thể cập nhật giỏ hàng lúc này. Vui lòng thử lại.');
+    $respond(false, 'Không thể cập nhật giỏ hàng lúc này. Vui lòng thử lại.', $redirectUrl);
 }
-
-header('Location: ' . $redirectUrl);
-exit;
 

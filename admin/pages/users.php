@@ -44,7 +44,7 @@ if ($pdo instanceof PDO) {
 <div class="admin-page-head">
     <div>
         <h1 class="admin-page-title">Quản lý người dùng</h1>
-        <p class="admin-page-subtitle">Đăng ký tài khoản mới, cập nhật thông tin, gán vai trò từ bảng VaiTro và khóa/mở khóa truy cập.</p>
+        <p class="admin-page-subtitle">Đăng ký tài khoản mới, cập nhật thông tin, phân vai trò và khóa/mở khóa truy cập.</p>
     </div>
     <?php if ($editUser !== null): ?>
         <a class="admin-btn admin-btn-outline" href="index.php?page=users">Đăng ký tài khoản mới</a>

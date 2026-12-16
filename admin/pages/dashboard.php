@@ -48,17 +48,49 @@ if ($pdo instanceof PDO) {
              ORDER BY h.SoLuongTon ASC, h.ID_H ASC
              LIMIT 6"
         )->fetchAll();
+
+        $statusChartRows = $pdo->query(
+            "SELECT TrangThaiDon, COUNT(*) AS SoDon
+             FROM DonHang
+             GROUP BY TrangThaiDon
+             ORDER BY SoDon DESC"
+        )->fetchAll();
+
+        $topStockRows = $pdo->query(
+            "SELECT TenHoa, SoLuongTon
+             FROM Hoa
+             WHERE TrangThai = 1
+             ORDER BY SoLuongTon DESC, ID_H ASC
+             LIMIT 6"
+        )->fetchAll();
     } catch (PDOException $exception) {
         error_log('[Hanamiao Dashboard] ' . $exception->getMessage());
-        $dbError = 'Không thể tải số liệu tổng quan từ cơ sở dữ liệu.';
+        $dbError = 'Không thể tải số liệu tổng quan lúc này.';
     }
 }
+$statusChartRows = $statusChartRows ?? [];
+$topStockRows = $topStockRows ?? [];
+$totalOrdersAll = 0;
+foreach ($statusChartRows as $sr) {
+    $totalOrdersAll += (int)$sr['SoDon'];
+}
+$maxFlowerStock = 1;
+foreach ($topStockRows as $fr) {
+    $maxFlowerStock = max($maxFlowerStock, (int)$fr['SoLuongTon']);
+}
+$statusColorMap = [
+    'ChoXacNhan' => '#d97706',
+    'DangChuanBi' => '#7a2e4d',
+    'DangGiao' => '#2563eb',
+    'HoanThanh' => '#007a55',
+    'DaHuy' => '#c70036',
+];
 ?>
 
 <div class="admin-page-head">
     <div>
         <h1 class="admin-page-title">Tổng quan hệ thống</h1>
-        <p class="admin-page-subtitle">Dữ liệu vận hành thực tế từ cơ sở dữ liệu hanamiao_db.</p>
+        <p class="admin-page-subtitle">Tổng hợp tình hình đơn hàng, doanh thu và tồn kho hoa tươi.</p>
     </div>
     <div class="admin-page-actions">
         <a class="admin-btn admin-btn-outline" href="index.php?page=imports">Lập phiếu nhập</a>
@@ -89,6 +121,96 @@ if ($pdo instanceof PDO) {
         <span class="admin-stat-note">Cần lưu ý nhập bổ sung</span>
     </div>
 </section>
+
+<!-- Biểu đồ trực quan 100% local (SVG Donut + Biểu đồ cột tồn kho) -->
+<div class="admin-chart-grid" style="margin-bottom:16px;">
+    <section class="admin-card">
+        <div class="admin-card-head">
+            <h2 class="admin-card-title">Biểu đồ tỷ lệ trạng thái đơn hàng</h2>
+            <a class="admin-link" href="index.php?page=reports">Xem báo cáo chi tiết</a>
+        </div>
+        <?php if ($totalOrdersAll === 0): ?>
+            <div class="admin-empty-inline"><p class="admin-muted">Chưa có dữ liệu đơn hàng để vẽ biểu đồ.</p></div>
+        <?php else: ?>
+            <div class="admin-donut-wrap">
+                <svg class="admin-donut-svg" viewBox="0 0 120 120" width="136" height="136" role="img" aria-label="Biểu đồ tỷ lệ trạng thái đơn hàng">
+                    <circle cx="60" cy="60" r="44" fill="none" stroke="#f0f0f3" stroke-width="18"></circle>
+                    <?php
+                    $circ = 2 * M_PI * 44;
+                    $offset = 0.0;
+                    foreach ($statusChartRows as $sr):
+                        $cnt = (int)$sr['SoDon'];
+                        $pct = $cnt / $totalOrdersAll;
+                        $dash = $pct * $circ;
+                        $color = $statusColorMap[(string)$sr['TrangThaiDon']] ?? '#7a2e4d';
+                    ?>
+                        <circle
+                            cx="60"
+                            cy="60"
+                            r="44"
+                            fill="none"
+                            stroke="<?php echo h($color); ?>"
+                            stroke-width="18"
+                            stroke-dasharray="<?php echo number_format($dash, 2, '.', ''); ?> <?php echo number_format($circ, 2, '.', ''); ?>"
+                            stroke-dashoffset="<?php echo number_format(-$offset, 2, '.', ''); ?>"
+                            transform="rotate(-90 60 60)"
+                        ></circle>
+                    <?php
+                        $offset += $dash;
+                    endforeach;
+                    ?>
+                    <text x="60" y="57" text-anchor="middle" font-size="18" font-weight="700" fill="#2c2c2c"><?php echo $totalOrdersAll; ?></text>
+                    <text x="60" y="72" text-anchor="middle" font-size="10" fill="#707070">Tổng đơn</text>
+                </svg>
+                <ul class="admin-chart-legend">
+                    <?php foreach ($statusChartRows as $sr): ?>
+                        <?php
+                        $stCode = (string)$sr['TrangThaiDon'];
+                        $stMeta = getOrderStatusMeta($stCode);
+                        $cnt = (int)$sr['SoDon'];
+                        $pctVal = round(($cnt / $totalOrdersAll) * 100);
+                        $color = $statusColorMap[$stCode] ?? '#7a2e4d';
+                        ?>
+                        <li>
+                            <span class="legend-dot" style="background:<?php echo h($color); ?>;"></span>
+                            <span class="legend-label"><?php echo h($stMeta['label']); ?></span>
+                            <strong class="legend-val tabular-nums"><?php echo $cnt; ?> (<?php echo $pctVal; ?>%)</strong>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+        <?php endif; ?>
+    </section>
+
+    <section class="admin-card">
+        <div class="admin-card-head">
+            <h2 class="admin-card-title">Biểu đồ tồn kho hoa nguyên liệu</h2>
+            <a class="admin-link" href="index.php?page=flowers">Xem kho hoa</a>
+        </div>
+        <?php if (count($topStockRows) === 0): ?>
+            <div class="admin-empty-inline"><p class="admin-muted">Chưa có dữ liệu tồn kho hoa.</p></div>
+        <?php else: ?>
+            <div class="admin-bar-list">
+                <?php foreach ($topStockRows as $fr): ?>
+                    <?php
+                    $qty = (int)$fr['SoLuongTon'];
+                    $widthPct = max(4, (int)round(($qty / $maxFlowerStock) * 100));
+                    $barColor = $qty <= 20 ? '#c70036' : '#7a2e4d';
+                    ?>
+                    <div class="admin-bar-item">
+                        <div class="admin-bar-head">
+                            <span><?php echo h($fr['TenHoa']); ?></span>
+                            <strong class="tabular-nums"><?php echo $qty; ?> bông</strong>
+                        </div>
+                        <div class="admin-bar-track">
+                            <div class="admin-bar-fill" style="width:<?php echo $widthPct; ?>%;background:<?php echo $barColor; ?>;"></div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </section>
+</div>
 
 <!-- Lưới widget 2 cột: Widget chính chiếm 2/3, Widget phụ chiếm 1/3 -->
 <div class="admin-dashboard-grid">

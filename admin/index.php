@@ -52,7 +52,7 @@ $adminPages = [
     'wastage' => ['file' => 'pages/wastage.php', 'title' => 'Ghi nhận hao hụt', 'permission' => 'wastage.manage'],
     'menus' => ['file' => 'pages/menus.php', 'title' => 'Quản lý menu đa cấp', 'permission' => 'menu.manage'],
     'users' => ['file' => 'pages/users.php', 'title' => 'Quản lý người dùng', 'permission' => 'user.manage'],
-    'permissions' => ['file' => 'pages/permissions.php', 'title' => 'Phân quyền RBAC', 'permission' => 'permission.manage'],
+    'permissions' => ['file' => 'pages/permissions.php', 'title' => 'Phân quyền vai trò', 'permission' => 'permission.manage'],
 ];
 
 $pdo = null;
@@ -121,16 +121,19 @@ require __DIR__ . '/components/header.php';
     <?php require __DIR__ . '/components/sidebar.php'; ?>
 
     <main class="admin-main" id="adminMain">
-        <div class="admin-toast-region" aria-live="polite">
-            <?php if ($flash !== null): ?>
-                <div class="admin-alert admin-alert-dismissible admin-alert-<?php echo h($flash['type']); ?>" data-toast-auto="<?php echo $flash['type'] === 'success' ? '1' : '0'; ?>">
-                    <span class="admin-alert-text"><?php echo h($flash['message']); ?></span>
-                    <button type="button" class="admin-alert-close" data-dismiss-alert aria-label="Đóng thông báo">
-                        <i data-lucide="x" class="admin-btn-icon" aria-hidden="true"></i>
-                    </button>
+        <?php if ($flash !== null): ?>
+            <div
+                id="adminSwalFlash"
+                data-swal-type="<?php echo h($flash['type']); ?>"
+                data-swal-msg="<?php echo h($flash['message']); ?>"
+                hidden
+            ></div>
+            <noscript>
+                <div class="admin-alert admin-alert-<?php echo h($flash['type']); ?>">
+                    <?php echo h($flash['message']); ?>
                 </div>
-            <?php endif; ?>
-        </div>
+            </noscript>
+        <?php endif; ?>
 
         <?php if ($dbError !== ''): ?>
             <div class="admin-alert admin-alert-error" role="alert">

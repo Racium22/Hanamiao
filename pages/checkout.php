@@ -21,6 +21,7 @@ if ($pdo instanceof PDO && count($sessionCart) > 0) {
 $items = $cartData['items'];
 $totalAmount = (float)$cartData['total'];
 $hasIssue = (bool)$cartData['has_issue'];
+$needsPreorder = (bool)($cartData['needs_preorder'] ?? false);
 
 $old = isset($_SESSION['checkout_old']) && is_array($_SESSION['checkout_old']) ? $_SESSION['checkout_old'] : [];
 $errors = isset($_SESSION['checkout_errors']) && is_array($_SESSION['checkout_errors']) ? $_SESSION['checkout_errors'] : [];
@@ -53,7 +54,9 @@ if (count($old) === 0 && $currentUser !== null) {
     }
 }
 
-$defaultDelivery = date('Y-m-d\TH:i', strtotime('+3 hours'));
+$defaultDelivery = $needsPreorder
+    ? date('Y-m-d\T09:00', strtotime('tomorrow'))
+    : date('Y-m-d\TH:i', strtotime('+3 hours'));
 ?>
 
 <section class="content-section">
@@ -74,6 +77,11 @@ $defaultDelivery = date('Y-m-d\TH:i', strtotime('+3 hours'));
             <a class="btn btn-primary" href="index.php?page=cart">Về giỏ hàng</a>
         </div>
     <?php else: ?>
+        <?php if ($needsPreorder): ?>
+            <div class="alert alert-warning" role="status">
+                <strong>Đơn đặt trước:</strong> Tổng lượng hoa trong giỏ vượt tồn kho sẵn có hôm nay. Hệ thống đã gợi ý thời gian giao từ <strong>ngày mai</strong> để cửa hàng nhập thêm hoa tươi mới cho bạn.
+            </div>
+        <?php endif; ?>
         <div class="checkout-grid">
             <form class="panel checkout-form" action="actions/order_save.php" method="post" novalidate>
                 <?php echo csrfInput(); ?>

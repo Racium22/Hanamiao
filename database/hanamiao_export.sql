@@ -1,4 +1,4 @@
--- MariaDB dump 10.19  Distrib 10.4.32-MariaDB, for Win64 (AMD64)
+﻿-- MariaDB dump 10.19  Distrib 10.4.32-MariaDB, for Win64 (AMD64)
 --
 -- Host: localhost    Database: hanamiao_db
 -- ------------------------------------------------------
@@ -14,14 +14,6 @@
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
-
---
--- Current Database: `hanamiao_db`
---
-
-CREATE DATABASE /*!32312 IF NOT EXISTS*/ `hanamiao_db` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci */;
-
-USE `hanamiao_db`;
 
 --
 -- Table structure for table `chitietdonhang`
@@ -42,7 +34,7 @@ CREATE TABLE `chitietdonhang` (
   KEY `idx_ctdh_sp` (`ID_SP`),
   CONSTRAINT `fk_ctdh_donhang` FOREIGN KEY (`ID_DH`) REFERENCES `donhang` (`ID_DH`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_ctdh_sanpham` FOREIGN KEY (`ID_SP`) REFERENCES `sanpham` (`ID_SP`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -51,7 +43,7 @@ CREATE TABLE `chitietdonhang` (
 
 LOCK TABLES `chitietdonhang` WRITE;
 /*!40000 ALTER TABLE `chitietdonhang` DISABLE KEYS */;
-INSERT INTO `chitietdonhang` VALUES (1,1,1,1,450000,450000),(2,2,2,2,520000,1040000);
+INSERT INTO `chitietdonhang` VALUES (1,1,1,1,450000,450000),(2,2,2,2,520000,1040000),(7,6,1,1,450000,450000),(8,7,1,1,450000,450000);
 /*!40000 ALTER TABLE `chitietdonhang` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -133,6 +125,7 @@ CREATE TABLE `diachinguoidung` (
   `LoaiDiaChi` varchar(20) NOT NULL DEFAULT 'NhaRieng',
   `MacDinh` tinyint(1) NOT NULL DEFAULT 0,
   `NgayTao` datetime NOT NULL DEFAULT current_timestamp(),
+  `TrangThai` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`ID_DC`),
   KEY `idx_dc_nd_macdinh` (`ID_ND`,`MacDinh`),
   CONSTRAINT `fk_dc_nguoidung` FOREIGN KEY (`ID_ND`) REFERENCES `nguoidung` (`ID_ND`) ON DELETE CASCADE ON UPDATE CASCADE
@@ -145,7 +138,7 @@ CREATE TABLE `diachinguoidung` (
 
 LOCK TABLES `diachinguoidung` WRITE;
 /*!40000 ALTER TABLE `diachinguoidung` DISABLE KEYS */;
-INSERT INTO `diachinguoidung` VALUES (1,4,'Phạm Ngọc Lan','0987654321','Số 18, Khu 2, Phường Hiệp Hoà, Quảng Ninh','NhaRieng',1,'2026-11-25 10:05:00'),(2,4,'Phạm Ngọc Lan','0987654321','Tầng 3, Tòa nhà Văn phòng, Phường Hiệp Hoà, Quảng Ninh','VanPhong',0,'2026-11-26 09:00:00');
+INSERT INTO `diachinguoidung` VALUES (1,4,'Phạm Ngọc Lan','0987654321','Số 18, Khu 2, Phường Hiệp Hoà, Quảng Ninh','NhaRieng',1,'2026-11-25 10:05:00',1),(2,4,'Phạm Ngọc Lan','0987654321','Tầng 3, Tòa nhà Văn phòng, Phường Hiệp Hoà, Quảng Ninh','VanPhong',0,'2026-11-26 09:00:00',1);
 /*!40000 ALTER TABLE `diachinguoidung` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -179,7 +172,7 @@ CREATE TABLE `donhang` (
   KEY `idx_dh_khachhang` (`ID_KhachHang`),
   CONSTRAINT `fk_dh_khachhang` FOREIGN KEY (`ID_KhachHang`) REFERENCES `nguoidung` (`ID_ND`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_dh_nguoidung` FOREIGN KEY (`ID_ND`) REFERENCES `nguoidung` (`ID_ND`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -188,7 +181,7 @@ CREATE TABLE `donhang` (
 
 LOCK TABLES `donhang` WRITE;
 /*!40000 ALTER TABLE `donhang` DISABLE KEYS */;
-INSERT INTO `donhang` VALUES (1,2,NULL,'2026-11-25 09:15:00',NULL,'Lê Quốc Bảo','0912345678','25 Nguyễn Huệ, Quận 1, TP.HCM','2026-11-26 10:00:00','HoanThanh','Phạm Ngọc Lan','0987654321','Ghi thiệp: Chúc mừng kỷ niệm 2 năm!',450000),(2,NULL,NULL,'2026-11-26 14:20:00',NULL,'Võ Hoàng Yến','0938112233','88 Pasteur, Quận 3, TP.HCM','2026-11-27 09:00:00','ChoXacNhan','Công ty TNHH Ánh Dương','02838223344','Giao trước 9h sáng giúp mình',1040000);
+INSERT INTO `donhang` VALUES (1,2,NULL,'2026-11-25 09:15:00',NULL,'Lê Quốc Bảo','0912345678','25 Nguyễn Huệ, Quận 1, TP.HCM','2026-11-26 10:00:00','HoanThanh','Phạm Ngọc Lan','0987654321','Ghi thiệp: Chúc mừng kỷ niệm 2 năm!',450000),(2,NULL,NULL,'2026-11-26 14:20:00',NULL,'Võ Hoàng Yến','0938112233','88 Pasteur, Quận 3, TP.HCM','2026-11-27 09:00:00','ChoXacNhan','Công ty TNHH Ánh Dương','02838223344','Giao trước 9h sáng giúp mình',1040000),(6,NULL,4,'2026-12-14 23:14:59',NULL,'Phạm Ngọc Lan','0987654321','Số 18, Khu 2, Phường Hiệp Hoà, Quảng Ninh','2026-12-14 20:14:00','DaHuy','Phạm Ngọc Lan','0987654321',NULL,450000),(7,NULL,4,'2026-12-14 23:16:06',NULL,'Phạm Ngọc Lan','0987654321','Số 18, Khu 2, Phường Hiệp Hoà, Quảng Ninh','2026-12-14 20:16:00','ChoXacNhan','Phạm Ngọc Lan','0987654321',NULL,450000);
 /*!40000 ALTER TABLE `donhang` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -204,6 +197,7 @@ CREATE TABLE `haohut` (
   `ID_ND` int(10) unsigned NOT NULL,
   `NgayGhiNhan` datetime NOT NULL DEFAULT current_timestamp(),
   `LyDo` varchar(255) NOT NULL,
+  `TrangThai` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`ID_HH`),
   KEY `idx_haohut_nd` (`ID_ND`),
   KEY `idx_haohut_ngay` (`NgayGhiNhan`),
@@ -217,7 +211,7 @@ CREATE TABLE `haohut` (
 
 LOCK TABLES `haohut` WRITE;
 /*!40000 ALTER TABLE `haohut` DISABLE KEYS */;
-INSERT INTO `haohut` VALUES (1,2,'2026-11-25 18:00:00','Hoa bị dập cánh trong quá trình vận chuyển sáng');
+INSERT INTO `haohut` VALUES (1,2,'2026-11-25 18:00:00','Hoa bị dập cánh trong quá trình vận chuyển sáng',1);
 /*!40000 ALTER TABLE `haohut` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -265,10 +259,11 @@ CREATE TABLE `lichsugia` (
   `GiaBan` decimal(12,0) NOT NULL,
   `NgayBatDau` datetime NOT NULL DEFAULT current_timestamp(),
   `NgayKetThuc` datetime DEFAULT NULL,
+  `TrangThai` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`ID_GB`),
   KEY `idx_lsg_sp_ngay` (`ID_SP`,`NgayBatDau`,`NgayKetThuc`),
   CONSTRAINT `fk_lsg_sanpham` FOREIGN KEY (`ID_SP`) REFERENCES `sanpham` (`ID_SP`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -277,7 +272,7 @@ CREATE TABLE `lichsugia` (
 
 LOCK TABLES `lichsugia` WRITE;
 /*!40000 ALTER TABLE `lichsugia` DISABLE KEYS */;
-INSERT INTO `lichsugia` VALUES (1,1,420000,'2026-01-01 00:00:00','2026-09-30 23:59:59'),(2,1,450000,'2026-10-01 00:00:00',NULL),(3,2,520000,'2026-10-01 00:00:00',NULL),(4,3,380000,'2026-10-01 00:00:00',NULL),(5,4,650000,'2026-10-15 00:00:00',NULL),(6,5,590000,'2026-10-15 00:00:00',NULL),(7,6,890000,'2026-11-01 00:00:00',NULL);
+INSERT INTO `lichsugia` VALUES (1,1,420000,'2026-01-01 00:00:00','2026-09-30 23:59:59',1),(2,1,450000,'2026-10-01 00:00:00',NULL,1),(3,2,520000,'2026-10-01 00:00:00',NULL,1),(4,3,380000,'2026-10-01 00:00:00',NULL,1),(5,4,650000,'2026-10-15 00:00:00',NULL,1),(6,5,590000,'2026-10-15 00:00:00',NULL,1),(7,6,890000,'2026-11-01 00:00:00',NULL,1),(8,7,550000,'2026-11-01 00:00:00',NULL,1),(9,8,780000,'2026-11-01 00:00:00',NULL,1),(10,9,340000,'2026-11-01 00:00:00',NULL,1),(11,10,490000,'2026-11-01 00:00:00',NULL,1),(12,11,690000,'2026-11-01 00:00:00',NULL,1),(13,12,560000,'2026-11-01 00:00:00',NULL,1),(14,13,320000,'2026-11-01 00:00:00',NULL,1),(15,14,920000,'2026-11-01 00:00:00',NULL,1);
 /*!40000 ALTER TABLE `lichsugia` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -354,7 +349,7 @@ CREATE TABLE `menu` (
   KEY `idx_menu_cha` (`ID_Cha`),
   KEY `fk_menu_quyen` (`MaQuyen`),
   CONSTRAINT `fk_menu_quyen` FOREIGN KEY (`MaQuyen`) REFERENCES `quyen` (`MaQuyen`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=44 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=54 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -363,7 +358,7 @@ CREATE TABLE `menu` (
 
 LOCK TABLES `menu` WRITE;
 /*!40000 ALTER TABLE `menu` DISABLE KEYS */;
-INSERT INTO `menu` VALUES (1,0,'Trang chủ','Trang chủ tiệm hoa Hanamiao','index.php?page=home','public','storefront',1,1),(2,0,'Sản phẩm hoa','Danh mục tất cả sản phẩm hoa','index.php?page=products','public','storefront',2,1),(3,2,'Bó hoa tươi','Các mẫu bó hoa tặng sinh nhật, kỷ niệm','index.php?page=products&lsp=1','public','storefront',1,1),(4,2,'Giỏ hoa chúc mừng','Giỏ hoa khai trương, sự kiện','index.php?page=products&lsp=2','public','storefront',2,1),(5,2,'Hoa cưới & sự kiện','Hoa cầm tay cô dâu và trang trí','index.php?page=products&lsp=3','public','storefront',3,1),(6,3,'Hoa hồng tình yêu','Bó hoa chủ đạo từ hoa hồng','index.php?page=products&lsp=1&q=Hồng','public','storefront',1,1),(7,0,'Giỏ hàng','Xem giỏ hàng đang chọn','index.php?page=cart','public','storefront',3,1),(8,0,'Tra cứu đơn hàng','Kiểm tra trạng thái giao hoa','index.php?page=order_lookup','public','storefront',4,1),(10,0,'Vận hành','Nhóm chức năng vận hành hằng ngày',NULL,NULL,'admin',1,1),(11,10,'Tổng quan','Màn hình thống kê nhanh Dashboard','index.php?page=dashboard','dashboard.view','admin',1,1),(12,10,'Đơn hàng','Quản lý và duyệt đơn đặt hoa','index.php?page=orders','order.view','admin',2,1),(13,10,'Thông báo','Trung tâm thông báo nghiệp vụ','index.php?page=notifications','notification.view','admin',3,1),(14,10,'Báo cáo thống kê','Thống kê doanh thu, đơn hàng, nhập kho và hao hụt','index.php?page=reports','order.report','admin',4,1),(20,0,'Sản phẩm & Giá','Nhóm chức năng quản trị sản phẩm và giá bán',NULL,NULL,'admin',2,1),(21,20,'Loại sản phẩm','Danh mục loại sản phẩm hoa','index.php?page=product_types','product.view','admin',1,1),(22,20,'Sản phẩm hoa','Danh sách bó hoa, giỏ hoa bán ra','index.php?page=products','product.view','admin',2,1),(23,20,'Thành phần bó','Định mức số bông hoa cho từng sản phẩm','index.php?page=product_bom','bom.manage','admin',3,1),(24,20,'Lịch sử giá','Quản lý các đợt giá bán theo thời gian','index.php?page=product_prices','price.manage','admin',4,1),(30,0,'Kho hoa tươi','Nhóm chức năng quản lý tồn kho nguyên liệu hoa',NULL,NULL,'admin',3,1),(31,30,'Loại hoa','Danh mục phân loại hoa tươi','index.php?page=flower_types','flower.view','admin',1,1),(32,30,'Tồn kho hoa','Theo dõi số lượng bông tồn kho thực tế','index.php?page=flowers','flower.view','admin',2,1),(33,30,'Nhà cung cấp','Danh mục nhà vườn và đối tác cung ứng','index.php?page=suppliers','supplier.manage','admin',3,1),(34,30,'Phiếu nhập kho','Lập và xem phiếu nhập hoa nguyên liệu','index.php?page=imports','import.manage','admin',4,1),(35,30,'Hao hụt hoa','Ghi nhận hoa hư hỏng, héo úa','index.php?page=wastage','wastage.manage','admin',5,1),(40,0,'Hệ thống','Nhóm chức năng quản trị tài khoản, phân quyền và menu',NULL,NULL,'admin',4,1),(41,40,'Người dùng','Quản lý tài khoản nhân viên và khách hàng','index.php?page=users','user.manage','admin',1,1),(42,40,'Phân quyền RBAC','Cấp và thu hồi quyền theo vai trò','index.php?page=permissions','permission.manage','admin',2,1),(43,40,'Menu đa cấp','Cấu hình menu đa cấp và gắn mã quyền','index.php?page=menus','menu.manage','admin',3,1);
+INSERT INTO `menu` VALUES (1,0,'Trang chủ','Trang chủ tiệm hoa Hanamiao','index.php?page=home','public','storefront',1,1),(2,0,'Hoa sinh nhật','Các mẫu hoa tươi tặng sinh nhật, kỷ niệm','index.php?page=products&q=sinh+nhật','public','storefront',2,1),(3,2,'Bó hoa hồng lãng mạn','Bó hoa chủ đạo từ hoa hồng tươi','index.php?page=products&q=Hồng','public','storefront',1,1),(4,2,'Hoa Tulip tinh khôi','Bó hoa tulip phong cách Hàn Quốc','index.php?page=products&q=Tulip','public','storefront',2,1),(5,0,'Hoa khai trương','Giỏ hoa chúc mừng khai trương, thịnh vượng','index.php?page=products&lsp=2','public','storefront',3,1),(6,5,'Giỏ hoa chúc mừng','Giỏ hoa khai trương, tân gia, sự kiện','index.php?page=products&lsp=2','public','storefront',1,1),(7,5,'Hoa hướng dương rực rỡ','Mẫu hoa hướng dương năng lượng tích cực','index.php?page=products&q=Hướng+Dương','public','storefront',2,1),(8,0,'Thiết kế hoa','Phân loại theo kiểu dáng bó và giỏ hoa','index.php?page=products','public','storefront',4,1),(9,8,'Bó hoa tươi','Các mẫu bó hoa cầm tay hiện đại','index.php?page=products&lsp=1','public','storefront',1,1),(10,0,'Vận hành','Nhóm chức năng vận hành hằng ngày',NULL,NULL,'admin',1,1),(11,10,'Tổng quan','Màn hình thống kê nhanh Dashboard','index.php?page=dashboard','dashboard.view','admin',1,1),(12,10,'Đơn hàng','Quản lý và duyệt đơn đặt hoa','index.php?page=orders','order.view','admin',2,1),(13,10,'Thông báo','Trung tâm thông báo nghiệp vụ','index.php?page=notifications','notification.view','admin',3,1),(14,10,'Báo cáo thống kê','Thống kê doanh thu, đơn hàng, nhập kho và hao hụt','index.php?page=reports','order.report','admin',4,1),(20,0,'Sản phẩm & Giá','Nhóm chức năng quản trị sản phẩm và giá bán',NULL,NULL,'admin',2,1),(21,20,'Loại sản phẩm','Danh mục loại sản phẩm hoa','index.php?page=product_types','product.view','admin',1,1),(22,20,'Sản phẩm hoa','Danh sách bó hoa, giỏ hoa bán ra','index.php?page=products','product.view','admin',2,1),(23,20,'Thành phần bó','Định mức số bông hoa cho từng sản phẩm','index.php?page=product_bom','bom.manage','admin',3,1),(24,20,'Lịch sử giá','Quản lý các đợt giá bán theo thời gian','index.php?page=product_prices','price.manage','admin',4,1),(30,0,'Kho hoa tươi','Nhóm chức năng quản lý tồn kho nguyên liệu hoa',NULL,NULL,'admin',3,1),(31,30,'Loại hoa','Danh mục phân loại hoa tươi','index.php?page=flower_types','flower.view','admin',1,1),(32,30,'Tồn kho hoa','Theo dõi số lượng bông tồn kho thực tế','index.php?page=flowers','flower.view','admin',2,1),(33,30,'Nhà cung cấp','Danh mục nhà vườn và đối tác cung ứng','index.php?page=suppliers','supplier.manage','admin',3,1),(34,30,'Phiếu nhập kho','Lập và xem phiếu nhập hoa nguyên liệu','index.php?page=imports','import.manage','admin',4,1),(35,30,'Hao hụt hoa','Ghi nhận hoa hư hỏng, héo úa','index.php?page=wastage','wastage.manage','admin',5,1),(40,0,'Hệ thống','Nhóm chức năng quản trị tài khoản, phân quyền và menu',NULL,NULL,'admin',4,1),(41,40,'Người dùng','Quản lý tài khoản nhân viên và khách hàng','index.php?page=users','user.manage','admin',1,1),(42,40,'Phân quyền RBAC','Cấp và thu hồi quyền theo vai trò','index.php?page=permissions','permission.manage','admin',2,1),(43,40,'Menu đa cấp','Cấu hình menu đa cấp và gắn mã quyền','index.php?page=menus','menu.manage','admin',3,1),(50,8,'Giỏ hoa chúc mừng','Giỏ hoa tươi cắm tầng sang trọng','index.php?page=products&lsp=2','public','storefront',2,1),(51,8,'Hoa cưới & sự kiện','Hoa cầm tay cô dâu và sự kiện','index.php?page=products&lsp=3','public','storefront',3,1),(52,0,'Hoa cưới & sự kiện','Thiết kế hoa cưới và hoa cầm tay sự kiện','index.php?page=products&lsp=3','public','storefront',5,1),(53,0,'Tất cả mẫu hoa','Xem và lọc toàn bộ bộ sưu tập hoa Hanamiao','index.php?page=products','public','storefront',6,1);
 /*!40000 ALTER TABLE `menu` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -441,6 +436,7 @@ CREATE TABLE `phieunhap` (
   `ID_ND` int(10) unsigned NOT NULL,
   `ID_NCC` int(10) unsigned NOT NULL,
   `NgayLapPhieu` datetime NOT NULL DEFAULT current_timestamp(),
+  `TrangThai` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`ID_PN`),
   KEY `idx_pn_nd` (`ID_ND`),
   KEY `idx_pn_ncc` (`ID_NCC`),
@@ -456,7 +452,7 @@ CREATE TABLE `phieunhap` (
 
 LOCK TABLES `phieunhap` WRITE;
 /*!40000 ALTER TABLE `phieunhap` DISABLE KEYS */;
-INSERT INTO `phieunhap` VALUES (1,1,1,'2026-11-24 06:30:00'),(2,2,3,'2026-11-25 07:00:00');
+INSERT INTO `phieunhap` VALUES (1,1,1,'2026-11-24 06:30:00',1),(2,2,3,'2026-11-25 07:00:00',1);
 /*!40000 ALTER TABLE `phieunhap` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -471,6 +467,7 @@ CREATE TABLE `quyen` (
   `MaQuyen` varchar(60) NOT NULL,
   `TenQuyen` varchar(120) NOT NULL,
   `MoTa` varchar(255) DEFAULT NULL,
+  `TrangThai` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`MaQuyen`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -481,7 +478,7 @@ CREATE TABLE `quyen` (
 
 LOCK TABLES `quyen` WRITE;
 /*!40000 ALTER TABLE `quyen` DISABLE KEYS */;
-INSERT INTO `quyen` VALUES ('bom.manage','Quản lý thành phần bó','Thiết lập định mức hoa nguyên liệu cho từng sản phẩm'),('dashboard.view','Xem tổng quan','Truy cập màn hình Tổng quan (Dashboard) khu vực quản trị'),('flower.create','Thêm hoa nguyên liệu','Thêm mới loại hoa và hoa tươi nguyên liệu'),('flower.delete','Khóa/Ẩn hoa nguyên liệu','Ngừng sử dụng hoa hoặc loại hoa'),('flower.update','Sửa hoa nguyên liệu','Cập nhật thông tin hoa và loại hoa'),('flower.view','Xem kho hoa','Xem tồn kho hoa tươi và danh mục loại hoa'),('import.manage','Quản lý phiếu nhập kho','Lập và xem chi tiết phiếu nhập hoa tươi'),('menu.manage','Quản lý menu đa cấp','Thêm, sửa, xóa và gán quyền cho menu đa cấp'),('notification.view','Xem & xử lý thông báo','Xem trung tâm thông báo và đánh dấu đã đọc'),('order.report','Báo cáo thống kê','Xem thống kê doanh thu, đơn hàng, nhập kho và hao hụt'),('order.update','Xử lý đơn hàng','Duyệt, chuyển trạng thái và hủy đơn hàng (trừ/hoàn kho)'),('order.view','Xem đơn hàng','Xem danh sách và chi tiết đơn đặt hoa'),('permission.manage','Quản lý phân quyền','Cấp và thu hồi quyền cho vai trò (chỉ dành cho Admin)'),('price.manage','Quản lý lịch sử giá','Thiết lập đợt giá mới và tự động đóng giá cũ'),('product.create','Thêm sản phẩm','Thêm mới sản phẩm và loại sản phẩm'),('product.delete','Khóa/Ẩn sản phẩm','Ngừng kinh doanh hoặc khóa sản phẩm và loại sản phẩm'),('product.search','Tìm kiếm sản phẩm','Tìm kiếm và lọc sản phẩm trên cửa hàng'),('product.update','Sửa sản phẩm','Cập nhật thông tin sản phẩm và loại sản phẩm'),('product.view','Xem sản phẩm','Xem danh sách sản phẩm và loại sản phẩm'),('public','Truy cập công khai','Mọi người kể cả khách vãng lai đều được phép truy cập'),('supplier.manage','Quản lý nhà cung cấp','Thêm, sửa, khóa nhà cung cấp hoa tươi'),('user.manage','Quản lý người dùng','Đăng ký, cập nhật và khóa/mở tài khoản hệ thống'),('wastage.manage','Quản lý hao hụt hoa','Ghi nhận và theo dõi phiếu hao hụt hoa hỏng');
+INSERT INTO `quyen` VALUES ('bom.manage','Quản lý thành phần bó','Thiết lập định mức hoa nguyên liệu cho từng sản phẩm',1),('dashboard.view','Xem tổng quan','Truy cập màn hình Tổng quan (Dashboard) khu vực quản trị',1),('flower.create','Thêm hoa nguyên liệu','Thêm mới loại hoa và hoa tươi nguyên liệu',1),('flower.delete','Khóa/Ẩn hoa nguyên liệu','Ngừng sử dụng hoa hoặc loại hoa',1),('flower.update','Sửa hoa nguyên liệu','Cập nhật thông tin hoa và loại hoa',1),('flower.view','Xem kho hoa','Xem tồn kho hoa tươi và danh mục loại hoa',1),('import.manage','Quản lý phiếu nhập kho','Lập và xem chi tiết phiếu nhập hoa tươi',1),('menu.manage','Quản lý menu đa cấp','Thêm, sửa, xóa và gán quyền cho menu đa cấp',1),('notification.view','Xem & xử lý thông báo','Xem trung tâm thông báo và đánh dấu đã đọc',1),('order.report','Báo cáo thống kê','Xem thống kê doanh thu, đơn hàng, nhập kho và hao hụt',1),('order.update','Xử lý đơn hàng','Duyệt, chuyển trạng thái và hủy đơn hàng (trừ/hoàn kho)',1),('order.view','Xem đơn hàng','Xem danh sách và chi tiết đơn đặt hoa',1),('permission.manage','Quản lý phân quyền','Cấp và thu hồi quyền cho vai trò (chỉ dành cho Admin)',1),('price.manage','Quản lý lịch sử giá','Thiết lập đợt giá mới và tự động đóng giá cũ',1),('product.create','Thêm sản phẩm','Thêm mới sản phẩm và loại sản phẩm',1),('product.delete','Khóa/Ẩn sản phẩm','Ngừng kinh doanh hoặc khóa sản phẩm và loại sản phẩm',1),('product.search','Tìm kiếm sản phẩm','Tìm kiếm và lọc sản phẩm trên cửa hàng',1),('product.update','Sửa sản phẩm','Cập nhật thông tin sản phẩm và loại sản phẩm',1),('product.view','Xem sản phẩm','Xem danh sách sản phẩm và loại sản phẩm',1),('public','Truy cập công khai','Mọi người kể cả khách vãng lai đều được phép truy cập',1),('supplier.manage','Quản lý nhà cung cấp','Thêm, sửa, khóa nhà cung cấp hoa tươi',1),('user.manage','Quản lý người dùng','Đăng ký, cập nhật và khóa/mở tài khoản hệ thống',1),('wastage.manage','Quản lý hao hụt hoa','Ghi nhận và theo dõi phiếu hao hụt hoa hỏng',1);
 /*!40000 ALTER TABLE `quyen` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -503,7 +500,7 @@ CREATE TABLE `sanpham` (
   KEY `idx_sp_lsp` (`ID_LSP`),
   KEY `idx_sp_trangthai` (`TrangThai`),
   CONSTRAINT `fk_sanpham_loaisanpham` FOREIGN KEY (`ID_LSP`) REFERENCES `loaisanpham` (`ID_LSP`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -512,7 +509,7 @@ CREATE TABLE `sanpham` (
 
 LOCK TABLES `sanpham` WRITE;
 /*!40000 ALTER TABLE `sanpham` DISABLE KEYS */;
-INSERT INTO `sanpham` VALUES (1,'Bó Hoa Hồng Đỏ Phối Baby Trắng Cao Cấp Kỷ Niệm Ngày Cưới',1,'images/sanpham/bo-hoa-hong-do.jpg','Kết hợp 15 bông hồng đỏ Đà Lạt tuyển chọn cùng hoa baby trắng và lá bạc thơm dịu, gói giấy lụa Hàn Quốc sang trọng.',1),(2,'Giỏ Hoa Nắng Mai Hướng Dương',2,'images/sanpham/gio-hoa-huong-duong.jpg','Giỏ hoa hướng dương rực rỡ phối cùng baby trắng và lá phụ, thích hợp tặng khai trương, sinh nhật và tốt nghiệp.',1),(3,'Bó Hoa Hồng Kem Dâu Ngọt Ngào',1,'images/sanpham/bo-hoa-hong-kem.jpg','Phong cách nhẹ nhàng với hoa hồng kem dâu thanh lịch, tặng người thương hoặc dịp 8/3, 20/10.',1),(4,'Bó Hoa Tulip Hồng Tinh Khôi',1,'images/sanpham/bo-hoa-tulip-hong.jpg','Bó hoa tulip nhập khẩu màu hồng phấn thanh tao, số lượng có hạn theo đợt nhập mỗi sáng.',1),(5,'Giỏ Hoa Cẩm Tú Cầu & Hồng Kem',2,'images/sanpham/gio-hoa-cam-tu-cau.jpg','Sắc xanh dịu nhẹ của cẩm tú cầu hòa quyện cùng hồng kem dâu tạo cảm giác thư thái.',1),(6,'Bó Hoa Mẫu Đơn Phấn Cổ Điển',3,'images/sanpham/bo-hoa-mau-don.jpg','Thiết kế hoa cầm tay phong cách cổ điển bằng mẫu đơn phấn nhập khẩu.',1);
+INSERT INTO `sanpham` VALUES (1,'Bó Hoa Hồng Đỏ Phối Baby Trắng Cao Cấp',1,'images/sanpham/bo-hoa-hong-do.jpg','Kết hợp 15 bông hồng đỏ tuyển chọn cùng hoa baby trắng và lá bạc thơm dịu, gói giấy lụa Hàn Quốc sang trọng. Thích hợp tặng sinh nhật, kỷ niệm ngày cưới hoặc lễ tình nhân.',1),(2,'Giỏ Hoa Nắng Mai Hướng Dương',2,'images/sanpham/gio-hoa-huong-duong.jpg','Giỏ hoa hướng dương rực rỡ phối cùng baby trắng và lá phụ tươi mát, mang thông điệp năng lượng tích cực. Phù hợp tặng khai trương, sinh nhật và lễ tốt nghiệp.',1),(3,'Bó Hoa Hồng Kem Dâu Ngọt Ngào',1,'images/sanpham/bo-hoa-hong-kem.jpg','Phong cách nhẹ nhàng với hoa hồng kem dâu thanh lịch, điểm xuyết hoa baby trắng tinh khôi. Lựa chọn tinh tế dành tặng người thương hoặc dịp 8/3, 20/10.',1),(4,'Bó Hoa Tulip Hồng Tinh Khôi',1,'images/sanpham/bo-hoa-tulip-hong.jpg','Bó hoa tulip màu hồng phấn thanh tao kết hợp lá bạc tạo dáng hiện đại, gói giấy mờ cao cấp. Rất được ưa chuộng trong các dịp hẹn hò và kỷ niệm.',1),(5,'Giỏ Hoa Cẩm Tú Cầu & Hồng Kem',2,'images/sanpham/gio-hoa-cam-tu-cau.jpg','Sắc xanh dịu nhẹ của cẩm tú cầu hòa quyện cùng hồng kem dâu tạo cảm giác thư thái, trang nhã. Phù hợp tặng mẹ, đối tác hoặc chúc mừng tân gia.',1),(6,'Bó Hoa Mẫu Đơn Phấn Cổ Điển',3,'images/sanpham/bo-hoa-mau-don.jpg','Thiết kế hoa cầm tay phong cách cổ điển bằng mẫu đơn phấn cánh dày quyến rũ. Tôn lên vẻ sang trọng cho cô dâu và các buổi tiệc sự kiện quan trọng.',1),(7,'Bó Hoa Hồng Đỏ Lãng Mạn 20 Bông',1,'images/sanpham/bo-hoa-hong-do.jpg','20 bông hồng đỏ thắm rực rỡ xếp tròn đều tay, bọc giấy đen viền kem nổi bật. Biểu tượng cho tình yêu nồng nàn và lời tỏ tình chân thành.',1),(8,'Giỏ Hoa Chúc Mừng Thịnh Vượng',2,'images/sanpham/gio-hoa-huong-duong.jpg','Giỏ hoa cỡ lớn gồm hướng dương, hồng đỏ và lá bạc cắm tầng xòe tròn đầy đặn. Lựa chọn lý tưởng chúc mừng khai trương, thăng chức hoặc kỷ niệm thành lập.',1),(9,'Bó Hoa Hồng Kem Thanh Lịch',1,'images/sanpham/bo-hoa-hong-kem.jpg','Bó hồng kem phối lá bạc nhẹ nhàng, tông màu pastel nhã nhặn dễ phối không gian. Rất hợp làm quà tặng đồng nghiệp, bạn bè hoặc cô giáo.',1),(10,'Bó Hoa Cưới Cẩm Tú Cầu Dịu Dàng',3,'images/sanpham/gio-hoa-cam-tu-cau.jpg','Hoa cưới cầm tay kết từ cẩm tú cầu xanh và baby trắng, buộc ruy băng lụa mềm mại. Mang lại nét thanh thoát, trong trẻo cho ngày trọng đại.',1),(11,'Bó Hoa Tulip Hồng & Baby Trắng',1,'images/sanpham/bo-hoa-tulip-hong.jpg','Sự kết hợp hài hòa giữa tulip hồng dịu mắt và những chùm baby trắng nhỏ xinh. Thiết kế tối giản theo phong cách Hàn Quốc trẻ trung.',1),(12,'Giỏ Hoa Sắc Xuân Rạng Rỡ',2,'images/sanpham/bo-hoa-hong-kem.jpg','Giỏ hoa phối sắc hồng kem, cẩm tú cầu và baby trắng tươi tắn, kèm nơ ruy băng thủ công. Phù hợp tặng sinh nhật, thăm hỏi và chúc mừng.',1),(13,'Bó Hoa Tốt Nghiệp Hướng Dương Rực Rỡ',1,'images/sanpham/gio-hoa-huong-duong.jpg','5 bông hướng dương nở to phối baby trắng và giấy gói kraft trẻ trung. Món quà ý nghĩa gửi lời chúc thành công trong lễ tốt nghiệp.',1),(14,'Hoa Cầm Tay Sự Kiện Hồng Đỏ & Mẫu Đơn',3,'images/sanpham/bo-hoa-mau-don.jpg','Thiết kế kết hợp mẫu đơn phấn và hồng đỏ tạo điểm nhấn nổi bật cho sự kiện, lễ trao giải hoặc chụp ảnh nghệ thuật.',1);
 /*!40000 ALTER TABLE `sanpham` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -528,12 +525,13 @@ CREATE TABLE `thanhphanbo` (
   `ID_SP` int(10) unsigned NOT NULL,
   `ID_H` int(10) unsigned NOT NULL,
   `SoBong` int(10) unsigned NOT NULL,
+  `TrangThai` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`ID_TPB`),
   UNIQUE KEY `uq_tpb_sp_hoa` (`ID_SP`,`ID_H`),
   KEY `idx_tpb_hoa` (`ID_H`),
   CONSTRAINT `fk_tpb_hoa` FOREIGN KEY (`ID_H`) REFERENCES `hoa` (`ID_H`) ON UPDATE CASCADE,
   CONSTRAINT `fk_tpb_sanpham` FOREIGN KEY (`ID_SP`) REFERENCES `sanpham` (`ID_SP`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=32 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -542,7 +540,7 @@ CREATE TABLE `thanhphanbo` (
 
 LOCK TABLES `thanhphanbo` WRITE;
 /*!40000 ALTER TABLE `thanhphanbo` DISABLE KEYS */;
-INSERT INTO `thanhphanbo` VALUES (1,1,1,15),(2,1,4,3),(3,1,5,4),(4,2,3,8),(5,2,4,4),(6,2,5,5),(7,3,2,12),(8,3,4,2),(9,4,6,5),(10,4,5,3),(11,5,8,3),(12,5,2,10),(13,6,7,5);
+INSERT INTO `thanhphanbo` VALUES (1,1,1,15,1),(2,1,4,3,1),(3,1,5,4,1),(4,2,3,8,1),(5,2,4,4,1),(6,2,5,5,1),(7,3,2,12,1),(8,3,4,2,1),(9,4,6,5,1),(10,4,5,3,1),(11,5,8,3,1),(12,5,2,10,1),(13,6,7,5,1),(14,7,1,20,1),(15,7,5,5,1),(16,8,3,10,1),(17,8,1,12,1),(18,8,5,6,1),(19,9,2,10,1),(20,9,5,4,1),(21,10,8,2,1),(22,10,4,4,1),(23,11,6,6,1),(24,11,4,3,1),(25,12,2,8,1),(26,12,8,2,1),(27,12,4,3,1),(28,13,3,5,1),(29,13,4,3,1),(30,14,7,4,1),(31,14,1,8,1);
 /*!40000 ALTER TABLE `thanhphanbo` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -557,6 +555,7 @@ CREATE TABLE `vaitro` (
   `MaVaiTro` varchar(30) NOT NULL,
   `TenVaiTro` varchar(100) NOT NULL,
   `MoTa` varchar(255) DEFAULT NULL,
+  `TrangThai` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`MaVaiTro`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -567,7 +566,7 @@ CREATE TABLE `vaitro` (
 
 LOCK TABLES `vaitro` WRITE;
 /*!40000 ALTER TABLE `vaitro` DISABLE KEYS */;
-INSERT INTO `vaitro` VALUES ('admin','Quản trị viên','Toàn quyền hệ thống theo mã PHP, quản trị tài khoản, phân quyền và menu'),('guest','Khách vãng lai','Người truy cập chưa đăng nhập trên Storefront'),('khachhang','Khách hàng','Thành viên mua hoa trên Storefront, quản lý thông tin cá nhân và tra cứu đơn'),('nhanvien','Nhân viên','Vận hành đơn hàng, xem sản phẩm/kho hoa, lập phiếu nhập và ghi nhận hao hụt'),('quanly','Quản lý cửa hàng','Quản lý toàn bộ nghiệp vụ bán hàng, sản phẩm, giá, kho hoa và xem báo cáo thống kê');
+INSERT INTO `vaitro` VALUES ('admin','Quản trị viên','Toàn quyền hệ thống theo mã PHP, quản trị tài khoản, phân quyền và menu',1),('guest','Khách vãng lai','Người truy cập chưa đăng nhập trên Storefront',1),('khachhang','Khách hàng','Thành viên mua hoa trên Storefront, quản lý thông tin cá nhân và tra cứu đơn',1),('nhanvien','Nhân viên','Vận hành đơn hàng, xem sản phẩm/kho hoa, lập phiếu nhập và ghi nhận hao hụt',1),('quanly','Quản lý cửa hàng','Quản lý toàn bộ nghiệp vụ bán hàng, sản phẩm, giá, kho hoa và xem báo cáo thống kê',1);
 /*!40000 ALTER TABLE `vaitro` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -611,4 +610,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-14 23:03:11
+-- Dump completed on 2026-12-16 14:15:59

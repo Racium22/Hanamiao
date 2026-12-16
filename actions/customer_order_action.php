@@ -84,7 +84,7 @@ try {
             $restoreReqStmt = $pdo->prepare(
                 'SELECT t.ID_H, SUM(ct.SoLuong * t.SoBong) AS TongBongHoan
                  FROM ChiTietDonHang ct
-                 INNER JOIN ThanhPhanBo t ON t.ID_SP = ct.ID_SP
+                 INNER JOIN ThanhPhanBo t ON t.ID_SP = ct.ID_SP AND t.TrangThai = 1
                  WHERE ct.ID_DH = ?
                  GROUP BY t.ID_H'
             );

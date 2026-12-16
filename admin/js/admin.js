@@ -25,11 +25,57 @@
     backdrop.addEventListener('click', closeSidebar);
   }
 
-  // 3. Xác nhận trước hành động nguy hiểm
+  // 3. Cảnh báo Flash & Xác nhận hành động bằng SweetAlert2 local (tương tự ThongBao.cs & canhbaoxoa.js)
+  var swalFlash = document.getElementById('adminSwalFlash');
+  if (swalFlash && window.Swal) {
+    var fType = swalFlash.getAttribute('data-swal-type') || 'info';
+    var fMsg = swalFlash.getAttribute('data-swal-msg') || '';
+    var iconMap = { success: 'success', error: 'error', warning: 'warning', info: 'info' };
+    var titleMap = {
+      success: 'Thành công',
+      error: 'Có lỗi xảy ra',
+      warning: 'Lưu ý',
+      info: 'Thông báo'
+    };
+    var swIcon = iconMap[fType] || 'info';
+    if (fMsg !== '') {
+      window.Swal.fire({
+        title: titleMap[swIcon] || 'Thông báo',
+        text: fMsg,
+        icon: swIcon,
+        confirmButtonColor: '#7a2e4d',
+        confirmButtonText: 'Đóng'
+      });
+    }
+  }
+
   document.querySelectorAll('form[data-confirm]').forEach(function (form) {
     form.addEventListener('submit', function (event) {
+      if (form.getAttribute('data-confirmed') === '1') {
+        return;
+      }
       var msg = form.getAttribute('data-confirm');
-      if (msg && !window.confirm(msg)) {
+      if (!msg) return;
+
+      if (window.Swal) {
+        event.preventDefault();
+        window.Swal.fire({
+          title: 'Xác nhận thao tác?',
+          text: msg,
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#7a2e4d',
+          cancelButtonColor: '#6b7280',
+          confirmButtonText: 'Đồng ý',
+          cancelButtonText: 'Hủy bỏ',
+          reverseButtons: true
+        }).then(function (result) {
+          if (result.isConfirmed) {
+            form.setAttribute('data-confirmed', '1');
+            form.submit();
+          }
+        });
+      } else if (!window.confirm(msg)) {
         event.preventDefault();
       }
     });

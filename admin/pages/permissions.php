@@ -80,7 +80,7 @@ if ($pdo instanceof PDO) {
 
 <div class="admin-page-head">
     <div>
-        <h1 class="admin-page-title">Phân quyền theo vai trò (RBAC)</h1>
+        <h1 class="admin-page-title">Phân quyền theo vai trò</h1>
         <p class="admin-page-subtitle">
             Đánh dấu các quyền rồi nhấn <strong>Lưu quyền</strong> tại dòng tương ứng. Admin được toàn quyền theo mã PHP, không chỉnh ở bảng này.
         </p>

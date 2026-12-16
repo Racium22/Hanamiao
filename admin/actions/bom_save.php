@@ -36,9 +36,10 @@ try {
     if ($action === 'delete') {
         $idTpb = filter_input(INPUT_POST, 'id_tpb', FILTER_VALIDATE_INT) ?: 0;
         if ($idTpb > 0 && $idSp > 0) {
-            $stmt = $pdo->prepare('DELETE FROM ThanhPhanBo WHERE ID_TPB = ? AND ID_SP = ?');
+            // Xóa mềm: chỉ cập nhật TrangThai = 0, giữ nguyên dữ liệu gốc
+            $stmt = $pdo->prepare('UPDATE ThanhPhanBo SET TrangThai = 0 WHERE ID_TPB = ? AND ID_SP = ?');
             $stmt->execute([$idTpb, $idSp]);
-            setFlash('success', 'Đã xóa thành phần khỏi công thức bó hoa.');
+            setFlash('success', 'Đã ngừng áp dụng thành phần này trong công thức bó hoa.');
         }
         header('Location: ' . $backUrl);
         exit;
@@ -54,8 +55,8 @@ try {
     }
 
     $stmt = $pdo->prepare(
-        'INSERT INTO ThanhPhanBo (ID_SP, ID_H, SoBong) VALUES (?, ?, ?)
-         ON DUPLICATE KEY UPDATE SoBong = VALUES(SoBong)'
+        'INSERT INTO ThanhPhanBo (ID_SP, ID_H, SoBong, TrangThai) VALUES (?, ?, ?, 1)
+         ON DUPLICATE KEY UPDATE SoBong = VALUES(SoBong), TrangThai = 1'
     );
     $stmt->execute([$idSp, $idH, $soBong]);
     setFlash('success', 'Đã lưu định mức thành phần bó hoa.');

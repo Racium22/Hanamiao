@@ -32,7 +32,7 @@ function getMaxAvailableQty(PDO $pdo, int $idSP): int
                    ) AS max_qty
             FROM ThanhPhanBo t
             INNER JOIN Hoa h ON h.ID_H = t.ID_H
-            WHERE t.ID_SP = ?";
+            WHERE t.ID_SP = ? AND t.TrangThai = 1";
     $stmt = $pdo->prepare($sql);
     $stmt->execute([$idSP]);
     $row = $stmt->fetch();
@@ -100,6 +100,7 @@ function searchProductsWithMeta(PDO $pdo, array $filters = []): array
 
     $limit = (int)($filters['limit'] ?? 48);
     $limit = max(1, min(100, $limit));
+    $offset = max(0, (int)($filters['offset'] ?? 0));
 
     $sql = "SELECT
                 sp.ID_SP,
@@ -127,7 +128,7 @@ function searchProductsWithMeta(PDO $pdo, array $filters = []): array
                         )
                         FROM ThanhPhanBo t
                         INNER JOIN Hoa h ON h.ID_H = t.ID_H
-                        WHERE t.ID_SP = sp.ID_SP
+                        WHERE t.ID_SP = sp.ID_SP AND t.TrangThai = 1
                     ),
                     0
                 ) AS SoLuongKhaDung
@@ -136,11 +137,84 @@ function searchProductsWithMeta(PDO $pdo, array $filters = []): array
             WHERE {$whereSql}
             {$havingSql}
             {$orderSql}
-            LIMIT {$limit}";
+            LIMIT {$limit} OFFSET {$offset}";
 
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
     return $stmt->fetchAll();
+}
+
+function searchProductsPaginated(PDO $pdo, array $filters = [], int $pageNum = 1, int $perPage = 8): array
+{
+    $perPage = max(1, min(48, $perPage));
+    $pageNum = max(1, $pageNum);
+
+    $params = [];
+    $where = ['sp.TrangThai = 1', 'lsp.TrangThai = 1'];
+
+    $idLSP = (int)($filters['lsp'] ?? 0);
+    if ($idLSP > 0) {
+        $where[] = 'sp.ID_LSP = ?';
+        $params[] = $idLSP;
+    }
+
+    $keyword = trim((string)($filters['q'] ?? ''));
+    if ($keyword !== '') {
+        $where[] = '(sp.TenSanPham LIKE ? OR sp.MoTa LIKE ?)';
+        $like = '%' . $keyword . '%';
+        $params[] = $like;
+        $params[] = $like;
+    }
+
+    $whereSql = implode(' AND ', $where);
+
+    $having = [];
+    $priceRange = (string)($filters['price'] ?? '');
+    if ($priceRange === 'under400') {
+        $having[] = 'GiaBanHienTai IS NOT NULL AND GiaBanHienTai < 400000';
+    } elseif ($priceRange === '400to600') {
+        $having[] = 'GiaBanHienTai IS NOT NULL AND GiaBanHienTai BETWEEN 400000 AND 600000';
+    } elseif ($priceRange === 'over600') {
+        $having[] = 'GiaBanHienTai IS NOT NULL AND GiaBanHienTai > 600000';
+    }
+    $havingSql = count($having) > 0 ? ('HAVING ' . implode(' AND ', $having)) : '';
+
+    $countSql = "SELECT COUNT(*) FROM (
+                    SELECT sp.ID_SP,
+                           (
+                               SELECT g.GiaBan
+                               FROM LichSuGia g
+                               WHERE g.ID_SP = sp.ID_SP
+                                 AND g.NgayBatDau <= NOW()
+                                 AND (g.NgayKetThuc IS NULL OR g.NgayKetThuc > NOW())
+                               ORDER BY (g.NgayKetThuc IS NULL) DESC, g.NgayBatDau DESC, g.ID_GB DESC
+                               LIMIT 1
+                           ) AS GiaBanHienTai
+                    FROM SanPham sp
+                    INNER JOIN LoaiSanPham lsp ON lsp.ID_LSP = sp.ID_LSP
+                    WHERE {$whereSql}
+                    {$havingSql}
+                 ) AS sub";
+    $countStmt = $pdo->prepare($countSql);
+    $countStmt->execute($params);
+    $total = (int)$countStmt->fetchColumn();
+
+    $totalPages = max(1, (int)ceil($total / $perPage));
+    if ($pageNum > $totalPages) {
+        $pageNum = $totalPages;
+    }
+
+    $filters['limit'] = $perPage;
+    $filters['offset'] = ($pageNum - 1) * $perPage;
+    $items = searchProductsWithMeta($pdo, $filters);
+
+    return [
+        'items' => $items,
+        'total' => $total,
+        'page' => $pageNum,
+        'per_page' => $perPage,
+        'total_pages' => $totalPages,
+    ];
 }
 
 function getProductDetailById(PDO $pdo, int $idSP): ?array
@@ -176,7 +250,7 @@ function getProductDetailById(PDO $pdo, int $idSP): ?array
                         )
                         FROM ThanhPhanBo t
                         INNER JOIN Hoa h ON h.ID_H = t.ID_H
-                        WHERE t.ID_SP = sp.ID_SP
+                        WHERE t.ID_SP = sp.ID_SP AND t.TrangThai = 1
                     ),
                     0
                 ) AS SoLuongKhaDung
@@ -204,7 +278,7 @@ function getProductBom(PDO $pdo, int $idSP): array
             FROM ThanhPhanBo t
             INNER JOIN Hoa h ON h.ID_H = t.ID_H
             INNER JOIN LoaiHoa lh ON lh.ID_LH = h.ID_LH
-            WHERE t.ID_SP = ?
+            WHERE t.ID_SP = ? AND t.TrangThai = 1
             ORDER BY t.ID_TPB ASC";
     $stmt = $pdo->prepare($sql);
     $stmt->execute([$idSP]);
@@ -223,7 +297,14 @@ function getCartDetailedItems(PDO $pdo, array $cart): array
     }
 
     if (count($cleanCart) === 0) {
-        return ['items' => [], 'total' => 0.0, 'has_issue' => false, 'shared_stock_issues' => []];
+        return [
+            'items' => [],
+            'total' => 0.0,
+            'has_issue' => false,
+            'needs_preorder' => false,
+            'shared_stock_issues' => [],
+            'shared_stock_notices' => [],
+        ];
     }
 
     $ids = array_keys($cleanCart);
@@ -254,7 +335,7 @@ function getCartDetailedItems(PDO $pdo, array $cart): array
                         )
                         FROM ThanhPhanBo t
                         INNER JOIN Hoa h ON h.ID_H = t.ID_H
-                        WHERE t.ID_SP = sp.ID_SP
+                        WHERE t.ID_SP = sp.ID_SP AND t.TrangThai = 1
                     ),
                     0
                 ) AS SoLuongKhaDung
@@ -274,6 +355,7 @@ function getCartDetailedItems(PDO $pdo, array $cart): array
     $items = [];
     $total = 0.0;
     $hasIssue = false;
+    $needsPreorder = false;
 
     foreach ($cleanCart as $idSP => $qty) {
         if (!isset($byId[$idSP])) {
@@ -286,14 +368,14 @@ function getCartDetailedItems(PDO $pdo, array $cart): array
         $isActive = (int)$product['TrangThai'] === 1;
 
         $issue = '';
+        $stockNote = '';
         if (!$isActive) {
             $issue = 'Sản phẩm đã ngừng kinh doanh.';
         } elseif ($price === null) {
             $issue = 'Sản phẩm chưa có giá bán hiện hành.';
-        } elseif ($maxQty <= 0) {
-            $issue = 'Nguyên liệu hoa hiện đã hết.';
-        } elseif ($qty > $maxQty) {
-            $issue = 'Kho hoa chỉ đủ làm tối đa ' . $maxQty . ' sản phẩm.';
+        } elseif ($maxQty <= 0 || $qty > $maxQty) {
+            $needsPreorder = true;
+            $stockNote = 'Nhận đặt trước — giao từ ngày mai trở đi.';
         }
 
         if ($issue !== '') {
@@ -313,16 +395,17 @@ function getCartDetailedItems(PDO $pdo, array $cart): array
             'SoLuongKhaDung' => $maxQty,
             'ThanhTien' => $subtotal,
             'Issue' => $issue,
+            'StockNote' => $stockNote,
         ];
     }
 
-    // Kiểm tra tồn kho chéo: cộng dồn tổng số bông cần dùng theo từng ID_H trên toàn bộ giỏ hàng
-    $sharedStockIssues = [];
+    // Kiểm tra tồn kho dùng chung (shared raw material) cho trường hợp giao trong ngày hôm nay
+    $sharedStockNotices = [];
     if (count($cleanCart) > 0) {
         $bomSql = "SELECT t.ID_SP, t.ID_H, t.SoBong, h.TenHoa, h.SoLuongTon, h.TrangThai
                    FROM ThanhPhanBo t
                    INNER JOIN Hoa h ON h.ID_H = t.ID_H
-                   WHERE t.ID_SP IN ({$placeholders})";
+                   WHERE t.ID_SP IN ({$placeholders}) AND t.TrangThai = 1";
         $bomStmt = $pdo->prepare($bomSql);
         $bomStmt->execute($ids);
         $bomRows = $bomStmt->fetchAll();
@@ -347,8 +430,8 @@ function getCartDetailedItems(PDO $pdo, array $cart): array
 
         foreach ($flowerDemand as $fd) {
             if ($fd['TongCan'] > $fd['SoLuongTon']) {
-                $hasIssue = true;
-                $sharedStockIssues[] = 'Tổng số lượng trong giỏ vượt quá nguồn hoa tươi hiện có đối với "' . $fd['TenHoa'] . '". Vui lòng giảm số lượng sản phẩm.';
+                $needsPreorder = true;
+                $sharedStockNotices[] = 'Nguồn hoa "' . $fd['TenHoa'] . '" trong ngày hiện không đủ cho tổng đơn hàng.';
             }
         }
     }
@@ -357,7 +440,9 @@ function getCartDetailedItems(PDO $pdo, array $cart): array
         'items' => $items,
         'total' => $total,
         'has_issue' => $hasIssue,
-        'shared_stock_issues' => $sharedStockIssues,
+        'needs_preorder' => $needsPreorder,
+        'shared_stock_issues' => $sharedStockNotices,
+        'shared_stock_notices' => $sharedStockNotices,
     ];
 }
 
@@ -681,5 +766,69 @@ function canCustomerModifyOrder(array $order): array
         'can_edit' => false,
         'can_cancel' => false,
         'reason' => 'Đơn hàng ở trạng thái hiện tại không hỗ trợ chỉnh sửa hoặc hủy.',
+    ];
+}
+
+/**
+ * Lấy danh sách thông báo phía Khách hàng đã đăng nhập:
+ * - Nhắc cập nhật SĐT & Địa chỉ mặc định nếu chưa có.
+ * - Cập nhật trạng thái các đơn hàng gần đây của tài khoản.
+ */
+function getCustomerNotifications(PDO $pdo, int $idNd): array
+{
+    if ($idNd <= 0) {
+        return ['items' => [], 'count' => 0];
+    }
+
+    $items = [];
+    $unreadCount = 0;
+
+    if (!hasUserAddress($pdo, $idNd)) {
+        $unreadCount++;
+        $items[] = [
+            'type' => 'warning',
+            'title' => 'Chưa có địa chỉ giao hàng',
+            'message' => 'Hãy bổ sung SĐT và địa chỉ mặc định để tự động điền khi đặt hoa.',
+            'time' => 'Cần cập nhật',
+            'url' => 'index.php?page=addresses',
+        ];
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT ID_DH, NgayLapDon, NgayGiao, TrangThaiDon, TongTien
+         FROM DonHang
+         WHERE ID_KhachHang = ?
+         ORDER BY NgayLapDon DESC, ID_DH DESC
+         LIMIT 6'
+    );
+    $stmt->execute([$idNd]);
+    $orders = $stmt->fetchAll();
+
+    $statusDesc = [
+        'ChoXacNhan' => 'đang chờ cửa hàng xác nhận.',
+        'DangChuanBi' => 'đã được xác nhận và đang chuẩn bị hoa.',
+        'DangGiao' => 'đang được giao đến người nhận.',
+        'HoanThanh' => 'đã giao hoàn thành. Cảm ơn bạn!',
+        'DaHuy' => 'đã được hủy.',
+    ];
+
+    foreach ($orders as $ord) {
+        $st = (string)$ord['TrangThaiDon'];
+        $code = '#DH' . str_pad((string)$ord['ID_DH'], 4, '0', STR_PAD_LEFT);
+        if (in_array($st, ['ChoXacNhan', 'DangChuanBi', 'DangGiao'], true)) {
+            $unreadCount++;
+        }
+        $items[] = [
+            'type' => $st === 'DaHuy' ? 'error' : ($st === 'HoanThanh' ? 'success' : 'info'),
+            'title' => 'Đơn hàng ' . $code,
+            'message' => 'Đơn ' . $code . ' ' . ($statusDesc[$st] ?? 'đã cập nhật trạng thái.'),
+            'time' => formatDate((string)$ord['NgayLapDon']),
+            'url' => 'index.php?page=my_orders&status=' . urlencode($st),
+        ];
+    }
+
+    return [
+        'items' => $items,
+        'count' => $unreadCount,
     ];
 }

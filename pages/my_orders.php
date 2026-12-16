@@ -94,10 +94,6 @@ if ($pdo instanceof PDO && $idKh > 0) {
             <h1 class="page-title">Đơn hàng của tôi</h1>
             <p class="section-subtitle">Theo dõi trạng thái đơn hoa, chỉnh sửa thông tin nhận hàng hoặc hủy đơn theo chính sách tiệm hoa.</p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a class="btn btn-outline" href="index.php?page=profile">Thông tin cá nhân</a>
-            <a class="btn btn-outline" href="index.php?page=addresses">Sổ địa chỉ</a>
-        </div>
     </div>
 
     <div class="panel" style="padding:12px 14px;margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;">

@@ -65,7 +65,7 @@ if ($pdo instanceof PDO) {
 <div class="admin-page-head">
     <div>
         <h1 class="admin-page-title">Phiếu nhập kho hoa</h1>
-        <p class="admin-page-subtitle">Lập phiếu nhập từ nhà cung cấp; hệ thống tự động cộng vào tồn kho hoa trong Transaction.</p>
+        <p class="admin-page-subtitle">Lập phiếu nhập từ nhà cung cấp; hệ thống tự động cộng số bông vào tồn kho hoa tươi.</p>
     </div>
     <?php if ($viewImport): ?>
         <a class="admin-btn admin-btn-outline" href="index.php?page=imports">Đóng chi tiết</a>

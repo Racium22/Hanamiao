@@ -21,7 +21,8 @@ if ($pdo instanceof PDO && count($sessionCart) > 0) {
 $items = $cartData['items'];
 $totalAmount = (float)$cartData['total'];
 $hasIssue = (bool)$cartData['has_issue'];
-$sharedStockIssues = $cartData['shared_stock_issues'] ?? [];
+$needsPreorder = (bool)($cartData['needs_preorder'] ?? false);
+$sharedStockNotices = $cartData['shared_stock_notices'] ?? [];
 ?>
 
 <section class="content-section">
@@ -50,11 +51,11 @@ $sharedStockIssues = $cartData['shared_stock_issues'] ?? [];
     <?php else: ?>
         <?php if ($hasIssue): ?>
             <div class="alert alert-error" role="alert">
-                <?php if (count($sharedStockIssues) > 0): ?>
-                    <?php echo h(implode(' ', $sharedStockIssues)); ?>
-                <?php else: ?>
-                    Một số sản phẩm trong giỏ vượt quá số lượng hoa tồn kho hoặc đã ngừng bán. Vui lòng điều chỉnh trước khi đặt hàng.
-                <?php endif; ?>
+                Một số sản phẩm trong giỏ đã ngừng kinh doanh hoặc chưa có giá hiệu lực. Vui lòng xóa khỏi giỏ trước khi đặt hàng.
+            </div>
+        <?php elseif ($needsPreorder): ?>
+            <div class="alert alert-warning" role="status">
+                <strong>Lưu ý giao hoa:</strong> Số lượng hoa trong giỏ hiện vượt tồn kho sẵn có trong hôm nay. Bạn vẫn có thể đặt hàng bình thường và chọn <strong>ngày giao từ ngày mai trở đi</strong> để Hanamiao nhập thêm hoa tươi mới.
             </div>
         <?php endif; ?>
 
@@ -74,7 +75,6 @@ $sharedStockIssues = $cartData['shared_stock_issues'] ?? [];
                         <?php foreach ($items as $item): ?>
                             <?php
                             $idSp = (int)$item['ID_SP'];
-                            $maxQty = max(1, (int)$item['SoLuongKhaDung']);
                             ?>
                             <tr>
                                 <td>
@@ -89,6 +89,8 @@ $sharedStockIssues = $cartData['shared_stock_issues'] ?? [];
                                             <span class="text-xs text-muted"><?php echo h($item['TenLoaiSanPham']); ?></span>
                                             <?php if ($item['Issue'] !== ''): ?>
                                                 <span class="cart-item-error"><?php echo h($item['Issue']); ?></span>
+                                            <?php elseif (!empty($item['StockNote'])): ?>
+                                                <span class="cart-item-note"><?php echo h($item['StockNote']); ?></span>
                                             <?php endif; ?>
                                         </div>
                                     </div>
@@ -105,7 +107,7 @@ $sharedStockIssues = $cartData['shared_stock_issues'] ?? [];
                                             class="input-control cart-qty-input tabular-nums"
                                             value="<?php echo (int)$item['SoLuong']; ?>"
                                             min="1"
-                                            max="<?php echo $maxQty; ?>"
+                                            max="50"
                                             aria-label="Số lượng <?php echo h($item['TenSanPham']); ?>"
                                         >
                                         <button type="submit" class="btn btn-outline btn-sm">Cập nhật</button>

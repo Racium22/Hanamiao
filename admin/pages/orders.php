@@ -101,7 +101,7 @@ if ($pdo instanceof PDO) {
                     'SELECT h.ID_H, h.TenHoa, h.SoLuongTon, h.TrangThai,
                             SUM(ct.SoLuong * t.SoBong) AS TongBongCan
                      FROM ChiTietDonHang ct
-                     INNER JOIN ThanhPhanBo t ON t.ID_SP = ct.ID_SP
+                     INNER JOIN ThanhPhanBo t ON t.ID_SP = ct.ID_SP AND t.TrangThai = 1
                      INNER JOIN Hoa h ON h.ID_H = t.ID_H
                      WHERE ct.ID_DH = ?
                      GROUP BY h.ID_H, h.TenHoa, h.SoLuongTon, h.TrangThai
@@ -207,6 +207,24 @@ $statusTabs = [
         </div>
 
         <?php if (count($viewRequiredFlowers) > 0): ?>
+            <?php
+            $missingFlowers = [];
+            if ($stCode === 'ChoXacNhan') {
+                foreach ($viewRequiredFlowers as $rfCheck) {
+                    $needCheck = (int)$rfCheck['TongBongCan'];
+                    $tonCheck = (int)$rfCheck['TrangThai'] === 1 ? (int)$rfCheck['SoLuongTon'] : 0;
+                    if ($tonCheck < $needCheck) {
+                        $missingFlowers[] = $rfCheck['TenHoa'] . ' (thiếu ' . ($needCheck - $tonCheck) . ' bông)';
+                    }
+                }
+            }
+            ?>
+            <?php if (count($missingFlowers) > 0): ?>
+                <div class="admin-alert admin-alert-warning admin-section-gap" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                    <span><strong>Đơn đặt trước — cần nhập thêm hoa trước khi duyệt:</strong> <?php echo h(implode(', ', $missingFlowers)); ?>.</span>
+                    <a class="admin-btn admin-btn-outline admin-btn-sm" href="index.php?page=imports">Tạo phiếu nhập kho</a>
+                </div>
+            <?php endif; ?>
             <div class="admin-info-note admin-section-gap">
                 <strong>Định mức nguyên liệu hoa cho đơn này:</strong>
                 <ul class="admin-bom-inline-list">

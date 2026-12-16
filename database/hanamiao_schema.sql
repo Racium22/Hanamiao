@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS `VaiTro` (
     `MaVaiTro` VARCHAR(30) NOT NULL,
     `TenVaiTro` VARCHAR(100) NOT NULL,
     `MoTa` VARCHAR(255) DEFAULT NULL,
+    `TrangThai` TINYINT(1) NOT NULL DEFAULT 1,
     PRIMARY KEY (`MaVaiTro`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -29,6 +30,7 @@ CREATE TABLE IF NOT EXISTS `Quyen` (
     `MaQuyen` VARCHAR(60) NOT NULL,
     `TenQuyen` VARCHAR(120) NOT NULL,
     `MoTa` VARCHAR(255) DEFAULT NULL,
+    `TrangThai` TINYINT(1) NOT NULL DEFAULT 1,
     PRIMARY KEY (`MaQuyen`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -127,6 +129,7 @@ CREATE TABLE IF NOT EXISTS `ThanhPhanBo` (
     `ID_SP` INT UNSIGNED NOT NULL,
     `ID_H` INT UNSIGNED NOT NULL,
     `SoBong` INT UNSIGNED NOT NULL,
+    `TrangThai` TINYINT(1) NOT NULL DEFAULT 1,
     PRIMARY KEY (`ID_TPB`),
     UNIQUE KEY `uq_tpb_sp_hoa` (`ID_SP`, `ID_H`),
     KEY `idx_tpb_hoa` (`ID_H`),
@@ -143,6 +146,7 @@ CREATE TABLE IF NOT EXISTS `LichSuGia` (
     `GiaBan` DECIMAL(12, 0) NOT NULL,
     `NgayBatDau` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `NgayKetThuc` DATETIME DEFAULT NULL,
+    `TrangThai` TINYINT(1) NOT NULL DEFAULT 1,
     PRIMARY KEY (`ID_GB`),
     KEY `idx_lsg_sp_ngay` (`ID_SP`, `NgayBatDau`, `NgayKetThuc`),
     CONSTRAINT `fk_lsg_sanpham` FOREIGN KEY (`ID_SP`)
@@ -155,6 +159,7 @@ CREATE TABLE IF NOT EXISTS `HaoHut` (
     `ID_ND` INT UNSIGNED NOT NULL,
     `NgayGhiNhan` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `LyDo` VARCHAR(255) NOT NULL,
+    `TrangThai` TINYINT(1) NOT NULL DEFAULT 1,
     PRIMARY KEY (`ID_HH`),
     KEY `idx_haohut_nd` (`ID_ND`),
     KEY `idx_haohut_ngay` (`NgayGhiNhan`),
@@ -183,6 +188,7 @@ CREATE TABLE IF NOT EXISTS `PhieuNhap` (
     `ID_ND` INT UNSIGNED NOT NULL,
     `ID_NCC` INT UNSIGNED NOT NULL,
     `NgayLapPhieu` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `TrangThai` TINYINT(1) NOT NULL DEFAULT 1,
     PRIMARY KEY (`ID_PN`),
     KEY `idx_pn_nd` (`ID_ND`),
     KEY `idx_pn_ncc` (`ID_NCC`),

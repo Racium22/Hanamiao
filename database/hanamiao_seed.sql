@@ -150,14 +150,22 @@ INSERT INTO `LoaiSanPham` (`ID_LSP`, `TenLoaiSanPham`, `TrangThai`) VALUES
 (3, 'Hoa Cưới & Sự Kiện', 1)
 ON DUPLICATE KEY UPDATE `TenLoaiSanPham` = VALUES(`TenLoaiSanPham`);
 
--- 9. SanPham
+-- 9. SanPham (14 mẫu hoa đầy đủ mô tả phục vụ trình diễn phân trang & danh mục)
 INSERT INTO `SanPham` (`ID_SP`, `TenSanPham`, `ID_LSP`, `HinhAnh`, `MoTa`, `TrangThai`) VALUES
-(1, 'Bó Hoa Hồng Đỏ Phối Baby Trắng Cao Cấp Kỷ Niệm Ngày Cưới', 1, 'images/sanpham/bo-hoa-hong-do.jpg', 'Kết hợp 15 bông hồng đỏ Đà Lạt tuyển chọn cùng hoa baby trắng và lá bạc thơm dịu, gói giấy lụa Hàn Quốc sang trọng.', 1),
-(2, 'Giỏ Hoa Nắng Mai Hướng Dương', 2, 'images/sanpham/gio-hoa-huong-duong.jpg', 'Giỏ hoa hướng dương rực rỡ phối cùng baby trắng và lá phụ, thích hợp tặng khai trương, sinh nhật và tốt nghiệp.', 1),
-(3, 'Bó Hoa Hồng Kem Dâu Ngọt Ngào', 1, 'images/sanpham/bo-hoa-hong-kem.jpg', 'Phong cách nhẹ nhàng với hoa hồng kem dâu thanh lịch, tặng người thương hoặc dịp 8/3, 20/10.', 1),
-(4, 'Bó Hoa Tulip Hồng Tinh Khôi', 1, 'images/sanpham/bo-hoa-tulip-hong.jpg', 'Bó hoa tulip nhập khẩu màu hồng phấn thanh tao, số lượng có hạn theo đợt nhập mỗi sáng.', 1),
-(5, 'Giỏ Hoa Cẩm Tú Cầu & Hồng Kem', 2, 'images/sanpham/gio-hoa-cam-tu-cau.jpg', 'Sắc xanh dịu nhẹ của cẩm tú cầu hòa quyện cùng hồng kem dâu tạo cảm giác thư thái.', 1),
-(6, 'Bó Hoa Mẫu Đơn Phấn Cổ Điển', 3, 'images/sanpham/bo-hoa-mau-don.jpg', 'Thiết kế hoa cầm tay phong cách cổ điển bằng mẫu đơn phấn nhập khẩu.', 1)
+(1, 'Bó Hoa Hồng Đỏ Phối Baby Trắng Cao Cấp', 1, 'images/sanpham/bo-hoa-hong-do.jpg', 'Kết hợp 15 bông hồng đỏ tuyển chọn cùng hoa baby trắng và lá bạc thơm dịu, gói giấy lụa Hàn Quốc sang trọng. Thích hợp tặng sinh nhật, kỷ niệm ngày cưới hoặc lễ tình nhân.', 1),
+(2, 'Giỏ Hoa Nắng Mai Hướng Dương', 2, 'images/sanpham/gio-hoa-huong-duong.jpg', 'Giỏ hoa hướng dương rực rỡ phối cùng baby trắng và lá phụ tươi mát, mang thông điệp năng lượng tích cực. Phù hợp tặng khai trương, sinh nhật và lễ tốt nghiệp.', 1),
+(3, 'Bó Hoa Hồng Kem Dâu Ngọt Ngào', 1, 'images/sanpham/bo-hoa-hong-kem.jpg', 'Phong cách nhẹ nhàng với hoa hồng kem dâu thanh lịch, điểm xuyết hoa baby trắng tinh khôi. Lựa chọn tinh tế dành tặng người thương hoặc dịp 8/3, 20/10.', 1),
+(4, 'Bó Hoa Tulip Hồng Tinh Khôi', 1, 'images/sanpham/bo-hoa-tulip-hong.jpg', 'Bó hoa tulip màu hồng phấn thanh tao kết hợp lá bạc tạo dáng hiện đại, gói giấy mờ cao cấp. Rất được ưa chuộng trong các dịp hẹn hò và kỷ niệm.', 1),
+(5, 'Giỏ Hoa Cẩm Tú Cầu & Hồng Kem', 2, 'images/sanpham/gio-hoa-cam-tu-cau.jpg', 'Sắc xanh dịu nhẹ của cẩm tú cầu hòa quyện cùng hồng kem dâu tạo cảm giác thư thái, trang nhã. Phù hợp tặng mẹ, đối tác hoặc chúc mừng tân gia.', 1),
+(6, 'Bó Hoa Mẫu Đơn Phấn Cổ Điển', 3, 'images/sanpham/bo-hoa-mau-don.jpg', 'Thiết kế hoa cầm tay phong cách cổ điển bằng mẫu đơn phấn cánh dày quyến rũ. Tôn lên vẻ sang trọng cho cô dâu và các buổi tiệc sự kiện quan trọng.', 1),
+(7, 'Bó Hoa Hồng Đỏ Lãng Mạn 20 Bông', 1, 'images/sanpham/bo-hoa-hong-do.jpg', '20 bông hồng đỏ thắm rực rỡ xếp tròn đều tay, bọc giấy đen viền kem nổi bật. Biểu tượng cho tình yêu nồng nàn và lời tỏ tình chân thành.', 1),
+(8, 'Giỏ Hoa Chúc Mừng Thịnh Vượng', 2, 'images/sanpham/gio-hoa-huong-duong.jpg', 'Giỏ hoa cỡ lớn gồm hướng dương, hồng đỏ và lá bạc cắm tầng xòe tròn đầy đặn. Lựa chọn lý tưởng chúc mừng khai trương, thăng chức hoặc kỷ niệm thành lập.', 1),
+(9, 'Bó Hoa Hồng Kem Thanh Lịch', 1, 'images/sanpham/bo-hoa-hong-kem.jpg', 'Bó hồng kem phối lá bạc nhẹ nhàng, tông màu pastel nhã nhặn dễ phối không gian. Rất hợp làm quà tặng đồng nghiệp, bạn bè hoặc cô giáo.', 1),
+(10, 'Bó Hoa Cưới Cẩm Tú Cầu Dịu Dàng', 3, 'images/sanpham/gio-hoa-cam-tu-cau.jpg', 'Hoa cưới cầm tay kết từ cẩm tú cầu xanh và baby trắng, buộc ruy băng lụa mềm mại. Mang lại nét thanh thoát, trong trẻo cho ngày trọng đại.', 1),
+(11, 'Bó Hoa Tulip Hồng & Baby Trắng', 1, 'images/sanpham/bo-hoa-tulip-hong.jpg', 'Sự kết hợp hài hòa giữa tulip hồng dịu mắt và những chùm baby trắng nhỏ xinh. Thiết kế tối giản theo phong cách Hàn Quốc trẻ trung.', 1),
+(12, 'Giỏ Hoa Sắc Xuân Rạng Rỡ', 2, 'images/sanpham/bo-hoa-hong-kem.jpg', 'Giỏ hoa phối sắc hồng kem, cẩm tú cầu và baby trắng tươi tắn, kèm nơ ruy băng thủ công. Phù hợp tặng sinh nhật, thăm hỏi và chúc mừng.', 1),
+(13, 'Bó Hoa Tốt Nghiệp Hướng Dương Rực Rỡ', 1, 'images/sanpham/gio-hoa-huong-duong.jpg', '5 bông hướng dương nở to phối baby trắng và giấy gói kraft trẻ trung. Món quà ý nghĩa gửi lời chúc thành công trong lễ tốt nghiệp.', 1),
+(14, 'Hoa Cầm Tay Sự Kiện Hồng Đỏ & Mẫu Đơn', 3, 'images/sanpham/bo-hoa-mau-don.jpg', 'Thiết kế kết hợp mẫu đơn phấn và hồng đỏ tạo điểm nhấn nổi bật cho sự kiện, lễ trao giải hoặc chụp ảnh nghệ thuật.', 1)
 ON DUPLICATE KEY UPDATE
     `TenSanPham` = VALUES(`TenSanPham`),
     `HinhAnh` = VALUES(`HinhAnh`),
@@ -177,7 +185,25 @@ INSERT INTO `ThanhPhanBo` (`ID_TPB`, `ID_SP`, `ID_H`, `SoBong`) VALUES
 (10, 4, 5, 3),
 (11, 5, 8, 3),
 (12, 5, 2, 10),
-(13, 6, 7, 5)
+(13, 6, 7, 5),
+(14, 7, 1, 20),
+(15, 7, 5, 5),
+(16, 8, 3, 10),
+(17, 8, 1, 12),
+(18, 8, 5, 6),
+(19, 9, 2, 10),
+(20, 9, 5, 4),
+(21, 10, 8, 2),
+(22, 10, 4, 4),
+(23, 11, 6, 6),
+(24, 11, 4, 3),
+(25, 12, 2, 8),
+(26, 12, 8, 2),
+(27, 12, 4, 3),
+(28, 13, 3, 5),
+(29, 13, 4, 3),
+(30, 14, 7, 4),
+(31, 14, 1, 8)
 ON DUPLICATE KEY UPDATE `SoBong` = VALUES(`SoBong`);
 
 -- 11. LichSuGia
@@ -188,7 +214,15 @@ INSERT INTO `LichSuGia` (`ID_GB`, `ID_SP`, `GiaBan`, `NgayBatDau`, `NgayKetThuc`
 (4, 3, 380000, '2026-10-01 00:00:00', NULL),
 (5, 4, 650000, '2026-10-15 00:00:00', NULL),
 (6, 5, 590000, '2026-10-15 00:00:00', NULL),
-(7, 6, 890000, '2026-11-01 00:00:00', NULL)
+(7, 6, 890000, '2026-11-01 00:00:00', NULL),
+(8, 7, 550000, '2026-11-01 00:00:00', NULL),
+(9, 8, 780000, '2026-11-01 00:00:00', NULL),
+(10, 9, 340000, '2026-11-01 00:00:00', NULL),
+(11, 10, 490000, '2026-11-01 00:00:00', NULL),
+(12, 11, 690000, '2026-11-01 00:00:00', NULL),
+(13, 12, 560000, '2026-11-01 00:00:00', NULL),
+(14, 13, 320000, '2026-11-01 00:00:00', NULL),
+(15, 14, 920000, '2026-11-01 00:00:00', NULL)
 ON DUPLICATE KEY UPDATE
     `GiaBan` = VALUES(`GiaBan`),
     `NgayKetThuc` = VALUES(`NgayKetThuc`);
@@ -243,15 +277,20 @@ ON DUPLICATE KEY UPDATE
 
 -- 18. Menu đa cấp gắn quyền RBAC (storefront + admin)
 INSERT INTO `Menu` (`ID`, `ID_Cha`, `TenMenu`, `MoTa`, `url`, `MaQuyen`, `ViTri`, `ThuTu`, `TrangThai`) VALUES
--- Khu vực Storefront (Khách hàng)
+-- Khu vực Storefront (Khách hàng — bố trí theo danh mục hoa kiểu FlowerCorner, không lặp Giỏ hàng; dùng ID 1..9 & 50..53 tránh trùng ID Admin 10..43)
 (1, 0, 'Trang chủ', 'Trang chủ tiệm hoa Hanamiao', 'index.php?page=home', 'public', 'storefront', 1, 1),
-(2, 0, 'Sản phẩm hoa', 'Danh mục tất cả sản phẩm hoa', 'index.php?page=products', 'public', 'storefront', 2, 1),
-(3, 2, 'Bó hoa tươi', 'Các mẫu bó hoa tặng sinh nhật, kỷ niệm', 'index.php?page=products&lsp=1', 'public', 'storefront', 1, 1),
-(4, 2, 'Giỏ hoa chúc mừng', 'Giỏ hoa khai trương, sự kiện', 'index.php?page=products&lsp=2', 'public', 'storefront', 2, 1),
-(5, 2, 'Hoa cưới & sự kiện', 'Hoa cầm tay cô dâu và trang trí', 'index.php?page=products&lsp=3', 'public', 'storefront', 3, 1),
-(6, 3, 'Hoa hồng tình yêu', 'Bó hoa chủ đạo từ hoa hồng', 'index.php?page=products&lsp=1&q=Hồng', 'public', 'storefront', 1, 1),
-(7, 0, 'Giỏ hàng', 'Xem giỏ hàng đang chọn', 'index.php?page=cart', 'public', 'storefront', 3, 1),
-(8, 0, 'Tra cứu đơn hàng', 'Kiểm tra trạng thái giao hoa', 'index.php?page=order_lookup', 'public', 'storefront', 4, 1),
+(2, 0, 'Hoa sinh nhật', 'Các mẫu hoa tươi tặng sinh nhật, kỷ niệm', 'index.php?page=products&q=sinh+nhật', 'public', 'storefront', 2, 1),
+(3, 2, 'Bó hoa hồng lãng mạn', 'Bó hoa chủ đạo từ hoa hồng tươi', 'index.php?page=products&q=Hồng', 'public', 'storefront', 1, 1),
+(4, 2, 'Hoa Tulip tinh khôi', 'Bó hoa tulip phong cách Hàn Quốc', 'index.php?page=products&q=Tulip', 'public', 'storefront', 2, 1),
+(5, 0, 'Hoa khai trương', 'Giỏ hoa chúc mừng khai trương, thịnh vượng', 'index.php?page=products&lsp=2', 'public', 'storefront', 3, 1),
+(6, 5, 'Giỏ hoa chúc mừng', 'Giỏ hoa khai trương, tân gia, sự kiện', 'index.php?page=products&lsp=2', 'public', 'storefront', 1, 1),
+(7, 5, 'Hoa hướng dương rực rỡ', 'Mẫu hoa hướng dương năng lượng tích cực', 'index.php?page=products&q=Hướng+Dương', 'public', 'storefront', 2, 1),
+(8, 0, 'Thiết kế hoa', 'Phân loại theo kiểu dáng bó và giỏ hoa', 'index.php?page=products', 'public', 'storefront', 4, 1),
+(9, 8, 'Bó hoa tươi', 'Các mẫu bó hoa cầm tay hiện đại', 'index.php?page=products&lsp=1', 'public', 'storefront', 1, 1),
+(50, 8, 'Giỏ hoa chúc mừng', 'Giỏ hoa tươi cắm tầng sang trọng', 'index.php?page=products&lsp=2', 'public', 'storefront', 2, 1),
+(51, 8, 'Hoa cưới & sự kiện', 'Hoa cầm tay cô dâu và sự kiện', 'index.php?page=products&lsp=3', 'public', 'storefront', 3, 1),
+(52, 0, 'Hoa cưới & sự kiện', 'Thiết kế hoa cưới và hoa cầm tay sự kiện', 'index.php?page=products&lsp=3', 'public', 'storefront', 5, 1),
+(53, 0, 'Tất cả mẫu hoa', 'Xem và lọc toàn bộ bộ sưu tập hoa Hanamiao', 'index.php?page=products', 'public', 'storefront', 6, 1),
 
 -- Khu vực Admin (Đọc động từ bảng Menu, Enable/Disable theo MaQuyen)
 (10, 0, 'Vận hành', 'Nhóm chức năng vận hành hằng ngày', NULL, NULL, 'admin', 1, 1),

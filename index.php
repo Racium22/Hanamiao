@@ -74,7 +74,7 @@ try {
     $productTypes = getActiveProductTypes($pdo);
 } catch (PDOException $exception) {
     error_log('[Hanamiao Storefront DB] ' . $exception->getMessage());
-    $dbError = 'Không thể kết nối cơ sở dữ liệu. Vui lòng kiểm tra MySQL và cấu hình trong config/database.php.';
+    $dbError = 'Hệ thống đang tạm gián đoạn kết nối dữ liệu. Vui lòng thử lại sau ít phút.';
 }
 
 $currentQuery = $_SERVER['QUERY_STRING'] ?? '';
@@ -117,12 +117,7 @@ require __DIR__ . '/components/header.php';
         </div>
     <?php endif; ?>
 
-    <?php $showRightSidebar = in_array($page, ['home', 'products'], true); ?>
-    <div class="store-layout<?php echo $showRightSidebar ? '' : ' store-layout-wide'; ?>">
-        <aside class="sidebar-left" aria-label="Danh mục cửa hàng">
-            <?php require __DIR__ . '/components/left.php'; ?>
-        </aside>
-
+    <div class="store-layout store-layout-full">
         <main class="main-content">
             <?php if ($page === 'not_found'): ?>
                 <section class="panel empty-state">
@@ -147,12 +142,6 @@ require __DIR__ . '/components/header.php';
                 ?>
             <?php endif; ?>
         </main>
-
-        <?php if ($showRightSidebar): ?>
-            <aside class="sidebar-right" aria-label="Thông tin hỗ trợ">
-                <?php require __DIR__ . '/components/right.php'; ?>
-            </aside>
-        <?php endif; ?>
     </div>
 </div>
 

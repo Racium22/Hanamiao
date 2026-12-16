@@ -37,7 +37,7 @@ if ($pdo instanceof PDO) {
                         ORDER BY (g.NgayKetThuc IS NULL) DESC, g.NgayBatDau DESC, g.ID_GB DESC
                         LIMIT 1
                     ) AS GiaBanHienTai,
-                    (SELECT COUNT(*) FROM ThanhPhanBo t WHERE t.ID_SP = sp.ID_SP) AS SoThanhPhan
+                    (SELECT COUNT(*) FROM ThanhPhanBo t WHERE t.ID_SP = sp.ID_SP AND t.TrangThai = 1) AS SoThanhPhan
              FROM SanPham sp
              INNER JOIN LoaiSanPham lsp ON lsp.ID_LSP = sp.ID_LSP
              ORDER BY sp.ID_SP DESC'

@@ -52,7 +52,7 @@ foreach ($permissionsList as $p) {
 <div class="admin-page-head">
     <div>
         <h1 class="admin-page-title">Quản lý menu đa cấp &amp; phân quyền</h1>
-        <p class="admin-page-subtitle">Cấu hình cây menu đa cấp cho Storefront và Admin, gán mã quyền truy cập từ bảng Quyen (RBAC 5 bảng).</p>
+        <p class="admin-page-subtitle">Cấu hình cây danh mục điều hướng cho trang cửa hàng và khu vực quản trị theo quyền truy cập.</p>
     </div>
     <?php if ($editMenu): ?>
         <a class="admin-btn admin-btn-outline" href="index.php?page=menus">Thêm menu mới</a>
@@ -96,7 +96,7 @@ foreach ($permissionsList as $p) {
                 </div>
 
                 <div class="admin-field">
-                    <label for="ma_quyen" class="admin-label">Quyền truy cập (từ bảng Quyen)</label>
+                    <label for="ma_quyen" class="admin-label">Quyền truy cập</label>
                     <?php $selPerm = (string)($editMenu['MaQuyen'] ?? ''); ?>
                     <select id="ma_quyen" name="ma_quyen" class="admin-input">
                         <option value="">-- Không gán (Menu nhóm không có URL) --</option>

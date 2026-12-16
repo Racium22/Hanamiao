@@ -18,7 +18,8 @@ declare(strict_types=1);
         </div>
     </footer>
 </div>
-<script src="js/app.js" defer></script>
+<script src="js/vendor/sweetalert2.all.min.js" defer></script>
+<script src="js/app.js?v=8" defer></script>
 </body>
 </html>
 

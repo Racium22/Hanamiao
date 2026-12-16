@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 /**
  * FILE: pages/product_detail.php
- * Chi tiết sản phẩm: giá hiện hành (LichSuGia), thành phần bó hoa (ThanhPhanBo), tồn kho khả dụng & thêm giỏ.
+ * Chi tiết sản phẩm: giá hiện hành (LichSuGia), mô tả chi tiết, thành phần bó hoa (ThanhPhanBo) & đặt hàng.
+ * Không hiển thị số lượng tồn kho nội bộ; hỗ trợ đặt giao hôm nay hoặc đặt trước cho ngày mai trở đi.
  */
 
 $idSp = isset($_GET['id']) ? (int)$_GET['id'] : 0;
@@ -19,7 +20,7 @@ if ($pdo instanceof PDO && $idSp > 0) {
             $relatedProducts = searchProductsWithMeta($pdo, [
                 'lsp' => (int)$product['ID_LSP'],
                 'exclude_id' => $idSp,
-                'limit' => 3,
+                'limit' => 4,
             ]);
         }
     } catch (PDOException $exception) {
@@ -38,9 +39,9 @@ if ($pdo instanceof PDO && $idSp > 0) {
 <?php else: ?>
     <?php
     $imgSrc = getImageUrl($product['HinhAnh']);
-    $availableQty = (int)$product['SoLuongKhaDung'];
+    $hasTodayStock = (int)$product['SoLuongKhaDung'] > 0;
     $hasPrice = $product['GiaBanHienTai'] !== null;
-    $canBuy = ($availableQty > 0 && $hasPrice);
+    $moTa = trim((string)($product['MoTa'] ?? ''));
     ?>
     <nav class="breadcrumb" aria-label="Đường dẫn">
         <a href="index.php?page=home">Trang chủ</a>
@@ -61,23 +62,29 @@ if ($pdo instanceof PDO && $idSp > 0) {
             <div class="detail-info">
                 <div class="detail-badges">
                     <span class="badge badge-neutral"><?php echo h($product['TenLoaiSanPham']); ?></span>
-                    <span class="badge <?php echo $canBuy ? 'badge-success' : 'badge-error'; ?>">
-                        <?php echo $canBuy ? 'Còn hàng' : 'Tạm hết hàng'; ?>
+                    <span class="badge <?php echo $hasTodayStock ? 'badge-success' : 'badge-warning'; ?>">
+                        <?php echo $hasTodayStock ? 'Còn hàng' : 'Đặt trước (giao từ ngày mai)'; ?>
                     </span>
                 </div>
 
                 <h1 class="detail-title"><?php echo h($product['TenSanPham']); ?></h1>
                 <p class="detail-price tabular-nums"><?php echo h(formatMoney($product['GiaBanHienTai'])); ?></p>
 
-                <p class="detail-desc">
-                    <?php
-                    $moTa = trim((string)($product['MoTa'] ?? ''));
-                    echo $moTa !== '' ? nl2br(h($moTa)) : 'Mẫu hoa tươi được kết thủ công tại tiệm hoa Hanamiao.';
-                    ?>
-                </p>
+                <div class="detail-desc-box">
+                    <h2 class="detail-desc-heading">Mô tả sản phẩm</h2>
+                    <p class="detail-desc">
+                        <?php echo $moTa !== '' ? nl2br(h($moTa)) : 'Mẫu hoa tươi được kết thủ công tại tiệm hoa Hanamiao.'; ?>
+                    </p>
+                </div>
 
-                <?php if ($canBuy): ?>
-                    <form class="add-cart-form" action="actions/cart_action.php" method="post">
+                <?php if (!$hasTodayStock && $hasPrice): ?>
+                    <div class="alert alert-warning" style="margin-bottom:14px;">
+                        Mẫu hoa này hiện nhận <strong>đặt trước</strong> để cửa hàng nhập hoa tươi mới — bạn có thể thêm vào giỏ và chọn ngày giao từ ngày mai trở đi.
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($hasPrice): ?>
+                    <form class="add-cart-form" action="actions/cart_action.php" method="post" data-ajax-cart>
                         <?php echo csrfInput(); ?>
                         <input type="hidden" name="action" value="add">
                         <input type="hidden" name="id_sp" value="<?php echo (int)$product['ID_SP']; ?>">
@@ -94,7 +101,7 @@ if ($pdo instanceof PDO && $idSp > 0) {
                                     class="input-control qty-input tabular-nums"
                                     value="1"
                                     min="1"
-                                    max="<?php echo $availableQty; ?>"
+                                    max="50"
                                     required
                                 >
                                 <button type="button" class="qty-btn" data-qty-step="1" aria-label="Tăng số lượng">+</button>
@@ -105,9 +112,7 @@ if ($pdo instanceof PDO && $idSp > 0) {
                     </form>
                 <?php else: ?>
                     <div class="alert alert-error detail-unavailable">
-                        <?php echo !$hasPrice
-                            ? 'Sản phẩm hiện chưa có mức giá hiệu lực. Vui lòng liên hệ tiệm hoa để được báo giá.'
-                            : 'Một hoặc nhiều loại hoa trong công thức bó hiện không đủ số lượng tồn kho.'; ?>
+                        Sản phẩm hiện chưa có mức giá hiệu lực. Vui lòng liên hệ tiệm hoa để được báo giá.
                     </div>
                 <?php endif; ?>
             </div>
@@ -153,33 +158,62 @@ if ($pdo instanceof PDO && $idSp > 0) {
         <section class="content-section">
             <div class="section-header">
                 <h2 class="section-title">Sản phẩm cùng danh mục</h2>
-                <a class="link-inline" href="index.php?page=products&amp;lsp=<?php echo (int)$product['ID_LSP']; ?>">Xem thêm</a>
+                <a class="link-inline" href="index.php?page=products&amp;lsp=<?php echo (int)$product['ID_LSP']; ?>">Xem thêm &rarr;</a>
             </div>
-            <div class="product-grid">
+            <div class="product-grid product-grid-4">
                 <?php foreach ($relatedProducts as $rel): ?>
                     <?php
                     $relId = (int)$rel['ID_SP'];
                     $relStock = (int)$rel['SoLuongKhaDung'] > 0;
+                    $relDesc = trim((string)($rel['MoTa'] ?? ''));
                     ?>
                     <article class="product-card">
                         <a class="product-thumb" href="index.php?page=product_detail&amp;id=<?php echo $relId; ?>">
                             <img src="<?php echo h(getImageUrl($rel['HinhAnh'])); ?>" alt="<?php echo h($rel['TenSanPham']); ?>" loading="lazy">
+                            <span class="product-thumb-badge badge <?php echo $relStock ? 'badge-success' : 'badge-warning'; ?>">
+                                <?php echo $relStock ? 'Còn hàng' : 'Đặt trước'; ?>
+                            </span>
                         </a>
                         <div class="product-body">
                             <div class="product-meta">
                                 <span class="product-category"><?php echo h($rel['TenLoaiSanPham']); ?></span>
-                                <span class="badge <?php echo $relStock ? 'badge-success' : 'badge-error'; ?>">
-                                    <?php echo $relStock ? 'Sẵn hoa' : 'Tạm hết'; ?>
-                                </span>
                             </div>
                             <h3 class="product-title">
                                 <a href="index.php?page=product_detail&amp;id=<?php echo $relId; ?>">
                                     <?php echo h($rel['TenSanPham']); ?>
                                 </a>
                             </h3>
+                            <p class="product-desc-short">
+                                <?php echo h($relDesc !== '' ? $relDesc : 'Mẫu hoa tươi kết thủ công tại Hanamiao.'); ?>
+                            </p>
                             <p class="product-price tabular-nums"><?php echo h(formatMoney($rel['GiaBanHienTai'])); ?></p>
-                            <div class="product-footer">
-                                <a class="btn btn-outline btn-block" href="index.php?page=product_detail&amp;id=<?php echo $relId; ?>">Xem chi tiết</a>
+                            <div class="product-footer product-footer-actions">
+                                <?php if ($rel['GiaBanHienTai'] !== null): ?>
+                                    <form action="actions/cart_action.php" method="post" data-ajax-cart>
+                                        <?php echo csrfInput(); ?>
+                                        <input type="hidden" name="action" value="add">
+                                        <input type="hidden" name="id_sp" value="<?php echo $relId; ?>">
+                                        <input type="hidden" name="qty" value="1">
+                                        <input type="hidden" name="redirect" value="cart">
+                                        <button type="submit" class="btn btn-outline btn-add-icon" aria-label="Thêm vào giỏ hàng" title="Thêm vào giỏ hàng">
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <circle cx="8" cy="21" r="1"></circle>
+                                                <circle cx="19" cy="21" r="1"></circle>
+                                                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                    <form action="actions/cart_action.php" method="post" class="product-order-form">
+                                        <?php echo csrfInput(); ?>
+                                        <input type="hidden" name="action" value="add">
+                                        <input type="hidden" name="id_sp" value="<?php echo $relId; ?>">
+                                        <input type="hidden" name="qty" value="1">
+                                        <input type="hidden" name="redirect" value="checkout">
+                                        <button type="submit" class="btn btn-primary btn-block">Đặt hàng</button>
+                                    </form>
+                                <?php else: ?>
+                                    <button type="button" class="btn btn-outline btn-block" disabled>Liên hệ</button>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </article>
@@ -188,4 +222,3 @@ if ($pdo instanceof PDO && $idSp > 0) {
         </section>
     <?php endif; ?>
 <?php endif; ?>
-

@@ -106,7 +106,7 @@ if ($pdo instanceof PDO && $currentAdmin !== null) {
                 <h2 class="admin-card-title">Vai trò &amp; Quyền hạn hiện tại</h2>
             </div>
             <div style="display:grid;gap:10px;margin-bottom:16px;">
-                <div><span class="admin-muted">Vai trò:</span> <strong><?php echo h($profileRow['TenVaiTro']); ?></strong> (<code><?php echo h($profileRow['MaVaiTro']); ?></code>)</div>
+                <div><span class="admin-muted">Vai trò:</span> <strong><?php echo h($profileRow['TenVaiTro']); ?></strong></div>
                 <div><span class="admin-muted">Ngày tạo:</span> <strong class="tabular-nums"><?php echo h(formatDate((string)$profileRow['NgayTao'])); ?></strong></div>
             </div>
 
