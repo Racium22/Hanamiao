@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * FILE: admin/actions/tag_save.php
- * Xử lý thêm/sửa/đổi trạng thái/xóa TagName và gắn thẻ TagName cho sản phẩm (SanPham_TagName).
+ * Xử lý thêm/sửa/đổi trạng thái/xóa thẻ tên và gắn thẻ tên cho sản phẩm (SanPham_TagName).
  */
 
 require_once __DIR__ . '/../../config/auth.php';
@@ -60,14 +60,103 @@ function buildTagSlug(string $text): string
     return trim($slug, '-');
 }
 
+/**
+ * Tìm ID menu cha "Hoa theo dịp" trên Storefront để tự động gắn submenu cho thẻ tên.
+ */
+function findOccasionParentMenuId(PDO $pdo): int
+{
+    $stmt = $pdo->prepare(
+        "SELECT ID FROM Menu
+         WHERE ViTri = 'storefront' AND ID_Cha = 0 AND TenMenu = ?
+         ORDER BY ID ASC
+         LIMIT 1"
+    );
+    $stmt->execute(['Hoa theo dịp']);
+    $id = (int)$stmt->fetchColumn();
+    if ($id > 0) {
+        return $id;
+    }
+
+    $fallback = $pdo->query(
+        "SELECT ID_Cha FROM Menu
+         WHERE ViTri = 'storefront' AND ID_Cha > 0 AND url LIKE 'index.php?page=products&tag=%'
+         ORDER BY ID ASC
+         LIMIT 1"
+    );
+    return (int)$fallback->fetchColumn();
+}
+
+/**
+ * Đồng bộ thẻ tên sang mục menu con dưới "Hoa theo dịp" trên Storefront.
+ */
+function syncTagToStorefrontMenu(
+    PDO $pdo,
+    string $tenTag,
+    string $newSlug,
+    string $moTa,
+    int $trangThai,
+    ?string $oldSlug = null
+): void {
+    $newUrl = 'index.php?page=products&tag=' . $newSlug;
+    $lookupUrl = ($oldSlug !== null && $oldSlug !== '')
+        ? 'index.php?page=products&tag=' . $oldSlug
+        : $newUrl;
+
+    $findStmt = $pdo->prepare(
+        "SELECT ID FROM Menu WHERE ViTri = 'storefront' AND url = ? LIMIT 1"
+    );
+    $findStmt->execute([$lookupUrl]);
+    $existingMenuId = (int)$findStmt->fetchColumn();
+
+    $menuDesc = $moTa !== '' ? $moTa : ('Sản phẩm hoa theo dịp ' . $tenTag);
+
+    if ($existingMenuId > 0) {
+        $updStmt = $pdo->prepare(
+            'UPDATE Menu SET TenMenu = ?, MoTa = ?, url = ?, TrangThai = ? WHERE ID = ?'
+        );
+        $updStmt->execute([$tenTag, $menuDesc, $newUrl, $trangThai, $existingMenuId]);
+        return;
+    }
+
+    $parentId = findOccasionParentMenuId($pdo);
+    if ($parentId <= 0) {
+        return;
+    }
+
+    $orderStmt = $pdo->prepare(
+        "SELECT COALESCE(MAX(ThuTu), 0) + 1 FROM Menu WHERE ViTri = 'storefront' AND ID_Cha = ?"
+    );
+    $orderStmt->execute([$parentId]);
+    $nextOrder = (int)$orderStmt->fetchColumn();
+
+    $insStmt = $pdo->prepare(
+        "INSERT INTO Menu (ID_Cha, TenMenu, MoTa, url, MaQuyen, ViTri, ThuTu, TrangThai)
+         VALUES (?, ?, ?, ?, 'public', 'storefront', ?, ?)"
+    );
+    $insStmt->execute([$parentId, $tenTag, $menuDesc, $newUrl, $nextOrder, $trangThai]);
+}
+
 try {
     $pdo = getConnection();
 
     if ($action === 'toggle') {
         if ($idTag > 0) {
-            $stmt = $pdo->prepare('UPDATE TagName SET TrangThai = IF(TrangThai = 1, 0, 1) WHERE ID_Tag = ?');
-            $stmt->execute([$idTag]);
-            setFlash('success', 'Đã cập nhật trạng thái thẻ.');
+            $tagStmt = $pdo->prepare('SELECT Slug, TrangThai FROM TagName WHERE ID_Tag = ? LIMIT 1');
+            $tagStmt->execute([$idTag]);
+            $tagRow = $tagStmt->fetch();
+            if ($tagRow) {
+                $newStatus = ((int)$tagRow['TrangThai'] === 1) ? 0 : 1;
+                $pdo->beginTransaction();
+                $stmt = $pdo->prepare('UPDATE TagName SET TrangThai = ? WHERE ID_Tag = ?');
+                $stmt->execute([$newStatus, $idTag]);
+
+                $menuUrl = 'index.php?page=products&tag=' . (string)$tagRow['Slug'];
+                $menuStmt = $pdo->prepare("UPDATE Menu SET TrangThai = ? WHERE ViTri = 'storefront' AND url = ?");
+                $menuStmt->execute([$newStatus, $menuUrl]);
+                $pdo->commit();
+
+                setFlash('success', 'Đã cập nhật trạng thái thẻ và đồng bộ menu.');
+            }
         }
         header('Location: ../index.php?page=tags');
         exit;
@@ -75,9 +164,22 @@ try {
 
     if ($action === 'delete') {
         if ($idTag > 0) {
+            $tagStmt = $pdo->prepare('SELECT Slug FROM TagName WHERE ID_Tag = ? LIMIT 1');
+            $tagStmt->execute([$idTag]);
+            $oldSlug = (string)($tagStmt->fetchColumn() ?: '');
+
+            $pdo->beginTransaction();
             $stmt = $pdo->prepare('DELETE FROM TagName WHERE ID_Tag = ?');
             $stmt->execute([$idTag]);
-            setFlash('success', 'Đã xóa thẻ TagName.');
+
+            if ($oldSlug !== '') {
+                $menuUrl = 'index.php?page=products&tag=' . $oldSlug;
+                $menuStmt = $pdo->prepare("DELETE FROM Menu WHERE ViTri = 'storefront' AND url = ?");
+                $menuStmt->execute([$menuUrl]);
+            }
+            $pdo->commit();
+
+            setFlash('success', 'Đã xóa thẻ tên và mục menu tương ứng.');
         }
         header('Location: ../index.php?page=tags');
         exit;
@@ -86,9 +188,13 @@ try {
     if ($action === 'assign_product_tags') {
         $idSp = filter_input(INPUT_POST, 'id_sp', FILTER_VALIDATE_INT) ?: 0;
         $returnTo = trim((string)($_POST['return_to'] ?? ''));
+        $customBack = sanitizeAdminBackUrl((string)($_POST['back_url'] ?? ''));
         $tagBackUrl = ($returnTo === 'product_detail' && $idSp > 0)
             ? '../index.php?page=product_detail&sp=' . $idSp . '&tab=tags'
             : '../index.php?page=tags&product_id=' . $idSp . '#assign-tags';
+        if ($customBack !== '') {
+            $tagBackUrl = '../' . $customBack;
+        }
         if ($idSp <= 0) {
             setFlash('error', 'Vui lòng chọn sản phẩm hợp lệ.');
             header('Location: ' . ($returnTo === 'product_detail' ? '../index.php?page=product_detail' : '../index.php?page=tags'));
@@ -147,20 +253,30 @@ try {
     }
 
     if ($idTag === 0) {
+        $pdo->beginTransaction();
         $stmt = $pdo->prepare('INSERT INTO TagName (TenTag, Slug, MauSac, MoTa, TrangThai) VALUES (?, ?, ?, ?, ?)');
         $stmt->execute([$tenTag, $slug, $mauSac, $moTa !== '' ? $moTa : null, $trangThai]);
-        setFlash('success', 'Đã thêm thẻ "' . $tenTag . '".');
+        syncTagToStorefrontMenu($pdo, $tenTag, $slug, $moTa, $trangThai, null);
+        $pdo->commit();
+        setFlash('success', 'Đã thêm thẻ "' . $tenTag . '" và tự động thêm vào menu Hoa theo dịp.');
     } else {
+        $oldSlugStmt = $pdo->prepare('SELECT Slug FROM TagName WHERE ID_Tag = ? LIMIT 1');
+        $oldSlugStmt->execute([$idTag]);
+        $oldSlug = (string)($oldSlugStmt->fetchColumn() ?: '');
+
+        $pdo->beginTransaction();
         $stmt = $pdo->prepare('UPDATE TagName SET TenTag = ?, Slug = ?, MauSac = ?, MoTa = ?, TrangThai = ? WHERE ID_Tag = ?');
         $stmt->execute([$tenTag, $slug, $mauSac, $moTa !== '' ? $moTa : null, $trangThai, $idTag]);
-        setFlash('success', 'Đã cập nhật thẻ "' . $tenTag . '".');
+        syncTagToStorefrontMenu($pdo, $tenTag, $slug, $moTa, $trangThai, $oldSlug);
+        $pdo->commit();
+        setFlash('success', 'Đã cập nhật thẻ "' . $tenTag . '" và đồng bộ menu.');
     }
 } catch (PDOException $exception) {
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
     error_log('[Hanamiao Tag Save] ' . $exception->getMessage());
-    setFlash('error', 'Không thể lưu thẻ TagName.');
+    setFlash('error', 'Không thể lưu thẻ tên.');
 }
 
 header('Location: ../index.php?page=tags');

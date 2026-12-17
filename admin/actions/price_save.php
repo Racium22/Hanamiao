@@ -24,8 +24,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $idSp = filter_input(INPUT_POST, 'id_sp', FILTER_VALIDATE_INT) ?: 0;
 $returnTo = trim((string)($_POST['return_to'] ?? ''));
+$customBack = sanitizeAdminBackUrl((string)($_POST['back_url'] ?? ''));
 if ($returnTo === 'product_detail' && $idSp > 0) {
-    $backUrl = '../index.php?page=product_detail&sp=' . $idSp . '&tab=price';
+    $backUrl = '../index.php?page=product_detail&sp=' . $idSp . '&tab=price'
+        . ($customBack !== '' ? '&back=' . urlencode($customBack) : '');
 } else {
     $backUrl = '../index.php?page=product_prices' . ($idSp > 0 ? '&sp=' . $idSp : '');
 }
@@ -111,6 +113,10 @@ try {
 
     $pdo->commit();
     setFlash('success', $msg);
+    if ($customBack !== '') {
+        header('Location: ../' . $customBack);
+        exit;
+    }
 } catch (PDOException $exception) {
     if ($pdo instanceof PDO && $pdo->inTransaction()) {
         $pdo->rollBack();

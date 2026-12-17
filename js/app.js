@@ -363,7 +363,7 @@
           cancelButtonColor: '#6b7280',
           confirmButtonText: 'Đồng ý',
           cancelButtonText: 'Hủy bỏ',
-          reverseButtons: true
+          reverseButtons: false
         }).then(function (result) {
           if (result.isConfirmed) {
             form.setAttribute('data-confirmed', '1');

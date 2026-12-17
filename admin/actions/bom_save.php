@@ -21,8 +21,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $idSp = filter_input(INPUT_POST, 'id_sp', FILTER_VALIDATE_INT) ?: 0;
 $returnTo = trim((string)($_POST['return_to'] ?? ''));
+$customBack = sanitizeAdminBackUrl((string)($_POST['back_url'] ?? ''));
 if ($returnTo === 'product_detail' && $idSp > 0) {
-    $backUrl = '../index.php?page=product_detail&sp=' . $idSp . '&tab=bom';
+    $backUrl = '../index.php?page=product_detail&sp=' . $idSp . '&tab=bom'
+        . ($customBack !== '' ? '&back=' . urlencode($customBack) : '');
 } else {
     $backUrl = '../index.php?page=product_bom' . ($idSp > 0 ? '&sp=' . $idSp : '');
 }
@@ -65,6 +67,10 @@ try {
     );
     $stmt->execute([$idSp, $idH, $soBong]);
     setFlash('success', 'Đã lưu định mức thành phần bó hoa.');
+    if ($customBack !== '') {
+        header('Location: ../' . $customBack);
+        exit;
+    }
 } catch (PDOException $exception) {
     error_log('[Hanamiao BOM Save] ' . $exception->getMessage());
     setFlash('error', 'Không thể lưu thành phần bó hoa.');

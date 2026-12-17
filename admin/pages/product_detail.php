@@ -19,6 +19,8 @@ $selectedProduct = null;
 
 $allowedTabs = ['bom', 'price', 'tags'];
 $activeTab = isset($_GET['tab']) && in_array($_GET['tab'], $allowedTabs, true) ? $_GET['tab'] : 'bom';
+$backPageUrl = sanitizeAdminBackUrl((string)($_GET['back'] ?? ''));
+$backQuerySuffix = $backPageUrl !== '' ? '&back=' . urlencode($backPageUrl) : '';
 
 $canBomManage = hasPermission('bom.manage', $pdo);
 $canPriceManage = hasPermission('price.manage', $pdo);
@@ -82,6 +84,9 @@ if ($pdo instanceof PDO) {
         <h1 class="admin-page-title">Chi tiết sản phẩm</h1>
         <p class="admin-page-subtitle">Cấu hình thành phần bó hoa, lịch sử giá bán và thẻ dịp lễ cho từng sản phẩm.</p>
     </div>
+    <?php if ($backPageUrl !== ''): ?>
+        <a class="admin-btn admin-btn-outline" href="<?php echo h($backPageUrl); ?>">&larr; Quay lại</a>
+    <?php endif; ?>
 </div>
 
 <?php if (count($products) === 0): ?>
@@ -117,7 +122,7 @@ if ($pdo instanceof PDO) {
                         $pSearchText = $p['TenSanPham'] . ' ' . $pid;
                         ?>
                         <a
-                            href="index.php?page=product_detail&amp;sp=<?php echo $pid; ?>&amp;tab=<?php echo h($activeTab); ?>"
+                            href="index.php?page=product_detail&amp;sp=<?php echo $pid; ?>&amp;tab=<?php echo h($activeTab . $backQuerySuffix); ?>"
                             class="admin-product-suggest-item<?php echo $pid === $selectedSp ? ' is-selected' : ''; ?>"
                             data-search="<?php echo h($pSearchText); ?>"
                             role="option"
@@ -162,13 +167,13 @@ if ($pdo instanceof PDO) {
 
     <section class="admin-card" style="margin-bottom: 16px; padding-top: 12px; padding-bottom: 12px;">
         <nav class="admin-tab-bar" id="productDetailTabs" aria-label="Mục cấu hình chi tiết sản phẩm">
-            <a class="admin-tab<?php echo $activeTab === 'bom' ? ' active' : ''; ?>" data-tab-target="bom" href="index.php?page=product_detail&amp;sp=<?php echo $selectedSp; ?>&amp;tab=bom">
+            <a class="admin-tab<?php echo $activeTab === 'bom' ? ' active' : ''; ?>" data-tab-target="bom" href="index.php?page=product_detail&amp;sp=<?php echo $selectedSp; ?>&amp;tab=bom<?php echo h($backQuerySuffix); ?>">
                 Thành phần bó <span class="admin-tab-count tabular-nums">(<?php echo count($bomItems); ?>)</span>
             </a>
-            <a class="admin-tab<?php echo $activeTab === 'price' ? ' active' : ''; ?>" data-tab-target="price" href="index.php?page=product_detail&amp;sp=<?php echo $selectedSp; ?>&amp;tab=price">
+            <a class="admin-tab<?php echo $activeTab === 'price' ? ' active' : ''; ?>" data-tab-target="price" href="index.php?page=product_detail&amp;sp=<?php echo $selectedSp; ?>&amp;tab=price<?php echo h($backQuerySuffix); ?>">
                 Giá bán <span class="admin-tab-count tabular-nums">(<?php echo count($priceHistory); ?>)</span>
             </a>
-            <a class="admin-tab<?php echo $activeTab === 'tags' ? ' active' : ''; ?>" data-tab-target="tags" href="index.php?page=product_detail&amp;sp=<?php echo $selectedSp; ?>&amp;tab=tags">
+            <a class="admin-tab<?php echo $activeTab === 'tags' ? ' active' : ''; ?>" data-tab-target="tags" href="index.php?page=product_detail&amp;sp=<?php echo $selectedSp; ?>&amp;tab=tags<?php echo h($backQuerySuffix); ?>">
                 Thẻ dịp lễ <span class="admin-tab-count tabular-nums">(<?php echo count($assignedTagIds); ?>)</span>
             </a>
         </nav>
@@ -189,6 +194,7 @@ if ($pdo instanceof PDO) {
                         <input type="hidden" name="action" value="save">
                         <input type="hidden" name="id_sp" value="<?php echo $selectedSp; ?>">
                         <input type="hidden" name="return_to" value="product_detail">
+                        <input type="hidden" name="back_url" value="<?php echo h($backPageUrl); ?>">
 
                         <div class="admin-field">
                             <label for="id_h" class="admin-label">Hoa nguyên liệu <span class="required-mark">*</span></label>
@@ -331,6 +337,7 @@ if ($pdo instanceof PDO) {
                         <?php echo csrfInput(); ?>
                         <input type="hidden" name="id_sp" value="<?php echo $selectedSp; ?>">
                         <input type="hidden" name="return_to" value="product_detail">
+                        <input type="hidden" name="back_url" value="<?php echo h($backPageUrl); ?>">
 
                         <div class="admin-field">
                             <label for="gia_ban" class="admin-label">Giá bán mới (VNĐ) <span class="required-mark">*</span></label>
@@ -430,6 +437,7 @@ if ($pdo instanceof PDO) {
                     <input type="hidden" name="action" value="assign_product_tags">
                     <input type="hidden" name="id_sp" value="<?php echo $selectedSp; ?>">
                     <input type="hidden" name="return_to" value="product_detail">
+                    <input type="hidden" name="back_url" value="<?php echo h($backPageUrl); ?>">
 
                     <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
                         <?php foreach ($tags as $t): ?>

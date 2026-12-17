@@ -375,7 +375,7 @@ ON DUPLICATE KEY UPDATE
     `ThuTu` = VALUES(`ThuTu`),
     `TrangThai` = VALUES(`TrangThai`);
 
--- 19. TagName (Thẻ dịp lễ & chủ đề)
+-- 19. Thẻ tên (Thẻ dịp lễ & chủ đề)
 INSERT INTO `TagName` (`ID_Tag`, `TenTag`, `Slug`, `MauSac`, `MoTa`, `TrangThai`) VALUES
 (1, 'Hoa sinh nhật', 'sinh-nhat', '#d97706', 'Hoa tươi chúc mừng sinh nhật', 1),
 (2, 'Hoa khai trương', 'khai-truong', '#ea580c', 'Giỏ hoa chúc mừng khai trương, thịnh vượng', 1),

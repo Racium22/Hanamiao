@@ -11,6 +11,6 @@ declare(strict_types=1);
 </div>
 <script src="../js/vendor/lucide.min.js"></script>
 <script src="../js/vendor/sweetalert2.all.min.js"></script>
-<script src="js/admin.js?v=9"></script>
+<script src="js/admin.js?v=10"></script>
 </body>
 </html>

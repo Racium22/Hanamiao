@@ -155,3 +155,18 @@ function handleImageUpload(?array $file, string $subFolder, ?string $currentPath
 
     return ['ok' => true, 'path' => 'images/' . $safeFolder . '/' . $fileName, 'error' => ''];
 }
+
+/**
+ * Kiểm tra đường dẫn quay lại nội bộ hợp lệ trong khu vực quản trị (chống Open Redirect).
+ */
+function sanitizeAdminBackUrl(string $rawUrl): string
+{
+    $url = trim($rawUrl);
+    if ($url === '') {
+        return '';
+    }
+    if (preg_match('/^index\.php\?page=[A-Za-z0-9_]+(?:&[A-Za-z0-9_]+=[A-Za-z0-9_-]*)*(?:#[A-Za-z0-9_-]+)?$/', $url)) {
+        return $url;
+    }
+    return '';
+}
