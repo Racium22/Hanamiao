@@ -76,6 +76,8 @@ if ($old['dia_chi_giao'] === '' || mb_strlen($old['dia_chi_giao']) > 255) {
 $deliveryTimestamp = strtotime($old['ngay_giao']);
 if ($old['ngay_giao'] === '' || $deliveryTimestamp === false) {
     $errors[] = 'Thời gian giao hoa không hợp lệ.';
+} elseif ($deliveryTimestamp < (time() - 60)) {
+    $errors[] = 'Thời gian giao hoa không được ở trong quá khứ.';
 }
 
 if (count($selectedItems) === 0) {

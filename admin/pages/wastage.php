@@ -59,7 +59,7 @@ if ($pdo instanceof PDO) {
 <div class="admin-page-head">
     <div>
         <h1 class="admin-page-title">Ghi nhận hao hụt hoa</h1>
-        <p class="admin-page-subtitle">Ghi nhận số bông héo, dập cánh hoặc quá hạn; tự động trừ tồn kho và chặn số âm.</p>
+        <p class="admin-page-subtitle">Ghi nhận số bông héo, dập cánh hoặc quá hạn để tự động cập nhật tồn kho.</p>
     </div>
     <?php if ($viewWastage): ?>
         <a class="admin-btn admin-btn-outline" href="index.php?page=wastage">Đóng chi tiết</a>

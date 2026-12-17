@@ -96,7 +96,7 @@ if ($pdo instanceof PDO) {
 
                 <?php if ($hasOpenPrice): ?>
                     <div class="admin-info-note">
-                        Sản phẩm đang có mức giá hiệu lực. Khi lưu đợt giá mới, hệ thống sẽ tự lấy thời điểm hiện tại (<code>NOW()</code>) để <strong>kết thúc mức giá cũ</strong> và <strong>bắt đầu mức giá mới</strong> (<code>NgayKetThuc = NULL</code>).
+                        Sản phẩm đang có giá bán áp dụng. Khi lưu giá mới, mức giá cũ sẽ tự động kết thúc và mức giá mới có hiệu lực ngay lập tức.
                     </div>
                 <?php else: ?>
                     <div class="admin-field">
@@ -106,9 +106,10 @@ if ($pdo instanceof PDO) {
                             name="ngay_bat_dau"
                             type="datetime-local"
                             class="admin-input tabular-nums"
+                            min="<?php echo h(date('Y-m-d\TH:i')); ?>"
                             value="<?php echo h(date('Y-m-d\TH:i')); ?>"
                         >
-                        <span class="cell-sub">Ngày kết thúc mặc định để trống (NULL) cho đến khi có đợt giá mới.</span>
+                        <span class="cell-sub">Giá bán sẽ có hiệu lực liên tục cho đến khi bạn thiết lập mức giá mới.</span>
                     </div>
                 <?php endif; ?>
 

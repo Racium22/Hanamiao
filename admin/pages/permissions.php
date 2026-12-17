@@ -73,7 +73,7 @@ if ($pdo instanceof PDO) {
         }
     } catch (PDOException $exception) {
         error_log('[Hanamiao Admin Permissions] ' . $exception->getMessage());
-        $dbError = 'Không thể tải dữ liệu phân quyền RBAC.';
+        $dbError = 'Không thể tải dữ liệu phân quyền.';
     }
 }
 ?>

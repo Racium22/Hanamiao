@@ -258,19 +258,27 @@ ON DUPLICATE KEY UPDATE
     `GiaBan` = VALUES(`GiaBan`),
     `NgayKetThuc` = VALUES(`NgayKetThuc`);
 
--- 12 & 13. PhieuNhap & ChiTietPhieuNhap
+-- 12 & 13. PhieuNhap & ChiTietPhieuNhap (theo dõi tồn từng lô SoLuongCon theo FIFO)
 INSERT INTO `PhieuNhap` (`ID_PN`, `ID_ND`, `ID_NCC`, `NgayLapPhieu`) VALUES
 (1, 1, 1, '2026-11-24 06:30:00'),
 (2, 2, 3, '2026-11-25 07:00:00')
 ON DUPLICATE KEY UPDATE `NgayLapPhieu` = VALUES(`NgayLapPhieu`);
 
-INSERT INTO `ChiTietPhieuNhap` (`ID_CTPN`, `ID_PN`, `ID_H`, `SoLuong`, `GiaNhap`, `ThanhTien`) VALUES
-(1, 1, 1, 150, 9000, 1350000),
-(2, 1, 3, 65, 14000, 910000),
-(3, 1, 4, 100, 18000, 1800000),
-(4, 2, 6, 10, 45000, 450000),
-(5, 2, 8, 20, 32000, 640000)
-ON DUPLICATE KEY UPDATE `ThanhTien` = VALUES(`ThanhTien`);
+INSERT INTO `ChiTietPhieuNhap` (`ID_CTPN`, `ID_PN`, `ID_H`, `SoLuong`, `SoLuongCon`, `GiaNhap`, `ThanhTien`) VALUES
+(1, 1, 1, 100, 90, 9000, 900000),
+(2, 1, 3, 65, 60, 14000, 910000),
+(3, 1, 4, 100, 95, 18000, 1800000),
+(4, 2, 6, 10, 8, 45000, 450000),
+(5, 2, 8, 20, 18, 32000, 640000),
+(6, 2, 1, 50, 50, 10500, 525000),
+(7, 1, 2, 85, 85, 11000, 935000),
+(8, 1, 5, 120, 120, 6000, 720000),
+(9, 2, 7, 5, 0, 65000, 325000)
+ON DUPLICATE KEY UPDATE
+    `SoLuong` = VALUES(`SoLuong`),
+    `SoLuongCon` = VALUES(`SoLuongCon`),
+    `GiaNhap` = VALUES(`GiaNhap`),
+    `ThanhTien` = VALUES(`ThanhTien`);
 
 -- 14 & 15. HaoHut & ChiTietHaoHut
 INSERT INTO `HaoHut` (`ID_HH`, `ID_ND`, `NgayGhiNhan`, `LyDo`) VALUES
@@ -355,7 +363,7 @@ INSERT INTO `Menu` (`ID`, `ID_Cha`, `TenMenu`, `MoTa`, `url`, `MaQuyen`, `ViTri`
 
 (40, 0, 'Hệ thống', 'Nhóm chức năng quản trị tài khoản, phân quyền và menu', NULL, NULL, 'admin', 4, 1),
 (41, 40, 'Người dùng', 'Quản lý tài khoản nhân viên và khách hàng', 'index.php?page=users', 'user.manage', 'admin', 1, 1),
-(42, 40, 'Phân quyền RBAC', 'Cấp và thu hồi quyền theo vai trò', 'index.php?page=permissions', 'permission.manage', 'admin', 2, 1),
+(42, 40, 'Phân quyền', 'Cấp và thu hồi quyền theo vai trò', 'index.php?page=permissions', 'permission.manage', 'admin', 2, 1),
 (43, 40, 'Menu đa cấp', 'Cấu hình menu đa cấp và gắn mã quyền', 'index.php?page=menus', 'menu.manage', 'admin', 3, 1)
 ON DUPLICATE KEY UPDATE
     `ID_Cha` = VALUES(`ID_Cha`),

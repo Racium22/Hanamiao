@@ -200,7 +200,7 @@ if ($pdo instanceof PDO && $idKh > 0) {
                             <div class="form-row-2">
                                 <div class="form-field">
                                     <label class="field-label">Thời gian giao dự kiến <span class="required-mark">*</span></label>
-                                    <input name="ngay_giao" type="datetime-local" class="input-control tabular-nums" value="<?php echo h(date('Y-m-d\TH:i', strtotime((string)$order['NgayGiao']))); ?>" required>
+                                    <input name="ngay_giao" type="datetime-local" class="input-control tabular-nums" min="<?php echo h(date('Y-m-d\TH:i')); ?>" value="<?php echo h(date('Y-m-d\TH:i', strtotime((string)$order['NgayGiao']))); ?>" required>
                                 </div>
                                 <div class="form-field">
                                     <label class="field-label">Lời chúc / Ghi chú</label>

@@ -215,6 +215,7 @@ $defaultDelivery = $needsPreorder
                                 name="ngay_giao"
                                 type="datetime-local"
                                 class="input-control tabular-nums<?php echo !empty($errors['ngay_giao']) ? ' is-error' : ''; ?>"
+                                min="<?php echo h(date('Y-m-d\TH:i')); ?>"
                                 value="<?php echo h($old['ngay_giao'] ?? $defaultDelivery); ?>"
                                 required
                             >

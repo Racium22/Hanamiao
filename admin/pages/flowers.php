@@ -10,6 +10,9 @@ $flowers = [];
 $flowerTypes = [];
 $editFlower = null;
 $editId = isset($_GET['edit']) ? (int)$_GET['edit'] : 0;
+$detailId = isset($_GET['detail']) ? (int)$_GET['detail'] : 0;
+$detailFlower = null;
+$detailBatches = [];
 
 $canFlowerCreate = hasPermission('flower.create', $pdo);
 $canFlowerUpdate = hasPermission('flower.update', $pdo);
@@ -36,6 +39,21 @@ if ($pdo instanceof PDO) {
             $stmt->execute([$editId]);
             $editFlower = $stmt->fetch() ?: null;
         }
+
+        if ($detailId > 0) {
+            $dStmt = $pdo->prepare(
+                'SELECT h.ID_H, h.TenHoa, h.SoLuongTon, h.HinhAnh, lh.TenLH
+                 FROM Hoa h
+                 INNER JOIN LoaiHoa lh ON lh.ID_LH = h.ID_LH
+                 WHERE h.ID_H = ?
+                 LIMIT 1'
+            );
+            $dStmt->execute([$detailId]);
+            $detailFlower = $dStmt->fetch() ?: null;
+            if ($detailFlower !== null) {
+                $detailBatches = getFlowerImportBatches($pdo, $detailId);
+            }
+        }
     } catch (PDOException $exception) {
         error_log('[Hanamiao Admin Flowers] ' . $exception->getMessage());
         $dbError = 'Không thể tải danh sách kho hoa tươi.';
@@ -49,6 +67,9 @@ if ($pdo instanceof PDO) {
         <p class="admin-page-subtitle">Theo dõi số lượng bông tồn kho; nhập thêm hoặc ghi hao hụt ở phân hệ tương ứng để đồng bộ tồn.</p>
     </div>
     <div class="admin-page-actions">
+        <?php if ($detailFlower !== null): ?>
+            <a class="admin-btn admin-btn-outline" href="index.php?page=flowers">Đóng chi tiết</a>
+        <?php endif; ?>
         <?php if ($canImportManage): ?>
             <a class="admin-btn admin-btn-outline" href="index.php?page=imports">Nhập thêm hoa</a>
         <?php else: ?>
@@ -61,6 +82,107 @@ if ($pdo instanceof PDO) {
         <?php endif; ?>
     </div>
 </div>
+
+<?php if ($detailFlower !== null): ?>
+    <?php
+    $sumBatchRemain = 0;
+    $sumBatchValue = 0.0;
+    $firstActiveBatchId = 0;
+    foreach ($detailBatches as $bRow) {
+        $rem = (int)$bRow['SoLuongCon'];
+        $sumBatchRemain += $rem;
+        $sumBatchValue += $rem * (float)$bRow['GiaNhap'];
+        if ($firstActiveBatchId === 0 && $rem > 0) {
+            $firstActiveBatchId = (int)$bRow['ID_CTPN'];
+        }
+    }
+    ?>
+    <section class="admin-card admin-section-gap">
+        <div class="admin-card-head">
+            <div class="admin-item-cell">
+                <img class="admin-thumb-sm" src="<?php echo h(getImageUrl($detailFlower['HinhAnh'], '../')); ?>" alt="<?php echo h($detailFlower['TenHoa']); ?>">
+                <div>
+                    <h2 class="admin-card-title">Chi tiết lô nhập — <?php echo h($detailFlower['TenHoa']); ?></h2>
+                    <p class="cell-sub">
+                        Loại hoa: <strong><?php echo h($detailFlower['TenLH']); ?></strong>
+                        &middot; Tổng tồn hiện tại: <strong class="tabular-nums"><?php echo (int)$detailFlower['SoLuongTon']; ?> bông</strong>
+                    </p>
+                </div>
+            </div>
+            <a class="admin-btn admin-btn-outline admin-btn-sm" href="index.php?page=flowers">Đóng</a>
+        </div>
+
+        <?php if (count($detailBatches) === 0): ?>
+            <div class="admin-empty-inline">
+                <p class="admin-muted">Loại hoa này chưa có lịch sử phiếu nhập kho nào.</p>
+            </div>
+        <?php else: ?>
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Phiếu nhập</th>
+                            <th>Ngày nhập</th>
+                            <th>Nhà cung cấp</th>
+                            <th class="text-right">SL nhập</th>
+                            <th class="text-right">Còn trong lô</th>
+                            <th class="text-right">Giá nhập / bông</th>
+                            <th class="text-right">Giá trị tồn lô</th>
+                            <th class="text-center">Trạng thái lô</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($detailBatches as $b): ?>
+                            <?php
+                            $bId = (int)$b['ID_CTPN'];
+                            $pnId = (int)$b['ID_PN'];
+                            $pnCode = '#PN' . str_pad((string)$pnId, 4, '0', STR_PAD_LEFT);
+                            $slNhap = (int)$b['SoLuong'];
+                            $slCon = (int)$b['SoLuongCon'];
+                            $giaNhap = (float)$b['GiaNhap'];
+                            $giaTriTon = $slCon * $giaNhap;
+                            $isPriority = ($bId === $firstActiveBatchId && $slCon > 0);
+                            ?>
+                            <tr>
+                                <td class="tabular-nums font-medium">
+                                    <?php if ($canImportManage): ?>
+                                        <a class="admin-link" href="index.php?page=imports&amp;view=<?php echo $pnId; ?>"><?php echo h($pnCode); ?></a>
+                                    <?php else: ?>
+                                        <?php echo h($pnCode); ?>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="tabular-nums"><?php echo h(formatDate((string)$b['NgayLapPhieu'])); ?></td>
+                                <td><?php echo h($b['TenNCC']); ?></td>
+                                <td class="text-right tabular-nums"><?php echo $slNhap; ?> bông</td>
+                                <td class="text-right tabular-nums font-medium"><?php echo $slCon; ?> bông</td>
+                                <td class="text-right tabular-nums"><?php echo h(formatMoney($giaNhap)); ?></td>
+                                <td class="text-right tabular-nums font-medium"><?php echo h(formatMoney($giaTriTon)); ?></td>
+                                <td class="text-center">
+                                    <?php if ($isPriority): ?>
+                                        <span class="admin-badge badge-primary">Đang sử dụng</span>
+                                    <?php elseif ($slCon > 0): ?>
+                                        <span class="admin-badge badge-success">Còn tồn</span>
+                                    <?php else: ?>
+                                        <span class="admin-badge badge-neutral">Đã dùng hết</span>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="4" class="text-right">Tổng còn theo các lô nhập</th>
+                            <th class="text-right tabular-nums"><?php echo $sumBatchRemain; ?> bông</th>
+                            <th></th>
+                            <th class="text-right tabular-nums"><?php echo h(formatMoney($sumBatchValue)); ?></th>
+                            <th></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        <?php endif; ?>
+    </section>
+<?php endif; ?>
 
 <div class="admin-split-grid">
     <section class="admin-card">
@@ -193,6 +315,7 @@ if ($pdo instanceof PDO) {
                                 </td>
                                 <td class="text-right">
                                     <div class="admin-row-actions">
+                                        <a class="admin-btn admin-btn-outline admin-btn-sm" href="index.php?page=flowers&amp;detail=<?php echo $id; ?>">Chi tiết</a>
                                         <?php if ($canFlowerUpdate): ?>
                                             <a class="admin-btn admin-btn-outline admin-btn-sm" href="index.php?page=flowers&amp;edit=<?php echo $id; ?>">Sửa</a>
                                         <?php else: ?>

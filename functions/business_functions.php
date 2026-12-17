@@ -1046,3 +1046,161 @@ function getCustomerNotifications(PDO $pdo, int $idNd): array
         'count' => $unreadCount,
     ];
 }
+
+
+/**
+ * Lấy danh sách các lô nhập (ChiTietPhieuNhap) của 1 loại hoa theo thứ tự FIFO (cũ trước -> mới sau).
+ */
+function getFlowerImportBatches(PDO $pdo, int $idH): array
+{
+    if ($idH <= 0) {
+        return [];
+    }
+    $stmt = $pdo->prepare(
+        'SELECT ct.ID_CTPN, ct.ID_PN, ct.SoLuong, ct.SoLuongCon, ct.GiaNhap, ct.ThanhTien,
+                pn.NgayLapPhieu, ncc.TenNCC
+         FROM ChiTietPhieuNhap ct
+         INNER JOIN PhieuNhap pn ON pn.ID_PN = ct.ID_PN
+         INNER JOIN NhaCungCap ncc ON ncc.ID_NCC = pn.ID_NCC
+         WHERE ct.ID_H = ? AND pn.TrangThai = 1
+         ORDER BY pn.NgayLapPhieu ASC, ct.ID_CTPN ASC'
+    );
+    $stmt->execute([$idH]);
+    return $stmt->fetchAll();
+}
+
+/**
+ * Tính giá nhập (giá vốn) cho $soBong hoa theo nguyên tắc FIFO (ưu tiên lấy từ phiếu nhập cũ hơn còn tồn).
+ */
+function calculateFlowerFifoCost(PDO $pdo, int $idH, int $soBong): array
+{
+    if ($idH <= 0 || $soBong <= 0) {
+        return [
+            'unit_price' => 0.0,
+            'total_cost' => 0.0,
+            'source_label' => 'Chưa có lô nhập',
+            'is_fallback' => true,
+        ];
+    }
+
+    $batches = getFlowerImportBatches($pdo, $idH);
+    $remainingNeed = $soBong;
+    $totalCost = 0.0;
+    $usedCodes = [];
+
+    foreach ($batches as $b) {
+        $avail = (int)$b['SoLuongCon'];
+        if ($avail <= 0) {
+            continue;
+        }
+        $take = min($remainingNeed, $avail);
+        $totalCost += $take * (float)$b['GiaNhap'];
+        $code = '#PN' . str_pad((string)$b['ID_PN'], 4, '0', STR_PAD_LEFT);
+        $dateShort = date('d/m', strtotime((string)$b['NgayLapPhieu']));
+        $usedCodes[] = $code . ' (' . $dateShort . ')';
+        $remainingNeed -= $take;
+        if ($remainingNeed <= 0) {
+            break;
+        }
+    }
+
+    if ($remainingNeed === 0) {
+        return [
+            'unit_price' => $totalCost / $soBong,
+            'total_cost' => $totalCost,
+            'source_label' => implode(', ', $usedCodes),
+            'is_fallback' => false,
+        ];
+    }
+
+    // Nếu các lô còn tồn không đủ cho toàn bộ $soBong -> phần thiếu tạm ước tính theo giá nhập gần nhất
+    $lastPrice = 0.0;
+    if (count($batches) > 0) {
+        $lastBatch = $batches[count($batches) - 1];
+        $lastPrice = (float)$lastBatch['GiaNhap'];
+    }
+
+    $totalCost += $remainingNeed * $lastPrice;
+    $label = count($usedCodes) > 0
+        ? implode(', ', $usedCodes) . ' + giá gần nhất'
+        : ($lastPrice > 0 ? 'Giá nhập gần nhất' : 'Chưa có phiếu nhập');
+
+    return [
+        'unit_price' => $soBong > 0 ? ($totalCost / $soBong) : 0.0,
+        'total_cost' => $totalCost,
+        'source_label' => $label,
+        'is_fallback' => true,
+    ];
+}
+
+/**
+ * Trừ tồn kho trên các lô ChiTietPhieuNhap theo nguyên tắc FIFO (trừ lô nhập cũ hơn trước).
+ * Gọi bên trong PDO Transaction đang mở.
+ */
+function deductFlowerStockFifo(PDO $pdo, int $idH, int $qty): void
+{
+    if ($idH <= 0 || $qty <= 0) {
+        return;
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT ct.ID_CTPN, ct.SoLuongCon
+         FROM ChiTietPhieuNhap ct
+         INNER JOIN PhieuNhap pn ON pn.ID_PN = ct.ID_PN
+         WHERE ct.ID_H = ? AND ct.SoLuongCon > 0 AND pn.TrangThai = 1
+         ORDER BY pn.NgayLapPhieu ASC, ct.ID_CTPN ASC
+         FOR UPDATE'
+    );
+    $stmt->execute([$idH]);
+    $batches = $stmt->fetchAll();
+
+    $upd = $pdo->prepare('UPDATE ChiTietPhieuNhap SET SoLuongCon = SoLuongCon - ? WHERE ID_CTPN = ?');
+    $remaining = $qty;
+    foreach ($batches as $b) {
+        if ($remaining <= 0) {
+            break;
+        }
+        $avail = (int)$b['SoLuongCon'];
+        $take = min($remaining, $avail);
+        if ($take > 0) {
+            $upd->execute([$take, (int)$b['ID_CTPN']]);
+            $remaining -= $take;
+        }
+    }
+}
+
+/**
+ * Hoàn trả tồn kho vào các lô ChiTietPhieuNhap khi hủy đơn đã duyệt (hoàn ngược từ lô mới bị trừ gần nhất).
+ * Gọi bên trong PDO Transaction đang mở.
+ */
+function restoreFlowerStockFifo(PDO $pdo, int $idH, int $qty): void
+{
+    if ($idH <= 0 || $qty <= 0) {
+        return;
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT ct.ID_CTPN, ct.SoLuong, ct.SoLuongCon
+         FROM ChiTietPhieuNhap ct
+         INNER JOIN PhieuNhap pn ON pn.ID_PN = ct.ID_PN
+         WHERE ct.ID_H = ? AND ct.SoLuongCon < ct.SoLuong AND pn.TrangThai = 1
+         ORDER BY pn.NgayLapPhieu DESC, ct.ID_CTPN DESC
+         FOR UPDATE'
+    );
+    $stmt->execute([$idH]);
+    $batches = $stmt->fetchAll();
+
+    $upd = $pdo->prepare('UPDATE ChiTietPhieuNhap SET SoLuongCon = SoLuongCon + ? WHERE ID_CTPN = ?');
+    $remaining = $qty;
+    foreach ($batches as $b) {
+        if ($remaining <= 0) {
+            break;
+        }
+        $room = max(0, (int)$b['SoLuong'] - (int)$b['SoLuongCon']);
+        $add = min($remaining, $room);
+        if ($add > 0) {
+            $upd->execute([$add, (int)$b['ID_CTPN']]);
+            $remaining -= $add;
+        }
+    }
+}

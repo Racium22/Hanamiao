@@ -231,7 +231,7 @@ $statusTabs = [
                         <div class="admin-form-row">
                             <div class="admin-field">
                                 <label for="ngay_giao" class="admin-label">Thời gian giao <span class="required-mark">*</span></label>
-                                <input id="ngay_giao" name="ngay_giao" type="datetime-local" class="admin-input tabular-nums" value="<?php echo h($orderOld['ngay_giao'] ?? date('Y-m-d\TH:i', time() + 3600)); ?>" required>
+                                <input id="ngay_giao" name="ngay_giao" type="datetime-local" class="admin-input tabular-nums" min="<?php echo h(date('Y-m-d\TH:i')); ?>" value="<?php echo h($orderOld['ngay_giao'] ?? date('Y-m-d\TH:i', time() + 3600)); ?>" required>
                             </div>
                             <div class="admin-field">
                                 <label for="ghi_chu" class="admin-label">Ghi chú / Lời chúc</label>

@@ -93,7 +93,10 @@ try {
 
             $restoreStmt = $pdo->prepare('UPDATE Hoa SET SoLuongTon = SoLuongTon + ? WHERE ID_H = ?');
             foreach ($restoreList as $item) {
-                $restoreStmt->execute([(int)$item['TongBongHoan'], (int)$item['ID_H']]);
+                $hoanQty = (int)$item['TongBongHoan'];
+                $idH = (int)$item['ID_H'];
+                $restoreStmt->execute([$hoanQty, $idH]);
+                restoreFlowerStockFifo($pdo, $idH, $hoanQty);
             }
             $restoredStock = true;
         }

@@ -86,6 +86,12 @@ try {
                 header('Location: ' . $backUrl);
                 exit;
             }
+            if ($ts < (time() - 60)) {
+                $pdo->rollBack();
+                setFlash('error', 'Thời điểm bắt đầu áp dụng giá không được ở trong quá khứ.');
+                header('Location: ' . $backUrl);
+                exit;
+            }
             $startSql = date('Y-m-d H:i:s', $ts);
         }
 

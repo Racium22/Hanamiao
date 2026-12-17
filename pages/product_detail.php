@@ -151,7 +151,7 @@ if ($pdo instanceof PDO && $idSp > 0) {
     <section class="panel">
         <div class="section-header section-header-compact">
             <div>
-                <h2 class="section-title">Thành phần bó hoa (Định mức chuẩn)</h2>
+                <h2 class="section-title">Thành phần bó hoa</h2>
                 <p class="section-subtitle">Danh sách các loại hoa tươi và số bông dùng để kết 1 sản phẩm hoàn chỉnh.</p>
             </div>
         </div>

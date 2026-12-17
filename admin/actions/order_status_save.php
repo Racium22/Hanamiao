@@ -10,6 +10,7 @@ require_once __DIR__ . '/../../config/auth.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../config/permission.php';
 require_once __DIR__ . '/../../functions/helpers.php';
+require_once __DIR__ . '/../../functions/business_functions.php';
 
 requireAdminLogin('../login.php');
 requirePermission('order.update', null, '../index.php?page=orders');
@@ -129,7 +130,10 @@ try {
 
         $deductStmt = $pdo->prepare('UPDATE Hoa SET SoLuongTon = SoLuongTon - ? WHERE ID_H = ?');
         foreach ($requiredMap as $req) {
-            $deductStmt->execute([(int)$req['TongBongCan'], (int)$req['ID_H']]);
+            $needQty = (int)$req['TongBongCan'];
+            $idH = (int)$req['ID_H'];
+            $deductStmt->execute([$needQty, $idH]);
+            deductFlowerStockFifo($pdo, $idH, $needQty);
         }
     }
 
@@ -147,7 +151,10 @@ try {
 
         $restoreStmt = $pdo->prepare('UPDATE Hoa SET SoLuongTon = SoLuongTon + ? WHERE ID_H = ?');
         foreach ($restoreList as $item) {
-            $restoreStmt->execute([(int)$item['TongBongHoan'], (int)$item['ID_H']]);
+            $hoanQty = (int)$item['TongBongHoan'];
+            $idH = (int)$item['ID_H'];
+            $restoreStmt->execute([$hoanQty, $idH]);
+            restoreFlowerStockFifo($pdo, $idH, $hoanQty);
         }
     }
 

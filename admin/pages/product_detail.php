@@ -228,28 +228,44 @@ if ($pdo instanceof PDO) {
                 <?php if (count($bomItems) === 0): ?>
                     <div class="admin-empty-inline"><p class="admin-muted">Sản phẩm này chưa có thành phần hoa nào.</p></div>
                 <?php else: ?>
+                    <?php
+                    $bomRowsWithCost = [];
+                    $totalImportCost = 0.0;
+                    foreach ($bomItems as $item) {
+                        $fifo = calculateFlowerFifoCost($pdo, (int)$item['ID_H'], (int)$item['SoBong']);
+                        $item['_fifo'] = $fifo;
+                        $totalImportCost += (float)$fifo['total_cost'];
+                        $bomRowsWithCost[] = $item;
+                    }
+                    $currentSalePrice = getCurrentPrice($pdo, $selectedSp);
+                    ?>
                     <div class="admin-table-wrap">
                         <table class="admin-table">
                             <thead>
                                 <tr>
                                     <th>Hoa nguyên liệu</th>
                                     <th class="text-right">Số lượng</th>
+                                    <th class="text-right">Giá nhập / bông</th>
+                                    <th class="text-right">Thành tiền nhập</th>
                                     <th class="text-right">Thao tác</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php foreach ($bomItems as $item): ?>
+                                <?php foreach ($bomRowsWithCost as $item): ?>
+                                    <?php $fifo = $item['_fifo']; ?>
                                     <tr>
                                         <td>
                                             <div class="admin-item-cell">
                                                 <img class="admin-thumb-sm" src="<?php echo h(getImageUrl($item['HinhAnh'], '../')); ?>" alt="<?php echo h($item['TenHoa']); ?>">
                                                 <div>
                                                     <div class="cell-primary"><?php echo h($item['TenHoa']); ?></div>
-                                                    <div class="cell-sub"><?php echo h($item['TenLH']); ?></div>
+                                                    <div class="cell-sub"><?php echo h($item['TenLH']); ?> &middot; <?php echo h($fifo['source_label']); ?></div>
                                                 </div>
                                             </div>
                                         </td>
-                                        <td class="text-right tabular-nums font-medium"><?php echo (int)$item['SoBong']; ?></td>
+                                        <td class="text-right tabular-nums font-medium"><?php echo (int)$item['SoBong']; ?> bông</td>
+                                        <td class="text-right tabular-nums"><?php echo h(formatMoney($fifo['unit_price'])); ?></td>
+                                        <td class="text-right tabular-nums font-medium"><?php echo h(formatMoney($fifo['total_cost'])); ?></td>
                                         <td class="text-right">
                                             <?php if ($canBomManage): ?>
                                                 <div class="admin-row-actions">
@@ -276,6 +292,24 @@ if ($pdo instanceof PDO) {
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="3" class="text-right">Tổng giá nhập</th>
+                                    <th class="text-right tabular-nums" style="color:var(--primary);font-size:15px;">
+                                        <?php echo h(formatMoney($totalImportCost)); ?>
+                                    </th>
+                                    <th></th>
+                                </tr>
+                                <?php if ($currentSalePrice !== null): ?>
+                                    <tr>
+                                        <td colspan="3" class="text-right cell-sub">Giá bán hiện hành</td>
+                                        <td class="text-right tabular-nums cell-sub font-medium">
+                                            <?php echo h(formatMoney($currentSalePrice)); ?>
+                                        </td>
+                                        <td></td>
+                                    </tr>
+                                <?php endif; ?>
+                            </tfoot>
                         </table>
                     </div>
                 <?php endif; ?>
@@ -305,7 +339,7 @@ if ($pdo instanceof PDO) {
 
                         <?php if ($hasOpenPrice): ?>
                             <div class="admin-info-note">
-                                Sản phẩm đang có mức giá hiệu lực. Khi lưu đợt giá mới, hệ thống sẽ tự lấy thời điểm hiện tại (<code>NOW()</code>) để <strong>kết thúc mức giá cũ</strong> và <strong>bắt đầu mức giá mới</strong> (<code>NgayKetThuc = NULL</code>).
+                                Sản phẩm đang có giá bán áp dụng. Khi lưu giá mới, mức giá cũ sẽ tự động kết thúc và mức giá mới có hiệu lực ngay lập tức.
                             </div>
                         <?php else: ?>
                             <div class="admin-field">
@@ -315,9 +349,10 @@ if ($pdo instanceof PDO) {
                                     name="ngay_bat_dau"
                                     type="datetime-local"
                                     class="admin-input tabular-nums"
+                                    min="<?php echo h(date('Y-m-d\TH:i')); ?>"
                                     value="<?php echo h(date('Y-m-d\TH:i')); ?>"
                                 >
-                                <span class="cell-sub">Ngày kết thúc mặc định để trống (NULL) cho đến khi có đợt giá mới.</span>
+                                <span class="cell-sub">Giá bán sẽ có hiệu lực liên tục cho đến khi bạn thiết lập mức giá mới.</span>
                             </div>
                         <?php endif; ?>
 

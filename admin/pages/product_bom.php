@@ -40,7 +40,7 @@ if ($pdo instanceof PDO) {
 
 <div class="admin-page-head">
     <div>
-        <h1 class="admin-page-title">Thành phần bó hoa (Định mức)</h1>
+        <h1 class="admin-page-title">Thành phần bó hoa</h1>
         <p class="admin-page-subtitle">Cấu hình mỗi sản phẩm cần những loại hoa nào và bao nhiêu bông để tự động tính tồn kho &amp; trừ kho khi duyệt đơn.</p>
     </div>
     <form method="get" action="index.php" class="admin-inline-select">

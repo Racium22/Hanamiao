@@ -80,7 +80,7 @@ try {
 
     $hoaCheck = $pdo->prepare('SELECT ID_H FROM Hoa WHERE ID_H = ? FOR UPDATE');
     $ctStmt = $pdo->prepare(
-        'INSERT INTO ChiTietPhieuNhap (ID_PN, ID_H, SoLuong, GiaNhap, ThanhTien) VALUES (?, ?, ?, ?, ?)'
+        'INSERT INTO ChiTietPhieuNhap (ID_PN, ID_H, SoLuong, SoLuongCon, GiaNhap, ThanhTien) VALUES (?, ?, ?, ?, ?, ?)'
     );
     $updateStockStmt = $pdo->prepare('UPDATE Hoa SET SoLuongTon = SoLuongTon + ? WHERE ID_H = ?');
 
@@ -96,6 +96,7 @@ try {
         $ctStmt->execute([
             $newPnId,
             $line['ID_H'],
+            $line['SoLuong'],
             $line['SoLuong'],
             $line['GiaNhap'],
             $line['ThanhTien'],

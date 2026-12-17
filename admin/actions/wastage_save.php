@@ -10,6 +10,7 @@ require_once __DIR__ . '/../../config/auth.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../config/permission.php';
 require_once __DIR__ . '/../../functions/helpers.php';
+require_once __DIR__ . '/../../functions/business_functions.php';
 
 requireAdminLogin('../login.php');
 requirePermission('wastage.manage', null, '../index.php?page=dashboard');
@@ -90,6 +91,8 @@ try {
     foreach ($grouped as $idH => $qty) {
         $ctStmt->execute([$newHhId, $idH, $qty]);
         $subStmt->execute([$qty, $idH]);
+        // Trừ dần tồn kho từng lô nhập theo FIFO (ưu tiên trừ ở phiếu nhập cũ hơn trước)
+        deductFlowerStockFifo($pdo, $idH, $qty);
     }
 
     $pdo->commit();
