@@ -81,13 +81,16 @@ try {
         $stmt->execute([$tenSp, $idLsp, $upload['path'], $moTa === '' ? null : $moTa, $trangThai]);
         $newId = (int)$pdo->lastInsertId();
         setFlash('success', 'Đã thêm sản phẩm "' . $tenSp . '". Hãy tiếp tục thiết lập thành phần bó và giá bán.');
-        header('Location: ../index.php?page=product_bom&sp=' . $newId);
+        header('Location: ../index.php?page=product_detail&sp=' . $newId . '&tab=bom');
         exit;
     } else {
         $stmt = $pdo->prepare(
             'UPDATE SanPham SET TenSanPham = ?, ID_LSP = ?, HinhAnh = ?, MoTa = ?, TrangThai = ? WHERE ID_SP = ?'
         );
         $stmt->execute([$tenSp, $idLsp, $upload['path'], $moTa === '' ? null : $moTa, $trangThai, $idSp]);
+        setFlash('success', 'Đã cập nhật thông tin sản phẩm "' . $tenSp . '".');
+        header('Location: ../index.php?page=products');
+        exit;
         setFlash('success', 'Đã cập nhật sản phẩm.');
     }
 } catch (PDOException $exception) {

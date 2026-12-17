@@ -756,7 +756,7 @@
 /* Filter bar */
 .filter-bar {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) 92px;
+  grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)) 100px;
   gap: var(--space-3);
   align-items: end;
   margin-bottom: var(--space-4);
@@ -920,6 +920,14 @@
   padding: var(--space-3);
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
+}
+
+.store-table tbody tr:nth-child(odd) {
+  background-color: #f6e9ee;
+}
+
+.store-table tbody tr:hover {
+  background-color: #edd8e0;
 }
 
 .store-table tbody tr:last-child td {
@@ -1579,23 +1587,19 @@
 }
 
 .hero-slides-track {
-  position: relative;
+  display: flex;
   width: 100%;
   height: 100%;
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 .hero-slide {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 480ms ease, visibility 480ms ease;
-}
-
-.hero-slide.is-active {
-  opacity: 1;
-  visibility: visible;
-  z-index: 1;
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
 }
 
 .hero-slide img {
@@ -2209,4 +2213,379 @@
 .user-dropdown-danger:hover {
   background-color: var(--danger-bg);
   color: var(--danger);
+}
+
+/* ===== PRODUCT DETAIL TAGNAME PILLS ===== */
+.detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 12px;
+}
+
+.tag-pill,
+.tag-pill:visited {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #ffffff;
+  text-decoration: none;
+  border: none;
+  transition: transform 160ms ease, filter 160ms ease, box-shadow 160ms ease;
+}
+
+.tag-pill:hover,
+.tag-pill:focus {
+  color: #ffffff;
+  text-decoration: none;
+  transform: translateY(-1px);
+  filter: brightness(0.92);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+}
+
+/* Bảng màu mặc định xoay vòng theo ID_Tag */
+.tag-pill.tag-color-1 { background-color: #e11d48; }
+.tag-pill.tag-color-2 { background-color: #d97706; }
+.tag-pill.tag-color-3 { background-color: #db2777; }
+.tag-pill.tag-color-4 { background-color: #7c3aed; }
+.tag-pill.tag-color-5 { background-color: #0284c7; }
+.tag-pill.tag-color-6 { background-color: #059669; }
+.tag-pill.tag-color-7 { background-color: #475569; }
+
+/* Màu riêng theo từng Slug TagName */
+.tag-pill.tag-slug-sinh-nhat { background-color: #d97706; }
+.tag-pill.tag-slug-khai-truong { background-color: #ea580c; }
+.tag-pill.tag-slug-le-tinh-nhan { background-color: #e11d48; }
+.tag-pill.tag-slug-8-3 { background-color: #db2777; }
+.tag-pill.tag-slug-20-10 { background-color: #7c3aed; }
+.tag-pill.tag-slug-ky-niem { background-color: #0284c7; }
+.tag-pill.tag-slug-chia-buon { background-color: #475569; }
+
+/* ===== CATALOG SIDEBAR FILTER (HOA THEO LOẠI) ===== */
+.catalog-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.catalog-sidebar {
+  position: sticky;
+  top: 20px;
+}
+
+.catalog-main {
+  min-width: 0;
+}
+
+.product-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.filter-sidebar-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 20px 18px;
+}
+
+.filter-sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: 14px;
+}
+
+.filter-sidebar-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: -0.01em;
+}
+
+.filter-reset-link {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.filter-reset-link:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.filter-accordion {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  margin-top: 14px;
+}
+
+.filter-accordion:first-of-type {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0;
+}
+
+.filter-accordion-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 4px 0 10px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--foreground);
+  cursor: pointer;
+  text-align: left;
+}
+
+.filter-accordion-chevron {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform var(--transition-fast);
+}
+
+.filter-accordion:not(.is-open) .filter-accordion-chevron {
+  transform: rotate(180deg);
+}
+
+.filter-accordion-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.filter-accordion:not(.is-open) .filter-accordion-body {
+  display: none;
+}
+
+.filter-option-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  margin: 0 -8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--transition-fast);
+}
+
+.filter-option-row:hover {
+  background-color: var(--item-hover);
+}
+
+.filter-option-row.is-selected {
+  background-color: var(--primary-light);
+}
+
+.filter-radio-input,
+.filter-check-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.filter-radio-mark {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  border: 1.75px solid var(--border-strong);
+  background-color: var(--surface);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.filter-radio-mark::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background-color: var(--primary);
+  transform: scale(0);
+  transition: transform var(--transition-fast);
+}
+
+.filter-radio-input:checked + .filter-radio-mark {
+  border-color: var(--primary);
+}
+
+.filter-radio-input:checked + .filter-radio-mark::after {
+  transform: scale(1);
+}
+
+.filter-radio-input:focus-visible + .filter-radio-mark,
+.filter-check-input:focus-visible + .filter-flower-swatch {
+  box-shadow: 0 0 0 3px var(--ring-focus);
+}
+
+.filter-flower-swatch {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--border-strong);
+  overflow: visible;
+  flex-shrink: 0;
+  background-color: var(--background);
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.filter-flower-swatch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-full);
+  display: block;
+}
+
+.filter-flower-check-badge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+  background-color: var(--primary);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+  border: 1.5px solid var(--surface);
+}
+
+.filter-check-input:checked + .filter-flower-swatch {
+  border-color: var(--primary);
+}
+
+.filter-check-input:checked + .filter-flower-swatch .filter-flower-check-badge {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.filter-option-label {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--foreground);
+  line-height: 1.35;
+}
+
+.filter-option-row.is-selected .filter-option-label,
+.filter-radio-input:checked ~ .filter-option-label {
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.filter-option-count {
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.filter-sidebar-actions {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+/* Active filter chips */
+.active-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: var(--space-4);
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--radius-full);
+  background-color: var(--primary-light);
+  border: 1px solid rgba(122, 46, 77, 0.22);
+  color: var(--primary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.filter-chip:hover {
+  background-color: rgba(122, 46, 77, 0.14);
+  border-color: var(--primary);
+  text-decoration: none;
+}
+
+.filter-chip-x {
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* Match priority badges on product card */
+.badge-match-all {
+  background-color: var(--primary-light);
+  color: var(--primary);
+  border: 1px solid rgba(122, 46, 77, 0.2);
+}
+
+.badge-match-partial {
+  background-color: var(--neutral-bg);
+  color: var(--neutral);
+}
+
+@media (max-width: 1024px) {
+  .catalog-layout {
+    grid-template-columns: 248px minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .product-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .catalog-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog-sidebar {
+    position: static;
+  }
+
+  .product-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .product-grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

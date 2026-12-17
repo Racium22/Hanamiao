@@ -3,15 +3,16 @@ declare(strict_types=1);
 
 /**
  * FILE: pages/products.php
- * Danh sách sản phẩm Storefront: tìm kiếm, lọc theo LoaiSanPham, khoảng giá, sắp xếp và phân trang.
+ * Danh sách sản phẩm Storefront: tìm kiếm, lọc theo LoaiSanPham, khoảng giá, sắp xếp (hiển thị toàn bộ không phân trang).
  */
 
 $selectedLsp = isset($_GET['lsp']) ? max(0, (int)$_GET['lsp']) : 0;
+$selectedLh = isset($_GET['lh']) ? max(0, (int)$_GET['lh']) : 0;
+$selectedHoa = isset($_GET['hoa']) ? max(0, (int)$_GET['hoa']) : 0;
+$selectedTag = isset($_GET['tag']) && is_string($_GET['tag']) ? trim($_GET['tag']) : '';
 $keyword = isset($_GET['q']) && is_string($_GET['q']) ? trim($_GET['q']) : '';
 $priceRange = isset($_GET['price']) && is_string($_GET['price']) ? trim($_GET['price']) : '';
 $sort = isset($_GET['sort']) && is_string($_GET['sort']) ? trim($_GET['sort']) : 'default';
-$currentPage = isset($_GET['p']) ? max(1, (int)$_GET['p']) : 1;
-$perPage = 8;
 
 $allowedPrices = ['', 'under400', '400to600', 'over600'];
 if (!in_array($priceRange, $allowedPrices, true)) {
@@ -23,34 +24,29 @@ if (!in_array($sort, $allowedSorts, true)) {
     $sort = 'default';
 }
 
-$paged = [
-    'items' => [],
-    'total' => 0,
-    'page' => 1,
-    'per_page' => $perPage,
-    'total_pages' => 1,
-];
+$products = [];
 
 if ($pdo instanceof PDO) {
     try {
-        $paged = searchProductsPaginated($pdo, [
+        $products = searchProductsWithMeta($pdo, [
             'lsp' => $selectedLsp,
+            'lh' => $selectedLh,
+            'hoa' => $selectedHoa,
+            'tag' => $selectedTag,
             'q' => $keyword,
             'price' => $priceRange,
             'sort' => $sort,
-        ], $currentPage, $perPage);
+            'limit' => 0,
+        ]);
     } catch (PDOException $exception) {
         error_log('[Hanamiao Products List] ' . $exception->getMessage());
         $dbError = 'Không thể tải danh sách sản phẩm lúc này.';
     }
 }
 
-$products = $paged['items'];
-$totalProducts = (int)$paged['total'];
-$currentPage = (int)$paged['page'];
-$totalPages = (int)$paged['total_pages'];
+$totalProducts = count($products);
 
-$hasActiveFilters = ($selectedLsp > 0 || $keyword !== '' || $priceRange !== '' || $sort !== 'default');
+$hasActiveFilters = ($selectedLsp > 0 || $selectedLh > 0 || $selectedHoa > 0 || $selectedTag !== '' || $keyword !== '' || $priceRange !== '' || $sort !== 'default');
 $selectedLspName = '';
 foreach ($productTypes as $type) {
     if ((int)$type['ID_LSP'] === $selectedLsp) {
@@ -58,37 +54,28 @@ foreach ($productTypes as $type) {
         break;
     }
 }
-
-$buildPageUrl = static function (int $targetPage) use ($selectedLsp, $keyword, $priceRange, $sort): string {
-    $qParams = ['page' => 'products'];
-    if ($selectedLsp > 0) {
-        $qParams['lsp'] = $selectedLsp;
-    }
-    if ($keyword !== '') {
-        $qParams['q'] = $keyword;
-    }
-    if ($priceRange !== '') {
-        $qParams['price'] = $priceRange;
-    }
-    if ($sort !== 'default') {
-        $qParams['sort'] = $sort;
-    }
-    $qParams['p'] = $targetPage;
-    return 'index.php?' . http_build_query($qParams);
-};
+$selectedFlowerName = ($pdo instanceof PDO) ? getFlowerFilterTitle($pdo, $selectedLh, $selectedHoa) : '';
+$selectedTagName = ($pdo instanceof PDO && $selectedTag !== '') ? getTagFilterTitle($pdo, $selectedTag) : '';
 ?>
 
 <section class="content-section">
     <div class="section-header">
         <div>
             <h1 class="page-title">
-                <?php echo $selectedLspName !== '' ? h($selectedLspName) : 'Tất cả sản phẩm hoa'; ?>
+                <?php
+                if ($selectedLspName !== '') {
+                    echo h($selectedLspName);
+                } elseif ($selectedTagName !== '') {
+                    echo h($selectedTagName);
+                } elseif ($selectedFlowerName !== '') {
+                    echo h($selectedFlowerName);
+                } else {
+                    echo 'Tất cả sản phẩm hoa';
+                }
+                ?>
             </h1>
             <p class="section-subtitle tabular-nums">
                 Tìm thấy <strong><?php echo $totalProducts; ?></strong> mẫu hoa đang mở bán
-                <?php if ($totalPages > 1): ?>
-                    &middot; Trang <?php echo $currentPage; ?> / <?php echo $totalPages; ?>
-                <?php endif; ?>
             </p>
         </div>
         <?php if ($hasActiveFilters): ?>
@@ -96,8 +83,20 @@ $buildPageUrl = static function (int $targetPage) use ($selectedLsp, $keyword, $
         <?php endif; ?>
     </div>
 
-    <form class="filter-bar panel" action="index.php" method="get">
+    <form id="price-filter" class="filter-bar panel" action="index.php" method="get">
         <input type="hidden" name="page" value="products">
+        <?php if ($selectedLsp > 0): ?>
+            <input type="hidden" name="lsp" value="<?php echo $selectedLsp; ?>">
+        <?php endif; ?>
+        <?php if ($selectedLh > 0): ?>
+            <input type="hidden" name="lh" value="<?php echo $selectedLh; ?>">
+        <?php endif; ?>
+        <?php if ($selectedHoa > 0): ?>
+            <input type="hidden" name="hoa" value="<?php echo $selectedHoa; ?>">
+        <?php endif; ?>
+        <?php if ($selectedTag !== ''): ?>
+            <input type="hidden" name="tag" value="<?php echo h($selectedTag); ?>">
+        <?php endif; ?>
 
         <div class="filter-group">
             <label for="filter-q" class="field-label">Từ khóa</label>
@@ -109,19 +108,6 @@ $buildPageUrl = static function (int $targetPage) use ($selectedLsp, $keyword, $
                 placeholder="Tên bó hoa, loại hoa..."
                 value="<?php echo h($keyword); ?>"
             >
-        </div>
-
-        <div class="filter-group">
-            <label for="filter-lsp" class="field-label">Loại sản phẩm</label>
-            <select id="filter-lsp" name="lsp" class="input-control">
-                <option value="0">Tất cả loại</option>
-                <?php foreach ($productTypes as $type): ?>
-                    <?php $idLsp = (int)$type['ID_LSP']; ?>
-                    <option value="<?php echo $idLsp; ?>"<?php echo $selectedLsp === $idLsp ? ' selected' : ''; ?>>
-                        <?php echo h($type['TenLoaiSanPham']); ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
         </div>
 
         <div class="filter-group">
@@ -206,7 +192,7 @@ $buildPageUrl = static function (int $targetPage) use ($selectedLsp, $keyword, $
                                     <input type="hidden" name="action" value="add">
                                     <input type="hidden" name="id_sp" value="<?php echo $idSp; ?>">
                                     <input type="hidden" name="qty" value="1">
-                                    <input type="hidden" name="redirect" value="checkout">
+                                    <input type="hidden" name="redirect" value="cart">
                                     <button type="submit" class="btn btn-primary btn-block">Đặt hàng</button>
                                 </form>
                             <?php else: ?>
@@ -217,29 +203,5 @@ $buildPageUrl = static function (int $targetPage) use ($selectedLsp, $keyword, $
                 </article>
             <?php endforeach; ?>
         </div>
-
-        <?php if ($totalPages > 1): ?>
-            <nav class="pagination-bar" aria-label="Phân trang danh sách sản phẩm">
-                <?php if ($currentPage > 1): ?>
-                    <a class="page-link" href="<?php echo h($buildPageUrl($currentPage - 1)); ?>">&lsaquo; Trước</a>
-                <?php else: ?>
-                    <span class="page-link is-disabled">&lsaquo; Trước</span>
-                <?php endif; ?>
-
-                <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                    <a
-                        class="page-link tabular-nums<?php echo $i === $currentPage ? ' is-active' : ''; ?>"
-                        href="<?php echo h($buildPageUrl($i)); ?>"
-                        <?php echo $i === $currentPage ? 'aria-current="page"' : ''; ?>
-                    ><?php echo $i; ?></a>
-                <?php endfor; ?>
-
-                <?php if ($currentPage < $totalPages): ?>
-                    <a class="page-link" href="<?php echo h($buildPageUrl($currentPage + 1)); ?>">Sau &rsaquo;</a>
-                <?php else: ?>
-                    <span class="page-link is-disabled">Sau &rsaquo;</span>
-                <?php endif; ?>
-            </nav>
-        <?php endif; ?>
     <?php endif; ?>
 </section>

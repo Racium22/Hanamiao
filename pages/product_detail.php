@@ -10,6 +10,7 @@ declare(strict_types=1);
 $idSp = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 $product = null;
 $bomList = [];
+$tagList = [];
 $relatedProducts = [];
 
 if ($pdo instanceof PDO && $idSp > 0) {
@@ -22,6 +23,11 @@ if ($pdo instanceof PDO && $idSp > 0) {
                 'exclude_id' => $idSp,
                 'limit' => 4,
             ]);
+            try {
+                $tagList = getProductTags($pdo, $idSp);
+            } catch (PDOException $e) {
+                $tagList = [];
+            }
         }
     } catch (PDOException $exception) {
         error_log('[Hanamiao Product Detail] ' . $exception->getMessage());
@@ -68,6 +74,29 @@ if ($pdo instanceof PDO && $idSp > 0) {
                 </div>
 
                 <h1 class="detail-title"><?php echo h($product['TenSanPham']); ?></h1>
+
+                <?php if (count($tagList) > 0): ?>
+                    <div class="detail-tags" aria-label="Thẻ dịp lễ">
+                        <?php foreach ($tagList as $tag): ?>
+                            <?php
+                            $tagSlug = (string)$tag['Slug'];
+                            $paletteIdx = ((int)$tag['ID_Tag'] % 7) + 1;
+                            $tagColor = trim((string)($tag['MauSac'] ?? ''));
+                            $tagStyle = preg_match('/^#[0-9a-fA-F]{6}$/', $tagColor)
+                                ? 'background-color:' . $tagColor . ';color:#ffffff;'
+                                : '';
+                            ?>
+                            <a
+                                class="tag-pill tag-slug-<?php echo h($tagSlug); ?> tag-color-<?php echo $paletteIdx; ?>"
+                                <?php if ($tagStyle !== ''): ?>style="<?php echo h($tagStyle); ?>"<?php endif; ?>
+                                href="index.php?page=products&amp;tag=<?php echo urlencode($tagSlug); ?>"
+                            >
+                                <?php echo h($tag['TenTag']); ?>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+
                 <p class="detail-price tabular-nums"><?php echo h(formatMoney($product['GiaBanHienTai'])); ?></p>
 
                 <div class="detail-desc-box">
@@ -208,7 +237,7 @@ if ($pdo instanceof PDO && $idSp > 0) {
                                         <input type="hidden" name="action" value="add">
                                         <input type="hidden" name="id_sp" value="<?php echo $relId; ?>">
                                         <input type="hidden" name="qty" value="1">
-                                        <input type="hidden" name="redirect" value="checkout">
+                                        <input type="hidden" name="redirect" value="cart">
                                         <button type="submit" class="btn btn-primary btn-block">Đặt hàng</button>
                                     </form>
                                 <?php else: ?>

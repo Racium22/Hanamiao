@@ -19,6 +19,7 @@ initSession();
 $pages = [
     'home' => 'pages/home.php',
     'products' => 'pages/products.php',
+    'flower_types' => 'pages/flower_types.php',
     'product_detail' => 'pages/product_detail.php',
     'cart' => 'pages/cart.php',
     'checkout' => 'pages/checkout.php',
@@ -28,6 +29,7 @@ $pages = [
     'profile' => 'pages/profile.php',
     'addresses' => 'pages/addresses.php',
     'my_orders' => 'pages/my_orders.php',
+    'about' => 'pages/about.php',
 ];
 
 $page = $_GET['page'] ?? 'home';
@@ -50,6 +52,7 @@ if (($page === 'login' || $page === 'register') && isLoggedIn()) {
 $pageTitles = [
     'home' => 'Trang chủ',
     'products' => 'Sản phẩm hoa',
+    'flower_types' => 'Hoa theo loại',
     'product_detail' => 'Chi tiết sản phẩm',
     'cart' => 'Giỏ hàng',
     'checkout' => 'Đặt hàng',
@@ -59,6 +62,7 @@ $pageTitles = [
     'profile' => 'Thông tin cá nhân',
     'addresses' => 'Sổ địa chỉ',
     'my_orders' => 'Đơn hàng của tôi',
+    'about' => 'Giới thiệu',
     'not_found' => 'Không tìm thấy trang',
 ];
 $pageTitle = ($pageTitles[$page] ?? 'Trang chủ') . ' — Tiệm hoa Hanamiao';
@@ -99,7 +103,7 @@ require __DIR__ . '/components/header.php';
 
     <?php
     $showMissingAddressNotice = false;
-    if ($pdo instanceof PDO && isLoggedIn() && !in_array($page, ['addresses', 'login', 'register'], true)) {
+    if ($pdo instanceof PDO && isCustomerLoggedIn() && !in_array($page, ['addresses', 'login', 'register'], true)) {
         try {
             $uNow = getCurrentUser();
             if ($uNow !== null && !hasUserAddress($pdo, (int)$uNow['ID_ND'])) {

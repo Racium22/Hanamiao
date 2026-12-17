@@ -18,7 +18,7 @@ $bellAria = $unreadCount > 0 ? ('Thông báo, ' . $unreadCount . ' chưa đọc'
     <title><?php echo h($pageTitle); ?> — Hanamiao Admin</title>
     <link rel="stylesheet" href="../css/fonts.css">
     <link rel="stylesheet" href="../css/tokens.css">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=<?php echo @filemtime(__DIR__ . '/../css/style.css') ?: 1; ?>">
 </head>
 <body class="admin-body">
 <div class="admin-app">

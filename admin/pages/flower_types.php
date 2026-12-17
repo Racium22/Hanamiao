@@ -90,20 +90,20 @@ if ($pdo instanceof PDO) {
                 <table class="admin-table">
                     <thead>
                         <tr>
-                            <th>ID</th>
+                            <th class="text-center" style="width:64px;">STT</th>
                             <th>Tên loại hoa</th>
-                            <th class="text-right">Số dòng hoa</th>
+                            <th class="text-center">Số dòng hoa</th>
                             <th>Trạng thái</th>
                             <th class="text-right">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($flowerTypes as $lh): ?>
+                        <?php foreach ($flowerTypes as $idx => $lh): ?>
                             <?php $id = (int)$lh['ID_LH']; $active = (int)$lh['TrangThai'] === 1; ?>
                             <tr>
-                                <td class="tabular-nums">#<?php echo $id; ?></td>
+                                <td class="text-center tabular-nums"><?php echo $idx + 1; ?></td>
                                 <td class="font-medium"><?php echo h($lh['TenLH']); ?></td>
-                                <td class="text-right tabular-nums"><?php echo (int)$lh['SoLoaiHoa']; ?></td>
+                                <td class="text-center tabular-nums"><?php echo (int)$lh['SoLoaiHoa']; ?></td>
                                 <td>
                                     <span class="admin-badge <?php echo $active ? 'badge-success' : 'badge-neutral'; ?>">
                                         <?php echo $active ? 'Hoạt động' : 'Tạm ẩn'; ?>

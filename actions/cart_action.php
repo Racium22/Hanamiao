@@ -55,6 +55,7 @@ $allowedRedirects = [
     'cart' => '../index.php?page=cart',
     'checkout' => '../index.php?page=checkout',
     'products' => '../index.php?page=products',
+    'flower_types' => '../index.php?page=flower_types',
     'home' => '../index.php?page=home',
 ];
 $redirectUrl = $allowedRedirects[$redirect] ?? '../index.php?page=cart';

@@ -14,6 +14,7 @@ $adminIconMap = [
     'reports' => 'bar-chart-3',
     'product_types' => 'folder-tree',
     'products' => 'gift',
+    'product_detail' => 'sliders-horizontal',
     'product_bom' => 'layers',
     'product_prices' => 'tag',
     'flower_types' => 'sprout',
@@ -143,3 +144,18 @@ $rootAdminGroups = layMenuCon($adminMenus ?? [], 0);
         </form>
     </div>
 </aside>
+<script>
+// Giữ nguyên vị trí cuộn của menu trái khi chuyển trang
+(function () {
+    var sidebar = document.getElementById('adminSidebar');
+    if (!sidebar) return;
+    var key = 'hanamiao_admin_sidebar_scroll';
+    try {
+        var saved = parseInt(sessionStorage.getItem(key) || '0', 10);
+        if (saved > 0) sidebar.scrollTop = saved;
+    } catch (e) {}
+    window.addEventListener('pagehide', function () {
+        try { sessionStorage.setItem(key, String(sidebar.scrollTop)); } catch (e) {}
+    });
+})();
+</script>

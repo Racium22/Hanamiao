@@ -153,18 +153,19 @@ if ($pdo instanceof PDO) {
             <div class="admin-empty-inline"><p class="admin-muted">Chưa có hoa nguyên liệu nào trong kho.</p></div>
         <?php else: ?>
             <div class="admin-table-wrap">
-                <table class="admin-table">
+                <table class="admin-table admin-table-single-line">
                     <thead>
                         <tr>
+                            <th class="text-center" style="width:48px;">STT</th>
                             <th>Hoa nguyên liệu</th>
                             <th>Loại hoa</th>
-                            <th class="text-right">Tồn kho</th>
-                            <th>Trạng thái</th>
-                            <th class="text-right">Thao tác</th>
+                            <th class="text-center">Số lượng hiện tại</th>
+                            <th class="text-center" style="width:1%;">Trạng thái</th>
+                            <th class="text-right" style="width:1%;">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($flowers as $hoa): ?>
+                        <?php foreach ($flowers as $idx => $hoa): ?>
                             <?php
                             $id = (int)$hoa['ID_H'];
                             $ton = (int)$hoa['SoLuongTon'];
@@ -172,23 +173,21 @@ if ($pdo instanceof PDO) {
                             $tonClass = $ton === 0 ? 'badge-error' : ($ton <= 20 ? 'badge-warning' : 'badge-success');
                             ?>
                             <tr>
+                                <td class="text-center tabular-nums"><?php echo $idx + 1; ?></td>
                                 <td>
                                     <div class="admin-item-cell">
-                                        <img class="admin-thumb-sm" src="<?php echo h(getImageUrl($hoa['HinhAnh'], '../')); ?>" alt="<?php echo h($hoa['TenHoa']); ?>">
-                                        <div>
-                                            <div class="cell-primary"><?php echo h($hoa['TenHoa']); ?></div>
-                                            <div class="cell-sub tabular-nums">Mã #H<?php echo $id; ?></div>
-                                        </div>
+                                        <img class="admin-thumb-xs" src="<?php echo h(getImageUrl($hoa['HinhAnh'], '../')); ?>" alt="<?php echo h($hoa['TenHoa']); ?>">
+                                        <span class="cell-primary"><?php echo h($hoa['TenHoa']); ?></span>
                                     </div>
                                 </td>
                                 <td><?php echo h($hoa['TenLH']); ?></td>
-                                <td class="text-right">
+                                <td class="text-center">
                                     <span class="admin-badge <?php echo $tonClass; ?> tabular-nums">
-                                        <?php echo $ton; ?> bông
+                                        <?php echo $ton; ?>
                                     </span>
                                 </td>
-                                <td>
-                                    <span class="admin-badge <?php echo $active ? 'badge-success' : 'badge-neutral'; ?>">
+                                <td class="text-center">
+                                    <span class="admin-badge admin-badge-compact <?php echo $active ? 'badge-success' : 'badge-neutral'; ?>">
                                         <?php echo $active ? 'Đang dùng' : 'Ngừng'; ?>
                                     </span>
                                 </td>

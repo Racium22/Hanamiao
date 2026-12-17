@@ -170,7 +170,7 @@ $heroSlides = [
                                     <input type="hidden" name="action" value="add">
                                     <input type="hidden" name="id_sp" value="<?php echo $idSp; ?>">
                                     <input type="hidden" name="qty" value="1">
-                                    <input type="hidden" name="redirect" value="checkout">
+                                    <input type="hidden" name="redirect" value="cart">
                                     <button type="submit" class="btn btn-primary btn-block">Đặt hàng</button>
                                 </form>
                             <?php else: ?>

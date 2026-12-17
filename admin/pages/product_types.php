@@ -90,20 +90,20 @@ if ($pdo instanceof PDO) {
                 <table class="admin-table">
                     <thead>
                         <tr>
-                            <th>ID</th>
+                            <th class="text-center" style="width:64px;">STT</th>
                             <th>Tên loại sản phẩm</th>
-                            <th class="text-right">Số sản phẩm</th>
+                            <th class="text-center">Số sản phẩm</th>
                             <th>Trạng thái</th>
                             <th class="text-right">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($productTypes as $lsp): ?>
+                        <?php foreach ($productTypes as $idx => $lsp): ?>
                             <?php $id = (int)$lsp['ID_LSP']; $active = (int)$lsp['TrangThai'] === 1; ?>
                             <tr>
-                                <td class="tabular-nums">#<?php echo $id; ?></td>
+                                <td class="text-center tabular-nums"><?php echo $idx + 1; ?></td>
                                 <td class="font-medium"><?php echo h($lsp['TenLoaiSanPham']); ?></td>
-                                <td class="text-right tabular-nums"><?php echo (int)$lsp['SoSanPham']; ?></td>
+                                <td class="text-center tabular-nums"><?php echo (int)$lsp['SoSanPham']; ?></td>
                                 <td>
                                     <span class="admin-badge <?php echo $active ? 'badge-success' : 'badge-neutral'; ?>">
                                         <?php echo $active ? 'Hiển thị' : 'Tạm ẩn'; ?>

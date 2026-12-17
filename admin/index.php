@@ -43,6 +43,8 @@ $adminPages = [
     'reports' => ['file' => 'pages/reports.php', 'title' => 'Báo cáo & Thống kê', 'permission' => 'order.report'],
     'product_types' => ['file' => 'pages/product_types.php', 'title' => 'Loại sản phẩm', 'permission' => 'product.view'],
     'products' => ['file' => 'pages/products.php', 'title' => 'Sản phẩm hoa', 'permission' => 'product.view'],
+    'product_detail' => ['file' => 'pages/product_detail.php', 'title' => 'Chi tiết sản phẩm', 'permission' => 'product.view'],
+    'tags' => ['file' => 'pages/tags.php', 'title' => 'Thẻ dịp lễ', 'permission' => 'product.view'],
     'product_bom' => ['file' => 'pages/product_bom.php', 'title' => 'Thành phần bó hoa', 'permission' => 'bom.manage'],
     'product_prices' => ['file' => 'pages/product_prices.php', 'title' => 'Lịch sử giá bán', 'permission' => 'price.manage'],
     'flower_types' => ['file' => 'pages/flower_types.php', 'title' => 'Loại hoa nguyên liệu', 'permission' => 'flower.view'],
@@ -96,7 +98,7 @@ if (!is_string($page) || !isset($adminPages[$page])) {
     // Kiểm tra quyền chi tiết theo tham số thao tác con (?edit=...) TRƯỚC khi xuất HTML để trả đúng HTTP 403
     $editParam = isset($_GET['edit']) ? (int)$_GET['edit'] : 0;
     if ($editParam > 0) {
-        if ($page === 'products' || $page === 'product_types') {
+        if ($page === 'products' || $page === 'product_types' || $page === 'tags') {
             $requiredPermission = 'product.update';
         } elseif ($page === 'flowers' || $page === 'flower_types') {
             $requiredPermission = 'flower.update';

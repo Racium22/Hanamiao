@@ -9,31 +9,95 @@
  * ========================================================================== */
 
 (function () {
-  // 1. Hero Banner Slider
+  // 1. Hero Banner Slider (trượt ngang vòng lặp vô hạn sang trái mỗi 5 giây)
   document.querySelectorAll('[data-hero-slider]').forEach(function (slider) {
-    var slides = Array.prototype.slice.call(slider.querySelectorAll('[data-slide]'));
+    var track = slider.querySelector('[data-slider-track]');
+    var origSlides = Array.prototype.slice.call(slider.querySelectorAll('[data-slide]'));
     var dots = Array.prototype.slice.call(slider.querySelectorAll('[data-slider-dot]'));
     var prevBtn = slider.querySelector('[data-slider-prev]');
     var nextBtn = slider.querySelector('[data-slider-next]');
-    if (slides.length <= 1) return;
+    var total = origSlides.length;
+    if (!track || total <= 1) return;
 
-    var currentIndex = 0;
+    // Nhân bản slide đầu & cuối để trượt vòng lặp mượt 1 chiều (trang cuối -> trang 1 vẫn trượt sang trái)
+    var firstClone = origSlides[0].cloneNode(true);
+    var lastClone = origSlides[total - 1].cloneNode(true);
+    firstClone.setAttribute('aria-hidden', 'true');
+    lastClone.setAttribute('aria-hidden', 'true');
+    track.insertBefore(lastClone, origSlides[0]);
+    track.appendChild(firstClone);
+
+    var trackPos = 1; // 1..total là các slide thật; 0 là clone cuối; total+1 là clone đầu
+    var isAnimating = false;
+    var snapFallbackTimer = null;
     var timer = null;
 
-    function goTo(index) {
-      currentIndex = (index + slides.length) % slides.length;
-      slides.forEach(function (slide, idx) {
-        slide.classList.toggle('is-active', idx === currentIndex);
-      });
+    function setTrackPosition(pos, animate) {
+      if (!animate) {
+        track.style.transition = 'none';
+      } else {
+        track.style.transition = '';
+      }
+      track.style.transform = 'translateX(-' + (pos * 100) + '%)';
+      if (!animate) {
+        // Ép reflow để trình duyệt áp vị trí mới ngay trước khi bật lại transition
+        void track.offsetWidth;
+        track.style.transition = '';
+      }
+    }
+
+    function updateDots(realIndex) {
       dots.forEach(function (dot, idx) {
-        dot.classList.toggle('is-active', idx === currentIndex);
+        dot.classList.toggle('is-active', idx === realIndex);
       });
+    }
+
+    function finishSnapIfNeeded() {
+      if (snapFallbackTimer !== null) {
+        window.clearTimeout(snapFallbackTimer);
+        snapFallbackTimer = null;
+      }
+      if (trackPos === total + 1) {
+        trackPos = 1;
+        setTrackPosition(trackPos, false);
+      } else if (trackPos === 0) {
+        trackPos = total;
+        setTrackPosition(trackPos, false);
+      }
+      isAnimating = false;
+    }
+
+    track.addEventListener('transitionend', function (e) {
+      if (e.target !== track || e.propertyName !== 'transform') return;
+      finishSnapIfNeeded();
+    });
+
+    function moveToTrackPos(nextPos) {
+      if (isAnimating) {
+        finishSnapIfNeeded();
+      }
+      isAnimating = true;
+      trackPos = nextPos;
+      var realIndex = ((trackPos - 1) % total + total) % total;
+      updateDots(realIndex);
+      setTrackPosition(trackPos, true);
+      snapFallbackTimer = window.setTimeout(finishSnapIfNeeded, 720);
+    }
+
+    function nextSlide() {
+      moveToTrackPos(trackPos + 1);
+    }
+
+    function prevSlide() {
+      moveToTrackPos(trackPos - 1);
     }
 
     function startAuto() {
       stopAuto();
       timer = window.setInterval(function () {
-        goTo(currentIndex + 1);
+        if (!document.hidden) {
+          nextSlide();
+        }
       }, 5000);
     }
 
@@ -46,14 +110,14 @@
 
     if (prevBtn) {
       prevBtn.addEventListener('click', function () {
-        goTo(currentIndex - 1);
+        prevSlide();
         startAuto();
       });
     }
 
     if (nextBtn) {
       nextBtn.addEventListener('click', function () {
-        goTo(currentIndex + 1);
+        nextSlide();
         startAuto();
       });
     }
@@ -61,15 +125,18 @@
     dots.forEach(function (dot) {
       dot.addEventListener('click', function () {
         var idx = parseInt(dot.getAttribute('data-slider-dot') || '0', 10);
-        if (!Number.isNaN(idx)) {
-          goTo(idx);
+        if (!Number.isNaN(idx) && idx >= 0 && idx < total) {
+          var targetPos = idx + 1;
+          if (targetPos !== trackPos) {
+            moveToTrackPos(targetPos);
+          }
           startAuto();
         }
       });
     });
 
-    slider.addEventListener('mouseenter', stopAuto);
-    slider.addEventListener('mouseleave', startAuto);
+    setTrackPosition(trackPos, false);
+    updateDots(0);
     startAuto();
   });
 
@@ -235,8 +302,9 @@
 
       var formData = new FormData(form);
       formData.set('ajax', '1');
+      var actionUrl = form.getAttribute('action') || 'actions/cart_action.php';
 
-      fetch(form.action, {
+      fetch(actionUrl, {
         method: 'POST',
         body: formData,
         headers: { 'X-Requested-With': 'XMLHttpRequest' },
@@ -264,10 +332,6 @@
               headerCart.classList.add('is-bump');
             }
           });
-
-          if (data.message) {
-            showStoreToast(data.message, false);
-          }
         })
         .catch(function () {
           // Fallback: submit bình thường nếu fetch lỗi
@@ -309,6 +373,26 @@
       } else if (!window.confirm(msg)) {
         event.preventDefault();
       }
+    });
+  });
+
+  // 6. Bộ lọc sidebar: đóng/mở nhóm accordion & tự động lọc khi chọn
+  document.querySelectorAll('[data-filter-accordion]').forEach(function (group) {
+    var trigger = group.querySelector('[data-accordion-trigger]');
+    if (!trigger) return;
+    trigger.addEventListener('click', function () {
+      var isOpen = group.classList.toggle('is-open');
+      trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+  });
+
+  document.querySelectorAll('[data-auto-filter-form]').forEach(function (form) {
+    form.addEventListener('change', function (event) {
+      var target = event.target;
+      if (!target || !target.matches('input[type="radio"], input[type="checkbox"], select')) {
+        return;
+      }
+      form.submit();
     });
   });
 })();

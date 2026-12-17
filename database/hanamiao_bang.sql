@@ -297,4 +297,29 @@ CREATE TABLE IF NOT EXISTS `DiaChiNguoiDung` (
         REFERENCES `NguoiDung` (`ID_ND`) ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 20. Thẻ tên (TagName) phân loại theo dịp lễ / chủ đề
+CREATE TABLE IF NOT EXISTS `TagName` (
+    `ID_Tag` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `TenTag` VARCHAR(100) NOT NULL,
+    `Slug` VARCHAR(100) NOT NULL,
+    `MauSac` VARCHAR(20) NOT NULL DEFAULT '#7a2e4d',
+    `MoTa` VARCHAR(255) DEFAULT NULL,
+    `TrangThai` TINYINT(1) NOT NULL DEFAULT 1,
+    PRIMARY KEY (`ID_Tag`),
+    UNIQUE KEY `uq_tagname_slug` (`Slug`),
+    KEY `idx_tagname_trangthai` (`TrangThai`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 21. Bảng trung gian Sản phẩm - TagName (N-N)
+CREATE TABLE IF NOT EXISTS `SanPham_TagName` (
+    `ID_SP` INT UNSIGNED NOT NULL,
+    `ID_Tag` INT UNSIGNED NOT NULL,
+    PRIMARY KEY (`ID_SP`, `ID_Tag`),
+    KEY `idx_sptag_tag` (`ID_Tag`),
+    CONSTRAINT `fk_sptag_sanpham` FOREIGN KEY (`ID_SP`)
+        REFERENCES `SanPham` (`ID_SP`) ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT `fk_sptag_tagname` FOREIGN KEY (`ID_Tag`)
+        REFERENCES `TagName` (`ID_Tag`) ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;

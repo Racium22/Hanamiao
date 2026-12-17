@@ -308,20 +308,28 @@ ON DUPLICATE KEY UPDATE
 
 -- 18. Menu đa cấp gắn quyền RBAC (storefront + admin)
 INSERT INTO `Menu` (`ID`, `ID_Cha`, `TenMenu`, `MoTa`, `url`, `MaQuyen`, `ViTri`, `ThuTu`, `TrangThai`) VALUES
--- Khu vực Storefront (Khách hàng — bố trí theo danh mục hoa kiểu FlowerCorner, không lặp Giỏ hàng; dùng ID 1..9 & 50..53 tránh trùng ID Admin 10..43)
+-- Khu vực Storefront (Khách hàng — dùng ID 1..9 & 50..64 tránh trùng ID Admin 10..43)
 (1, 0, 'Trang chủ', 'Trang chủ tiệm hoa Hanamiao', 'index.php?page=home', 'public', 'storefront', 1, 1),
-(2, 0, 'Hoa sinh nhật', 'Các mẫu hoa tươi tặng sinh nhật, kỷ niệm', 'index.php?page=products&q=sinh+nhật', 'public', 'storefront', 2, 1),
-(3, 2, 'Bó hoa hồng lãng mạn', 'Bó hoa chủ đạo từ hoa hồng tươi', 'index.php?page=products&q=Hồng', 'public', 'storefront', 1, 1),
-(4, 2, 'Hoa Tulip tinh khôi', 'Bó hoa tulip phong cách Hàn Quốc', 'index.php?page=products&q=Tulip', 'public', 'storefront', 2, 1),
-(5, 0, 'Hoa khai trương', 'Giỏ hoa chúc mừng khai trương, thịnh vượng', 'index.php?page=products&lsp=2', 'public', 'storefront', 3, 1),
-(6, 5, 'Giỏ hoa chúc mừng', 'Giỏ hoa khai trương, tân gia, sự kiện', 'index.php?page=products&lsp=2', 'public', 'storefront', 1, 1),
-(7, 5, 'Hoa hướng dương rực rỡ', 'Mẫu hoa hướng dương năng lượng tích cực', 'index.php?page=products&q=Hướng+Dương', 'public', 'storefront', 2, 1),
-(8, 0, 'Thiết kế hoa', 'Phân loại theo kiểu dáng bó và giỏ hoa', 'index.php?page=products', 'public', 'storefront', 4, 1),
-(9, 8, 'Bó hoa tươi', 'Các mẫu bó hoa cầm tay hiện đại', 'index.php?page=products&lsp=1', 'public', 'storefront', 1, 1),
-(50, 8, 'Giỏ hoa chúc mừng', 'Giỏ hoa tươi cắm tầng sang trọng', 'index.php?page=products&lsp=2', 'public', 'storefront', 2, 1),
-(51, 8, 'Hoa cưới & sự kiện', 'Hoa cầm tay cô dâu và sự kiện', 'index.php?page=products&lsp=3', 'public', 'storefront', 3, 1),
-(52, 0, 'Hoa cưới & sự kiện', 'Thiết kế hoa cưới và hoa cầm tay sự kiện', 'index.php?page=products&lsp=3', 'public', 'storefront', 5, 1),
-(53, 0, 'Tất cả mẫu hoa', 'Xem và lọc toàn bộ bộ sưu tập hoa Hanamiao', 'index.php?page=products', 'public', 'storefront', 6, 1),
+
+(2, 0, 'Sản phẩm', 'Danh mục các loại sản phẩm hoa tại Hanamiao', 'index.php?page=products', 'public', 'storefront', 2, 1),
+(3, 2, 'Bó hoa tươi', 'Các mẫu bó hoa cầm tay hiện đại', 'index.php?page=products&lsp=1', 'public', 'storefront', 1, 1),
+(4, 2, 'Giỏ hoa chúc mừng', 'Giỏ hoa khai trương, tân gia, sự kiện', 'index.php?page=products&lsp=2', 'public', 'storefront', 2, 1),
+(5, 2, 'Hoa cưới & sự kiện', 'Hoa cầm tay cô dâu và hoa sự kiện', 'index.php?page=products&lsp=3', 'public', 'storefront', 3, 1),
+
+(7, 0, 'Mẫu mới', 'Các mẫu hoa mới nhất tại tiệm', 'index.php?page=products&sort=newest', 'public', 'storefront', 3, 1),
+
+(8, 0, 'Hoa theo loại', 'Tra theo thành phần bó hoa thực tế', 'index.php?page=flower_types', 'public', 'storefront', 4, 1),
+
+(54, 0, 'Hoa theo dịp', 'Chọn hoa theo thẻ dịp lễ và sự kiện', NULL, 'public', 'storefront', 5, 1),
+(55, 54, 'Lễ tình nhân 14/2', 'Hoa lãng mạn dịp Valentine 14/2', 'index.php?page=products&tag=le-tinh-nhan', 'public', 'storefront', 1, 1),
+(56, 54, 'Quốc tế Phụ nữ 8/3', 'Hoa tặng mẹ, vợ, người thương dịp 8/3', 'index.php?page=products&tag=8-3', 'public', 'storefront', 2, 1),
+(57, 54, 'Phụ nữ Việt Nam 20/10', 'Hoa chúc mừng ngày 20/10', 'index.php?page=products&tag=20-10', 'public', 'storefront', 3, 1),
+(58, 54, 'Hoa sinh nhật', 'Các mẫu hoa tươi tặng sinh nhật', 'index.php?page=products&tag=sinh-nhat', 'public', 'storefront', 4, 1),
+(59, 54, 'Hoa khai trương', 'Giỏ hoa chúc mừng khai trương, thịnh vượng', 'index.php?page=products&tag=khai-truong', 'public', 'storefront', 5, 1),
+(60, 54, 'Kỷ niệm & Hẹn hò', 'Hoa tặng kỷ niệm, tỏ tình, hẹn hò', 'index.php?page=products&tag=ky-niem', 'public', 'storefront', 6, 1),
+
+(61, 0, 'Hoa chia buồn', 'Mẫu hoa chia buồn trang nhã, thành kính', 'index.php?page=products&tag=chia-buon', 'public', 'storefront', 6, 1),
+(62, 0, 'Giới thiệu', 'Giới thiệu về Tiệm hoa Hanamiao', 'index.php?page=about', 'public', 'storefront', 7, 1),
 
 -- Khu vực Admin (Đọc động từ bảng Menu, Enable/Disable theo MaQuyen)
 (10, 0, 'Vận hành', 'Nhóm chức năng vận hành hằng ngày', NULL, NULL, 'admin', 1, 1),
@@ -333,8 +341,10 @@ INSERT INTO `Menu` (`ID`, `ID_Cha`, `TenMenu`, `MoTa`, `url`, `MaQuyen`, `ViTri`
 (20, 0, 'Sản phẩm & Giá', 'Nhóm chức năng quản trị sản phẩm và giá bán', NULL, NULL, 'admin', 2, 1),
 (21, 20, 'Loại sản phẩm', 'Danh mục loại sản phẩm hoa', 'index.php?page=product_types', 'product.view', 'admin', 1, 1),
 (22, 20, 'Sản phẩm hoa', 'Danh sách bó hoa, giỏ hoa bán ra', 'index.php?page=products', 'product.view', 'admin', 2, 1),
-(23, 20, 'Thành phần bó', 'Định mức số bông hoa cho từng sản phẩm', 'index.php?page=product_bom', 'bom.manage', 'admin', 3, 1),
-(24, 20, 'Lịch sử giá', 'Quản lý các đợt giá bán theo thời gian', 'index.php?page=product_prices', 'price.manage', 'admin', 4, 1),
+(26, 20, 'Chi tiết sản phẩm', 'Cấu hình thành phần bó, giá bán và thẻ dịp lễ cho từng sản phẩm', 'index.php?page=product_detail', 'product.view', 'admin', 3, 1),
+(23, 20, 'Thành phần bó', 'Định mức số bông hoa cho từng sản phẩm', 'index.php?page=product_bom', 'bom.manage', 'admin', 4, 0),
+(24, 20, 'Lịch sử giá', 'Quản lý các đợt giá bán theo thời gian', 'index.php?page=product_prices', 'price.manage', 'admin', 5, 0),
+(25, 20, 'Thẻ dịp lễ', 'Quản lý thẻ dịp lễ và gắn thẻ cho sản phẩm', 'index.php?page=tags', 'product.view', 'admin', 6, 1),
 
 (30, 0, 'Kho hoa tươi', 'Nhóm chức năng quản lý tồn kho nguyên liệu hoa', NULL, NULL, 'admin', 3, 1),
 (31, 30, 'Loại hoa', 'Danh mục phân loại hoa tươi', 'index.php?page=flower_types', 'flower.view', 'admin', 1, 1),
@@ -356,3 +366,51 @@ ON DUPLICATE KEY UPDATE
     `ViTri` = VALUES(`ViTri`),
     `ThuTu` = VALUES(`ThuTu`),
     `TrangThai` = VALUES(`TrangThai`);
+
+-- 19. TagName (Thẻ dịp lễ & chủ đề)
+INSERT INTO `TagName` (`ID_Tag`, `TenTag`, `Slug`, `MauSac`, `MoTa`, `TrangThai`) VALUES
+(1, 'Hoa sinh nhật', 'sinh-nhat', '#d97706', 'Hoa tươi chúc mừng sinh nhật', 1),
+(2, 'Hoa khai trương', 'khai-truong', '#ea580c', 'Giỏ hoa chúc mừng khai trương, thịnh vượng', 1),
+(3, 'Lễ tình nhân 14/2', 'le-tinh-nhan', '#e11d48', 'Hoa lãng mạn dành tặng ngày Valentine 14/2', 1),
+(4, 'Quốc tế Phụ nữ 8/3', '8-3', '#db2777', 'Hoa tặng mẹ, vợ, người thương dịp 8/3', 1),
+(5, 'Phụ nữ Việt Nam 20/10', '20-10', '#7c3aed', 'Hoa chúc mừng ngày Phụ nữ Việt Nam 20/10', 1),
+(6, 'Kỷ niệm & Hẹn hò', 'ky-niem', '#0284c7', 'Hoa tặng kỷ niệm ngày cưới, hẹn hò', 1),
+(7, 'Hoa chia buồn', 'chia-buon', '#475569', 'Mẫu hoa chia buồn trang nhã, thành kính', 1)
+ON DUPLICATE KEY UPDATE
+    `TenTag` = VALUES(`TenTag`),
+    `MauSac` = VALUES(`MauSac`),
+    `MoTa` = VALUES(`MoTa`),
+    `TrangThai` = VALUES(`TrangThai`);
+
+-- 20. SanPham_TagName (Gắn thẻ dịp lễ cho sản phẩm)
+INSERT IGNORE INTO `SanPham_TagName` (`ID_SP`, `ID_Tag`) VALUES
+(1, 1), (1, 3), (1, 6),
+(2, 1), (2, 2),
+(3, 1), (3, 4), (3, 5),
+(4, 3), (4, 4), (4, 6),
+(5, 1), (5, 4), (5, 5),
+(6, 6),
+(7, 3), (7, 6),
+(8, 2),
+(9, 4), (9, 5),
+(10, 7),
+(11, 4), (11, 5),
+(12, 1), (12, 5),
+(13, 1),
+(14, 6),
+(15, 1), (15, 3), (15, 6),
+(16, 4), (16, 5), (16, 7),
+(17, 2),
+(18, 1), (18, 4),
+(19, 1), (19, 3), (19, 6),
+(20, 4), (20, 5),
+(21, 6),
+(22, 3), (22, 6),
+(23, 2), (23, 7),
+(24, 5), (24, 6),
+(25, 2),
+(26, 1), (26, 5),
+(27, 6),
+(28, 2),
+(29, 1), (29, 4), (29, 5),
+(30, 6), (30, 7);

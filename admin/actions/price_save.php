@@ -23,7 +23,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $idSp = filter_input(INPUT_POST, 'id_sp', FILTER_VALIDATE_INT) ?: 0;
-$backUrl = '../index.php?page=product_prices' . ($idSp > 0 ? '&sp=' . $idSp : '');
+$returnTo = trim((string)($_POST['return_to'] ?? ''));
+if ($returnTo === 'product_detail' && $idSp > 0) {
+    $backUrl = '../index.php?page=product_detail&sp=' . $idSp . '&tab=price';
+} else {
+    $backUrl = '../index.php?page=product_prices' . ($idSp > 0 ? '&sp=' . $idSp : '');
+}
 
 if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null)) {
     setFlash('error', 'Phiên biểu mẫu không hợp lệ.');

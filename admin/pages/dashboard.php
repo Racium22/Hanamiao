@@ -94,6 +94,9 @@ $statusColorMap = [
     </div>
     <div class="admin-page-actions">
         <a class="admin-btn admin-btn-outline" href="index.php?page=imports">Lập phiếu nhập</a>
+        <?php if (hasPermission('order.update', $pdo)): ?>
+            <a class="admin-btn admin-btn-outline" href="index.php?page=orders&amp;create=1">Lập đơn hàng</a>
+        <?php endif; ?>
         <a class="admin-btn admin-btn-primary" href="index.php?page=orders">Xem đơn hàng</a>
     </div>
 </div>

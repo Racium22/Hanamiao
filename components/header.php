@@ -29,7 +29,7 @@ if ($pdo instanceof PDO && $loggedInUser !== null) {
     <title><?php echo h($pageTitle ?? 'Tiệm hoa Hanamiao'); ?></title>
     <link rel="stylesheet" href="css/fonts.css">
     <link rel="stylesheet" href="css/tokens.css">
-    <link rel="stylesheet" href="css/style.css?v=8">
+    <link rel="stylesheet" href="css/style.css?v=19">
 </head>
 <body>
 <div class="site-shell">
@@ -227,6 +227,10 @@ if ($pdo instanceof PDO && $loggedInUser !== null) {
                             $url = trim((string)($item['url'] ?? ''));
                             $isSafe = isSafeInternalUrl($url);
                             $currentLsp = isset($_GET['lsp']) ? (int)$_GET['lsp'] : 0;
+                            $currentTag = isset($_GET['tag']) && is_string($_GET['tag']) ? trim($_GET['tag']) : '';
+                            $currentSort = isset($_GET['sort']) && is_string($_GET['sort']) ? trim($_GET['sort']) : '';
+                            $currentLh = isset($_GET['lh']) ? (int)$_GET['lh'] : 0;
+                            $currentHoa = isset($_GET['hoa']) ? (int)$_GET['hoa'] : 0;
                             $isActive = false;
                             if ($isSafe) {
                                 $parsed = [];
@@ -234,8 +238,22 @@ if ($pdo instanceof PDO && $loggedInUser !== null) {
                                 parse_str($qStr, $parsed);
                                 $menuPage = (string)($parsed['page'] ?? '');
                                 $menuLsp = isset($parsed['lsp']) ? (int)$parsed['lsp'] : 0;
+                                $menuTag = isset($parsed['tag']) && is_string($parsed['tag']) ? trim($parsed['tag']) : '';
+                                $menuSort = isset($parsed['sort']) && is_string($parsed['sort']) ? trim($parsed['sort']) : '';
                                 if ($menuPage === $page) {
-                                    $isActive = ($menuLsp === 0 && $currentLsp === 0) || ($menuLsp > 0 && $menuLsp === $currentLsp) || ($menuPage === 'products' && $menuLsp === 0 && $hasChildren);
+                                    if ($menuPage === 'products') {
+                                        if ($menuTag !== '') {
+                                            $isActive = ($menuTag === $currentTag);
+                                        } elseif ($menuSort !== '') {
+                                            $isActive = ($menuSort === $currentSort);
+                                        } elseif ($menuLsp > 0) {
+                                            $isActive = ($menuLsp === $currentLsp);
+                                        } else {
+                                            $isActive = ($currentTag === '' && $currentSort !== 'newest' && $currentLh === 0 && $currentHoa === 0);
+                                        }
+                                    } else {
+                                        $isActive = true;
+                                    }
                                 }
                             }
                             ?>

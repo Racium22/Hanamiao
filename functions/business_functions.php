@@ -52,7 +52,7 @@ function getActiveProductsWithMeta(PDO $pdo, int $limit = 6, ?int $idLSP = null)
     ]);
 }
 
-function searchProductsWithMeta(PDO $pdo, array $filters = []): array
+function buildProductFilterConditions(array $filters = []): array
 {
     $params = [];
     $where = ['sp.TrangThai = 1', 'lsp.TrangThai = 1'];
@@ -61,6 +61,89 @@ function searchProductsWithMeta(PDO $pdo, array $filters = []): array
     if ($idLSP > 0) {
         $where[] = 'sp.ID_LSP = ?';
         $params[] = $idLSP;
+    }
+
+    $idLH = (int)($filters['lh'] ?? 0);
+    if ($idLH > 0) {
+        $where[] = 'EXISTS (
+            SELECT 1
+            FROM ThanhPhanBo tpb
+            INNER JOIN Hoa h ON h.ID_H = tpb.ID_H
+            WHERE tpb.ID_SP = sp.ID_SP
+              AND tpb.TrangThai = 1
+              AND h.TrangThai = 1
+              AND h.ID_LH = ?
+        )';
+        $params[] = $idLH;
+    }
+
+    $idHoa = (int)($filters['hoa'] ?? 0);
+    if ($idHoa > 0) {
+        $where[] = 'EXISTS (
+            SELECT 1
+            FROM ThanhPhanBo tpb
+            INNER JOIN Hoa h ON h.ID_H = tpb.ID_H
+            WHERE tpb.ID_SP = sp.ID_SP
+              AND tpb.TrangThai = 1
+              AND h.TrangThai = 1
+              AND tpb.ID_H = ?
+        )';
+        $params[] = $idHoa;
+    }
+
+    // Lọc nhiều loại hoa (LoaiHoa) cùng lúc dựa theo thành phần bó: sản phẩm chứa ÍT NHẤT MỘT loại hoa đã chọn
+    $lhIds = array_values(array_unique(array_filter(
+        array_map('intval', (array)($filters['lh_ids'] ?? [])),
+        static fn (int $v): bool => $v > 0
+    )));
+    if (count($lhIds) > 0) {
+        $placeholders = implode(',', array_fill(0, count($lhIds), '?'));
+        $where[] = "EXISTS (
+            SELECT 1
+            FROM ThanhPhanBo tpb
+            INNER JOIN Hoa h ON h.ID_H = tpb.ID_H
+            WHERE tpb.ID_SP = sp.ID_SP
+              AND tpb.TrangThai = 1
+              AND h.TrangThai = 1
+              AND h.ID_LH IN ({$placeholders})
+        )";
+        foreach ($lhIds as $lhId) {
+            $params[] = $lhId;
+        }
+    }
+
+    // Lọc nhiều giống hoa cụ thể (Hoa) cùng lúc: sản phẩm chứa ÍT NHẤT MỘT trong các hoa đã chọn
+    $hoaIds = array_values(array_unique(array_filter(
+        array_map('intval', (array)($filters['hoa_ids'] ?? [])),
+        static fn (int $v): bool => $v > 0
+    )));
+    if (count($hoaIds) > 0) {
+        $placeholders = implode(',', array_fill(0, count($hoaIds), '?'));
+        $where[] = "EXISTS (
+            SELECT 1
+            FROM ThanhPhanBo tpb
+            INNER JOIN Hoa h ON h.ID_H = tpb.ID_H
+            WHERE tpb.ID_SP = sp.ID_SP
+              AND tpb.TrangThai = 1
+              AND h.TrangThai = 1
+              AND tpb.ID_H IN ({$placeholders})
+        )";
+        foreach ($hoaIds as $hoaId) {
+            $params[] = $hoaId;
+        }
+    }
+
+    $tagSlug = trim((string)($filters['tag'] ?? ''));
+    if ($tagSlug !== '') {
+        $where[] = 'EXISTS (
+            SELECT 1
+            FROM SanPham_TagName spt
+            INNER JOIN TagName tn ON tn.ID_Tag = spt.ID_Tag
+            WHERE spt.ID_SP = sp.ID_SP
+              AND tn.TrangThai = 1
+              AND tn.Slug = ?
+        )';
+        $params[] = $tagSlug;
     }
 
     $keyword = trim((string)($filters['q'] ?? ''));
@@ -77,8 +160,6 @@ function searchProductsWithMeta(PDO $pdo, array $filters = []): array
         $params[] = $excludeId;
     }
 
-    $whereSql = implode(' AND ', $where);
-
     $having = [];
     $priceRange = (string)($filters['price'] ?? '');
     if ($priceRange === 'under400') {
@@ -87,20 +168,177 @@ function searchProductsWithMeta(PDO $pdo, array $filters = []): array
         $having[] = 'GiaBanHienTai IS NOT NULL AND GiaBanHienTai BETWEEN 400000 AND 600000';
     } elseif ($priceRange === 'over600') {
         $having[] = 'GiaBanHienTai IS NOT NULL AND GiaBanHienTai > 600000';
+    } elseif ($priceRange === '600to800') {
+        $having[] = 'GiaBanHienTai IS NOT NULL AND GiaBanHienTai > 600000 AND GiaBanHienTai <= 800000';
+    } elseif ($priceRange === 'over800') {
+        $having[] = 'GiaBanHienTai IS NOT NULL AND GiaBanHienTai > 800000';
     }
-    $havingSql = count($having) > 0 ? ('HAVING ' . implode(' AND ', $having)) : '';
+
+    return [
+        'whereSql' => implode(' AND ', $where),
+        'params' => $params,
+        'havingSql' => count($having) > 0 ? ('HAVING ' . implode(' AND ', $having)) : '',
+    ];
+}
+
+/**
+ * Danh sách Loại hoa chính (không tính hoa phụ & lá trang trí)
+ * kèm ảnh đại diện và số sản phẩm đang bán có chứa loại hoa đó trong thành phần bó.
+ */
+function getFlowerTypeFilterOptions(PDO $pdo): array
+{
+    $sql = "SELECT lh.ID_LH, lh.TenLH,
+                   (
+                       SELECT h2.HinhAnh
+                       FROM Hoa h2
+                       WHERE h2.ID_LH = lh.ID_LH
+                         AND h2.TrangThai = 1
+                         AND h2.HinhAnh IS NOT NULL
+                         AND h2.HinhAnh <> ''
+                       ORDER BY h2.ID_H ASC
+                       LIMIT 1
+                   ) AS HinhAnh,
+                   COUNT(DISTINCT sp.ID_SP) AS SoSanPham
+            FROM LoaiHoa lh
+            LEFT JOIN Hoa h ON h.ID_LH = lh.ID_LH AND h.TrangThai = 1
+            LEFT JOIN ThanhPhanBo tpb ON tpb.ID_H = h.ID_H AND tpb.TrangThai = 1
+            LEFT JOIN SanPham sp ON sp.ID_SP = tpb.ID_SP AND sp.TrangThai = 1
+            WHERE lh.TrangThai = 1
+              AND lh.TenLH NOT LIKE '%Hoa Phụ%'
+              AND lh.TenLH NOT LIKE '%Lá Trang Trí%'
+            GROUP BY lh.ID_LH, lh.TenLH
+            ORDER BY lh.ID_LH ASC";
+    return $pdo->query($sql)->fetchAll();
+}
+
+/**
+ * Danh sách hoa đang hoạt động kèm số sản phẩm đang bán có chứa hoa đó (dùng cho bộ lọc).
+ */
+function getFlowerFilterOptions(PDO $pdo): array
+{
+    $sql = 'SELECT h.ID_H, h.TenHoa, h.ID_LH, h.HinhAnh, lh.TenLH,
+                   COUNT(DISTINCT sp.ID_SP) AS SoSanPham
+            FROM Hoa h
+            INNER JOIN LoaiHoa lh ON lh.ID_LH = h.ID_LH AND lh.TrangThai = 1
+            LEFT JOIN ThanhPhanBo tpb ON tpb.ID_H = h.ID_H AND tpb.TrangThai = 1
+            LEFT JOIN SanPham sp ON sp.ID_SP = tpb.ID_SP AND sp.TrangThai = 1
+            WHERE h.TrangThai = 1
+            GROUP BY h.ID_H, h.TenHoa, h.ID_LH, h.HinhAnh, lh.TenLH
+            ORDER BY h.ID_LH ASC, h.TenHoa ASC';
+    return $pdo->query($sql)->fetchAll();
+}
+
+function getFlowerFilterTitle(PDO $pdo, int $idLH, int $idHoa): string
+{
+    if ($idHoa > 0) {
+        $stmt = $pdo->prepare('SELECT TenHoa FROM Hoa WHERE ID_H = ? AND TrangThai = 1 LIMIT 1');
+        $stmt->execute([$idHoa]);
+        $name = $stmt->fetchColumn();
+        if (is_string($name) && $name !== '') {
+            return $name;
+        }
+    }
+    if ($idLH > 0) {
+        $stmt = $pdo->prepare('SELECT TenLH FROM LoaiHoa WHERE ID_LH = ? AND TrangThai = 1 LIMIT 1');
+        $stmt->execute([$idLH]);
+        $name = $stmt->fetchColumn();
+        if (is_string($name) && $name !== '') {
+            return $name;
+        }
+    }
+    return '';
+}
+
+function getTagFilterTitle(PDO $pdo, string $tagSlug): string
+{
+    $tagSlug = trim($tagSlug);
+    if ($tagSlug === '') {
+        return '';
+    }
+    $stmt = $pdo->prepare('SELECT TenTag FROM TagName WHERE Slug = ? AND TrangThai = 1 LIMIT 1');
+    $stmt->execute([$tagSlug]);
+    $name = $stmt->fetchColumn();
+    return (is_string($name) && $name !== '') ? $name : '';
+}
+
+function getProductTags(PDO $pdo, int $idSP): array
+{
+    if ($idSP <= 0) {
+        return [];
+    }
+    $stmt = $pdo->prepare(
+        'SELECT tn.ID_Tag, tn.TenTag, tn.Slug, tn.MauSac
+         FROM SanPham_TagName spt
+         INNER JOIN TagName tn ON tn.ID_Tag = spt.ID_Tag
+         WHERE spt.ID_SP = ? AND tn.TrangThai = 1
+         ORDER BY tn.ID_Tag ASC'
+    );
+    $stmt->execute([$idSP]);
+    return $stmt->fetchAll();
+}
+
+function searchProductsWithMeta(PDO $pdo, array $filters = []): array
+{
+    $built = buildProductFilterConditions($filters);
+    $whereSql = $built['whereSql'];
+    $params = $built['params'];
+    $havingSql = $built['havingSql'];
+
+    $lhIds = array_values(array_unique(array_filter(
+        array_map('intval', (array)($filters['lh_ids'] ?? [])),
+        static fn (int $v): bool => $v > 0
+    )));
+    $hoaIds = array_values(array_unique(array_filter(
+        array_map('intval', (array)($filters['hoa_ids'] ?? [])),
+        static fn (int $v): bool => $v > 0
+    )));
+
+    $selectParams = [];
+    $matchedSelectSql = '0 AS MatchedFlowerCount';
+    $matchOrderPrefix = '';
+    if (count($lhIds) > 0) {
+        $placeholders = implode(',', array_fill(0, count($lhIds), '?'));
+        $matchedSelectSql = "(
+            SELECT COUNT(DISTINCT h_m.ID_LH)
+            FROM ThanhPhanBo tpb_m
+            INNER JOIN Hoa h_m ON h_m.ID_H = tpb_m.ID_H
+            WHERE tpb_m.ID_SP = sp.ID_SP
+              AND tpb_m.TrangThai = 1
+              AND h_m.TrangThai = 1
+              AND h_m.ID_LH IN ({$placeholders})
+        ) AS MatchedFlowerCount";
+        $selectParams = $lhIds;
+        $matchOrderPrefix = 'MatchedFlowerCount DESC, ';
+    } elseif (count($hoaIds) > 0) {
+        $placeholders = implode(',', array_fill(0, count($hoaIds), '?'));
+        $matchedSelectSql = "(
+            SELECT COUNT(DISTINCT tpb_m.ID_H)
+            FROM ThanhPhanBo tpb_m
+            INNER JOIN Hoa h_m ON h_m.ID_H = tpb_m.ID_H
+            WHERE tpb_m.ID_SP = sp.ID_SP
+              AND tpb_m.TrangThai = 1
+              AND h_m.TrangThai = 1
+              AND tpb_m.ID_H IN ({$placeholders})
+        ) AS MatchedFlowerCount";
+        $selectParams = $hoaIds;
+        $matchOrderPrefix = 'MatchedFlowerCount DESC, ';
+    }
 
     $sort = (string)($filters['sort'] ?? 'default');
     $orderSql = match ($sort) {
-        'price_asc' => 'ORDER BY (GiaBanHienTai IS NULL) ASC, GiaBanHienTai ASC, sp.ID_SP ASC',
-        'price_desc' => 'ORDER BY (GiaBanHienTai IS NULL) ASC, GiaBanHienTai DESC, sp.ID_SP ASC',
-        'newest' => 'ORDER BY sp.ID_SP DESC',
-        default => 'ORDER BY sp.ID_SP ASC',
+        'price_asc' => "ORDER BY {$matchOrderPrefix}(GiaBanHienTai IS NULL) ASC, GiaBanHienTai ASC, sp.ID_SP ASC",
+        'price_desc' => "ORDER BY {$matchOrderPrefix}(GiaBanHienTai IS NULL) ASC, GiaBanHienTai DESC, sp.ID_SP ASC",
+        'newest' => "ORDER BY {$matchOrderPrefix}sp.ID_SP DESC",
+        default => "ORDER BY {$matchOrderPrefix}sp.ID_SP ASC",
     };
 
-    $limit = (int)($filters['limit'] ?? 48);
-    $limit = max(1, min(100, $limit));
-    $offset = max(0, (int)($filters['offset'] ?? 0));
+    $limit = array_key_exists('limit', $filters) ? (int)$filters['limit'] : 48;
+    $limitSql = '';
+    if ($limit > 0) {
+        $limit = max(1, min(1000, $limit));
+        $offset = max(0, (int)($filters['offset'] ?? 0));
+        $limitSql = "LIMIT {$limit} OFFSET {$offset}";
+    }
 
     $sql = "SELECT
                 sp.ID_SP,
@@ -109,6 +347,7 @@ function searchProductsWithMeta(PDO $pdo, array $filters = []): array
                 sp.HinhAnh,
                 sp.MoTa,
                 lsp.TenLoaiSanPham,
+                {$matchedSelectSql},
                 (
                     SELECT g.GiaBan
                     FROM LichSuGia g
@@ -137,10 +376,10 @@ function searchProductsWithMeta(PDO $pdo, array $filters = []): array
             WHERE {$whereSql}
             {$havingSql}
             {$orderSql}
-            LIMIT {$limit} OFFSET {$offset}";
+            {$limitSql}";
 
     $stmt = $pdo->prepare($sql);
-    $stmt->execute($params);
+    $stmt->execute(array_merge($selectParams, $params));
     return $stmt->fetchAll();
 }
 
@@ -149,35 +388,10 @@ function searchProductsPaginated(PDO $pdo, array $filters = [], int $pageNum = 1
     $perPage = max(1, min(48, $perPage));
     $pageNum = max(1, $pageNum);
 
-    $params = [];
-    $where = ['sp.TrangThai = 1', 'lsp.TrangThai = 1'];
-
-    $idLSP = (int)($filters['lsp'] ?? 0);
-    if ($idLSP > 0) {
-        $where[] = 'sp.ID_LSP = ?';
-        $params[] = $idLSP;
-    }
-
-    $keyword = trim((string)($filters['q'] ?? ''));
-    if ($keyword !== '') {
-        $where[] = '(sp.TenSanPham LIKE ? OR sp.MoTa LIKE ?)';
-        $like = '%' . $keyword . '%';
-        $params[] = $like;
-        $params[] = $like;
-    }
-
-    $whereSql = implode(' AND ', $where);
-
-    $having = [];
-    $priceRange = (string)($filters['price'] ?? '');
-    if ($priceRange === 'under400') {
-        $having[] = 'GiaBanHienTai IS NOT NULL AND GiaBanHienTai < 400000';
-    } elseif ($priceRange === '400to600') {
-        $having[] = 'GiaBanHienTai IS NOT NULL AND GiaBanHienTai BETWEEN 400000 AND 600000';
-    } elseif ($priceRange === 'over600') {
-        $having[] = 'GiaBanHienTai IS NOT NULL AND GiaBanHienTai > 600000';
-    }
-    $havingSql = count($having) > 0 ? ('HAVING ' . implode(' AND ', $having)) : '';
+    $built = buildProductFilterConditions($filters);
+    $whereSql = $built['whereSql'];
+    $params = $built['params'];
+    $havingSql = $built['havingSql'];
 
     $countSql = "SELECT COUNT(*) FROM (
                     SELECT sp.ID_SP,

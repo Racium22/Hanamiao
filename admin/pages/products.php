@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * FILE: admin/pages/products.php
- * Quản lý Sản phẩm thành phẩm (SanPham) kèm ảnh thật, giá hiện hành & liên kết nhanh BOM/Giá.
+ * Quản lý Sản phẩm thành phẩm (SanPham) kèm ảnh thật, giá hiện hành & trạng thái bán.
  */
 
 $products = [];
@@ -14,8 +14,6 @@ $editId = isset($_GET['edit']) ? (int)$_GET['edit'] : 0;
 $canProductCreate = hasPermission('product.create', $pdo);
 $canProductUpdate = hasPermission('product.update', $pdo);
 $canProductDelete = hasPermission('product.delete', $pdo);
-$canBomManage = hasPermission('bom.manage', $pdo);
-$canPriceManage = hasPermission('price.manage', $pdo);
 
 // Chặn truy cập trực tiếp ?edit=... khi không có quyền product.update (Lab 11 / TX08)
 if ($editId > 0 && !$canProductUpdate) {
@@ -136,14 +134,26 @@ if ($pdo instanceof PDO) {
 
     <section class="admin-card">
         <div class="admin-card-head">
-            <h2 class="admin-card-title">Danh sách sản phẩm (<?php echo count($products); ?>)</h2>
+            <h2 class="admin-card-title">Danh sách sản phẩm (<span id="productCountVisible"><?php echo count($products); ?></span>)</h2>
+            <?php if (count($products) > 0): ?>
+                <div class="admin-search-inline">
+                    <input
+                        id="productListSearch"
+                        type="search"
+                        class="admin-input"
+                        placeholder="Tìm tên sản phẩm..."
+                        aria-label="Tìm kiếm trong danh sách sản phẩm"
+                        autocomplete="off"
+                    >
+                </div>
+            <?php endif; ?>
         </div>
 
         <?php if (count($products) === 0): ?>
             <div class="admin-empty-inline"><p class="admin-muted">Chưa có sản phẩm nào.</p></div>
         <?php else: ?>
             <div class="admin-table-wrap">
-                <table class="admin-table">
+                <table class="admin-table" id="productListTable">
                     <thead>
                         <tr>
                             <th>Sản phẩm</th>
@@ -155,8 +165,12 @@ if ($pdo instanceof PDO) {
                     </thead>
                     <tbody>
                         <?php foreach ($products as $sp): ?>
-                            <?php $id = (int)$sp['ID_SP']; $active = (int)$sp['TrangThai'] === 1; ?>
-                            <tr>
+                            <?php
+                            $id = (int)$sp['ID_SP'];
+                            $active = (int)$sp['TrangThai'] === 1;
+                            $rowSearch = $sp['TenSanPham'] . ' ' . $sp['TenLoaiSanPham'];
+                            ?>
+                            <tr data-search="<?php echo h($rowSearch); ?>">
                                 <td>
                                     <div class="admin-item-cell">
                                         <img class="admin-thumb-sm" src="<?php echo h(getImageUrl($sp['HinhAnh'], '../')); ?>" alt="<?php echo h($sp['TenSanPham']); ?>">
@@ -179,21 +193,6 @@ if ($pdo instanceof PDO) {
                                 </td>
                                 <td class="text-right">
                                     <div class="admin-row-actions">
-                                        <?php if ($canBomManage): ?>
-                                            <a class="admin-btn admin-btn-outline admin-btn-sm" href="index.php?page=product_bom&amp;sp=<?php echo $id; ?>">Bó hoa</a>
-                                        <?php else: ?>
-                                            <button type="button" class="admin-btn admin-btn-outline admin-btn-sm" disabled title="Chưa có quyền bom.manage">Bó hoa</button>
-                                        <?php endif; ?>
-                                        <?php if ($canPriceManage): ?>
-                                            <a class="admin-btn admin-btn-outline admin-btn-sm" href="index.php?page=product_prices&amp;sp=<?php echo $id; ?>">Giá</a>
-                                        <?php else: ?>
-                                            <button type="button" class="admin-btn admin-btn-outline admin-btn-sm" disabled title="Chưa có quyền price.manage">Giá</button>
-                                        <?php endif; ?>
-                                        <?php if ($canProductUpdate): ?>
-                                            <a class="admin-btn admin-btn-outline admin-btn-sm" href="index.php?page=products&amp;edit=<?php echo $id; ?>">Sửa</a>
-                                        <?php else: ?>
-                                            <button type="button" class="admin-btn admin-btn-outline admin-btn-sm" disabled title="Chưa có quyền product.update">Sửa</button>
-                                        <?php endif; ?>
                                         <?php if ($canProductDelete): ?>
                                             <form action="actions/product_save.php" method="post" data-confirm="Xác nhận thay đổi trạng thái bán sản phẩm này?">
                                                 <?php echo csrfInput(); ?>
@@ -212,10 +211,45 @@ if ($pdo instanceof PDO) {
                                 </td>
                             </tr>
                         <?php endforeach; ?>
+                        <tr id="productListEmptyRow" hidden>
+                            <td colspan="5" class="text-center admin-muted">Không tìm thấy sản phẩm phù hợp.</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
+
+            <script>
+            (function () {
+                var input = document.getElementById('productListSearch');
+                var table = document.getElementById('productListTable');
+                var countEl = document.getElementById('productCountVisible');
+                var emptyRow = document.getElementById('productListEmptyRow');
+                if (!input || !table) return;
+
+                var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr[data-search]'));
+
+                function normalizeVi(str) {
+                    return (str || '')
+                        .toLowerCase()
+                        .normalize('NFD')
+                        .replace(/[\u0300-\u036f]/g, '')
+                        .replace(/đ/g, 'd');
+                }
+
+                input.addEventListener('input', function () {
+                    var q = normalizeVi(input.value.trim());
+                    var visible = 0;
+                    rows.forEach(function (row) {
+                        var hay = normalizeVi(row.getAttribute('data-search') || '');
+                        var matched = q === '' || hay.indexOf(q) !== -1;
+                        row.hidden = !matched;
+                        if (matched) visible++;
+                    });
+                    if (countEl) countEl.textContent = String(visible);
+                    if (emptyRow) emptyRow.hidden = visible > 0;
+                });
+            })();
+            </script>
         <?php endif; ?>
     </section>
 </div>
-

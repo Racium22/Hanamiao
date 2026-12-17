@@ -152,9 +152,9 @@ try {
     }
 
     if ($currentStatus === 'ChoXacNhan' && $nextStatus === 'DangChuanBi') {
-        $updStmt = $pdo->prepare('UPDATE DonHang SET TrangThaiDon = ?, ID_ND = ?, NgayDuyet = NOW() WHERE ID_DH = ?');
+        $updStmt = $pdo->prepare('UPDATE DonHang SET TrangThaiDon = ?, ID_ND = COALESCE(ID_ND, ?), NgayDuyet = COALESCE(NgayDuyet, NOW()) WHERE ID_DH = ?');
     } else {
-        $updStmt = $pdo->prepare('UPDATE DonHang SET TrangThaiDon = ?, ID_ND = ? WHERE ID_DH = ?');
+        $updStmt = $pdo->prepare('UPDATE DonHang SET TrangThaiDon = ?, ID_ND = COALESCE(ID_ND, ?) WHERE ID_DH = ?');
     }
     $updStmt->execute([$nextStatus, (int)$currentAdmin['ID_ND'], $idDh]);
 

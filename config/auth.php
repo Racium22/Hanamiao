@@ -80,6 +80,16 @@ function isAdminLoggedIn(): bool
     return $role !== '' && $role !== 'guest' && $role !== 'khachhang';
 }
 
+function isCustomerLoggedIn(): bool
+{
+    $user = getCurrentUser();
+    if ($user === null) {
+        return false;
+    }
+    $role = (string)($user['MaVaiTro'] ?? $user['Quyen'] ?? 'guest');
+    return $role === 'khachhang';
+}
+
 function loginUser(array $user): void
 {
     initSession();
