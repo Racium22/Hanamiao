@@ -79,17 +79,15 @@ if ($pdo instanceof PDO) {
                 <input id="ten_sp" name="ten_sp" type="text" class="admin-input" maxlength="180" value="<?php echo h($editProduct['TenSanPham'] ?? ''); ?>" required>
             </div>
 
-            <div class="admin-form-row">
+            <div class="admin-form-row" style="grid-template-columns: 1.4fr 1fr;">
                 <div class="admin-field">
                     <label for="id_lsp" class="admin-label">Loại sản phẩm <span class="required-mark">*</span></label>
                     <?php $selLsp = (int)($editProduct['ID_LSP'] ?? 0); ?>
                     <select id="id_lsp" name="id_lsp" class="admin-input" required>
-                        <option value="">-- Chọn loại --</option>
+                        <option value="" disabled<?php echo $selLsp === 0 ? ' selected' : ''; ?> hidden>Chọn loại sản phẩm</option>
                         <?php foreach ($productTypes as $lsp): ?>
                             <?php $idL = (int)$lsp['ID_LSP']; ?>
-                            <option value="<?php echo $idL; ?>"<?php echo $selLsp === $idL ? ' selected' : ''; ?>>
-                                <?php echo h($lsp['TenLoaiSanPham']); ?>
-                            </option>
+                            <option value="<?php echo $idL; ?>"<?php echo $selLsp === $idL ? ' selected' : ''; ?>><?php echo h($lsp['TenLoaiSanPham']); ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
