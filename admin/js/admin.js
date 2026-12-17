@@ -81,14 +81,129 @@
     });
   });
 
-  // 4. Quản lý dòng động cho Phiếu nhập kho & Phiếu hao hụt
+  // 4. Quản lý dòng động cho Phiếu nhập kho & Phiếu hao hụt + Ô tìm kiếm hoa kèm ảnh
+  function normalizeVi(str) {
+    return String(str || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .trim();
+  }
+
+  function initFlowerPicker(root) {
+    (root || document).querySelectorAll('[data-flower-picker]').forEach(function (picker) {
+      if (picker.getAttribute('data-picker-init') === '1') return;
+      picker.setAttribute('data-picker-init', '1');
+
+      var hiddenId = picker.querySelector('[data-flower-id]');
+      var input = picker.querySelector('[data-flower-input]');
+      var clearBtn = picker.querySelector('[data-flower-clear]');
+      var list = picker.querySelector('[data-flower-list]');
+      var emptyEl = picker.querySelector('[data-flower-empty]');
+      var options = Array.prototype.slice.call(picker.querySelectorAll('[data-flower-option]'));
+      if (!hiddenId || !input || !list) return;
+
+      function filterOptions() {
+        var q = normalizeVi(input.value);
+        var visibleCount = 0;
+        options.forEach(function (opt) {
+          var hay = normalizeVi(opt.getAttribute('data-search') || opt.textContent);
+          var match = q === '' || hay.indexOf(q) !== -1;
+          opt.hidden = !match;
+          if (match) visibleCount++;
+        });
+        if (emptyEl) emptyEl.hidden = visibleCount > 0;
+      }
+
+      function openList() {
+        filterOptions();
+        list.hidden = false;
+      }
+
+      function closeList() {
+        list.hidden = true;
+      }
+
+      input.addEventListener('focus', openList);
+      input.addEventListener('input', function () {
+        hiddenId.value = '';
+        options.forEach(function (o) { o.classList.remove('is-selected'); });
+        openList();
+      });
+
+      options.forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          var id = opt.getAttribute('data-id') || '';
+          var label = opt.getAttribute('data-label') || '';
+          hiddenId.value = id;
+          input.value = label;
+          options.forEach(function (o) { o.classList.toggle('is-selected', o === opt); });
+          closeList();
+        });
+      });
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+          hiddenId.value = '';
+          input.value = '';
+          options.forEach(function (o) { o.classList.remove('is-selected'); });
+          input.focus();
+          openList();
+        });
+      }
+
+      document.addEventListener('click', function (e) {
+        if (!picker.contains(e.target)) {
+          closeList();
+        }
+      });
+
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeList();
+      });
+    });
+  }
+
+  initFlowerPicker(document);
+
   document.querySelectorAll('[data-dynamic-rows]').forEach(function (container) {
     var tbody = container.querySelector('[data-rows-body]');
     var template = container.querySelector('template[data-row-template]');
     var addBtn = container.querySelector('[data-add-row]');
     var totalEl = container.querySelector('[data-grand-total]');
+    var formEl = container.querySelector('form');
 
     if (!tbody || !template || !addBtn) return;
+
+    if (formEl) {
+      formEl.addEventListener('submit', function (event) {
+        var missingInput = null;
+        tbody.querySelectorAll('[data-flower-picker]').forEach(function (pk) {
+          var hid = pk.querySelector('[data-flower-id]');
+          var inp = pk.querySelector('[data-flower-input]');
+          if (hid && (!hid.value || parseInt(hid.value, 10) <= 0) && !missingInput) {
+            missingInput = inp;
+          }
+        });
+        if (missingInput) {
+          event.preventDefault();
+          if (window.Swal) {
+            window.Swal.fire({
+              title: 'Chưa chọn hoa nguyên liệu',
+              text: 'Vui lòng tìm và chọn hoa trong danh sách đề xuất cho tất cả các dòng.',
+              icon: 'warning',
+              confirmButtonColor: '#7a2e4d',
+              confirmButtonText: 'Đã hiểu'
+            }).then(function () {
+              missingInput.focus();
+            });
+          } else {
+            missingInput.focus();
+          }
+        }
+      });
+    }
 
     function recalcTotals() {
       if (!totalEl) return;
@@ -129,7 +244,10 @@
       var fragment = template.content.cloneNode(true);
       var newRow = fragment.querySelector('tr');
       tbody.appendChild(fragment);
-      if (newRow) bindRowEvents(newRow);
+      if (newRow) {
+        bindRowEvents(newRow);
+        initFlowerPicker(newRow);
+      }
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         window.lucide.createIcons();
       }

@@ -165,7 +165,7 @@ if ($pdo instanceof PDO && $idSp > 0) {
                         <tr>
                             <th>Nguyên liệu hoa</th>
                             <th>Loại hoa</th>
-                            <th class="text-right">Định mức / bó</th>
+                            <th class="text-right">Thành phần</th>
                         </tr>
                     </thead>
                     <tbody>

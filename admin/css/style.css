@@ -217,7 +217,8 @@ body.admin-body {
   cursor: pointer;
   max-width: 100%;
   text-align: center;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  flex-shrink: 0;
   outline: none;
   transition: background-color var(--transition-fast), color var(--transition-fast);
 }
@@ -811,7 +812,7 @@ select.admin-input {
 
 .admin-split-grid {
   display: grid;
-  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 330px) minmax(0, 1fr);
   gap: var(--space-4);
   align-items: start;
 }
@@ -863,7 +864,13 @@ select.admin-input {
   align-items: center;
   justify-content: flex-end;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.admin-row-actions form {
+  margin: 0;
+  display: inline-flex;
 }
 
 .admin-textarea {
@@ -1758,4 +1765,50 @@ button.admin-product-suggest-item {
   .admin-product-picker-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+
+/* ==========================================================================
+ * CÂN BẰNG BỐ CỤC ADMIN TRÊN MÀN HÌNH LAPTOP 13"-14" (<= 1380px, VD: Latitude 7390)
+ * ========================================================================== */
+.admin-badge {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.admin-table th,
+.admin-table td.tabular-nums {
+  white-space: nowrap;
+}
+
+@media (max-width: 1380px) {
+  .admin-split-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Ô tìm kiếm chọn hoa nguyên liệu kèm ảnh trong Phiếu nhập & Hao hụt */
+.admin-table-wrap-dropdown {
+  overflow: visible;
+}
+
+.admin-flower-picker {
+  width: 100%;
+  min-width: 240px;
+}
+
+.admin-flower-option {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-flower-stock-tag {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
 }

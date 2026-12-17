@@ -14,7 +14,7 @@ $viewId = isset($_GET['view']) ? (int)$_GET['view'] : 0;
 
 if ($pdo instanceof PDO) {
     try {
-        $flowers = $pdo->query('SELECT ID_H, TenHoa, SoLuongTon FROM Hoa WHERE TrangThai = 1 ORDER BY TenHoa ASC')->fetchAll();
+        $flowers = $pdo->query('SELECT ID_H, TenHoa, SoLuongTon, HinhAnh FROM Hoa WHERE TrangThai = 1 ORDER BY TenHoa ASC')->fetchAll();
 
         $wastages = $pdo->query(
             'SELECT hh.ID_HH, hh.NgayGhiNhan, hh.LyDo, nd.TenND,
@@ -116,7 +116,51 @@ if ($pdo instanceof PDO) {
             <input id="ly_do" name="ly_do" type="text" class="admin-input" maxlength="255" placeholder="Ví dụ: Hoa héo cuối ngày, gãy cành khi bảo quản..." required>
         </div>
 
-        <div class="admin-table-wrap">
+        <?php
+        $renderWastageFlowerPicker = static function (array $flowers): void {
+            ?>
+            <div class="admin-product-search-wrap admin-flower-picker" data-flower-picker>
+                <input type="hidden" name="id_h[]" value="" data-flower-id>
+                <div class="admin-product-search-field">
+                    <input
+                        type="text"
+                        class="admin-input"
+                        placeholder="Nhập tên hoa để tìm..."
+                        autocomplete="off"
+                        data-flower-input
+                    >
+                    <button type="button" class="admin-product-search-clear" data-flower-clear title="Xóa chọn" aria-label="Xóa chọn">&times;</button>
+                </div>
+                <div class="admin-product-suggest" data-flower-list role="listbox" aria-label="Danh sách hoa nguyên liệu" hidden>
+                    <?php foreach ($flowers as $hItem): ?>
+                        <?php
+                        $hid = (int)$hItem['ID_H'];
+                        $hName = (string)$hItem['TenHoa'];
+                        $hStock = (int)$hItem['SoLuongTon'];
+                        $hImg = getImageUrl($hItem['HinhAnh'] ?? null, '../');
+                        ?>
+                        <button
+                            type="button"
+                            class="admin-product-suggest-item admin-flower-option"
+                            data-flower-option
+                            data-id="<?php echo $hid; ?>"
+                            data-label="<?php echo h($hName . ' (còn: ' . $hStock . ' bông)'); ?>"
+                            data-search="<?php echo h($hName . ' ' . $hid); ?>"
+                            role="option"
+                        >
+                            <img class="admin-thumb-xs" src="<?php echo h($hImg); ?>" alt="<?php echo h($hName); ?>">
+                            <span class="admin-product-suggest-name"><?php echo h($hName); ?></span>
+                            <span class="admin-flower-stock-tag tabular-nums">còn: <?php echo $hStock; ?></span>
+                        </button>
+                    <?php endforeach; ?>
+                    <div class="admin-product-suggest-empty" data-flower-empty hidden>Không tìm thấy hoa phù hợp.</div>
+                </div>
+            </div>
+            <?php
+        };
+        ?>
+
+        <div class="admin-table-wrap admin-table-wrap-dropdown">
             <table class="admin-table">
                 <thead>
                     <tr>
@@ -127,16 +171,7 @@ if ($pdo instanceof PDO) {
                 </thead>
                 <tbody data-rows-body>
                     <tr>
-                        <td>
-                            <select name="id_h[]" class="admin-input" required>
-                                <option value="">-- Chọn hoa --</option>
-                                <?php foreach ($flowers as $hItem): ?>
-                                    <option value="<?php echo (int)$hItem['ID_H']; ?>">
-                                        <?php echo h($hItem['TenHoa']); ?> (còn: <?php echo (int)$hItem['SoLuongTon']; ?> bông)
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </td>
+                        <td><?php $renderWastageFlowerPicker($flowers); ?></td>
                         <td><input name="so_luong[]" type="number" min="1" value="1" class="admin-input tabular-nums" required></td>
                         <td class="text-right">
                             <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-remove-row>Xóa</button>
@@ -148,16 +183,7 @@ if ($pdo instanceof PDO) {
 
         <template data-row-template>
             <tr>
-                <td>
-                    <select name="id_h[]" class="admin-input" required>
-                        <option value="">-- Chọn hoa --</option>
-                        <?php foreach ($flowers as $hItem): ?>
-                            <option value="<?php echo (int)$hItem['ID_H']; ?>">
-                                <?php echo h($hItem['TenHoa']); ?> (còn: <?php echo (int)$hItem['SoLuongTon']; ?> bông)
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </td>
+                <td><?php $renderWastageFlowerPicker($flowers); ?></td>
                 <td><input name="so_luong[]" type="number" min="1" value="1" class="admin-input tabular-nums" required></td>
                 <td class="text-right">
                     <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-remove-row>Xóa</button>
