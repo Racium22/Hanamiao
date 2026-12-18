@@ -6,18 +6,22 @@ declare(strict_types=1);
  * Nhiệm vụ: Xử lý thêm / cập nhật / xóa sản phẩm trong giỏ hàng Session (POST - Redirect - GET).
  */
 
+// Nạp các tệp cấu hình, kết nối CSDL, hàm tiện ích và nghiệp vụ
 require_once __DIR__ . '/../config/auth.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../functions/helpers.php';
 require_once __DIR__ . '/../functions/business_functions.php';
 
+// Khởi tạo phiên làm việc (Session)
 initSession();
 
+// Nhận diện yêu cầu gọi qua AJAX (XMLHttpRequest hoặc tham số ajax=1)
 $isAjax = (
     (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower((string)$_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest')
     || ((string)($_POST['ajax'] ?? '') === '1')
 );
 
+// Hàm đóng gói phản hồi: trả về JSON nếu là AJAX, ngược lại lưu flash và chuyển hướng (PRG)
 $respond = static function (bool $ok, string $message, string $redirectTarget) use ($isAjax): void {
     if ($isAjax) {
         header('Content-Type: application/json; charset=UTF-8');
@@ -36,16 +40,19 @@ $respond = static function (bool $ok, string $message, string $redirectTarget) u
     exit;
 };
 
+// Chỉ chấp nhận phương thức POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../index.php?page=cart');
     exit;
 }
 
+// Kiểm tra mã bảo mật CSRF token
 $token = $_POST['csrf_token'] ?? null;
 if (!verifyCsrfToken(is_string($token) ? $token : null)) {
     $respond(false, 'Phiên biểu mẫu không hợp lệ. Vui lòng thử lại.', '../index.php?page=cart');
 }
 
+// Đọc tham số thao tác giỏ hàng và lọc danh sách trang chuyển hướng hợp lệ
 $action = trim((string)($_POST['action'] ?? ''));
 $idSp = filter_input(INPUT_POST, 'id_sp', FILTER_VALIDATE_INT);
 $qty = filter_input(INPUT_POST, 'qty', FILTER_VALIDATE_INT);
@@ -60,10 +67,12 @@ $allowedRedirects = [
 ];
 $redirectUrl = $allowedRedirects[$redirect] ?? '../index.php?page=cart';
 
+// Đảm bảo cấu trúc mảng giỏ hàng trong Session luôn tồn tại
 if (!isset($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
     $_SESSION['cart'] = [];
 }
 
+// Trường hợp làm trống toàn bộ giỏ hàng
 if ($action === 'clear') {
     $_SESSION['cart'] = [];
     setFlash('success', 'Đã làm trống giỏ hàng.');
@@ -71,6 +80,7 @@ if ($action === 'clear') {
     exit;
 }
 
+// Trường hợp xóa một sản phẩm khỏi giỏ hàng
 if ($action === 'remove') {
     if ($idSp !== false && $idSp !== null && isset($_SESSION['cart'][$idSp])) {
         unset($_SESSION['cart'][$idSp]);
@@ -80,11 +90,13 @@ if ($action === 'remove') {
     exit;
 }
 
+// Kiểm tra tính hợp lệ của mã sản phẩm trước khi truy vấn CSDL
 if ($idSp === false || $idSp === null || $idSp <= 0) {
     $respond(false, 'Sản phẩm không hợp lệ.', $redirectUrl);
 }
 
 try {
+    // Kết nối CSDL và truy vấn thông tin chi tiết sản phẩm (giá bán, tồn kho khả dụng)
     $pdo = getConnection();
     $product = getProductDetailById($pdo, $idSp);
 
@@ -99,6 +111,7 @@ try {
     $maxPerOrder = 50;
     $todayStock = (int)$product['SoLuongKhaDung'];
 
+    // Xử lý thêm sản phẩm vào giỏ hoặc cập nhật số lượng trong Session
     if ($action === 'add') {
         $addQty = ($qty === false || $qty === null || $qty < 1) ? 1 : $qty;
         $currentQty = (int)($_SESSION['cart'][$idSp] ?? 0);
@@ -124,6 +137,7 @@ try {
     }
     $respond(false, 'Thao tác giỏ hàng không hợp lệ.', $redirectUrl);
 } catch (PDOException $exception) {
+    // Ghi log lỗi CSDL và trả thông báo lỗi an toàn cho người dùng
     error_log('[Hanamiao Cart Action] ' . $exception->getMessage());
     $respond(false, 'Không thể cập nhật giỏ hàng lúc này. Vui lòng thử lại.', $redirectUrl);
 }

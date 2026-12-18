@@ -6,23 +6,28 @@ declare(strict_types=1);
  * Xử lý đăng ký tài khoản khách hàng mới (MaVaiTro = 'khachhang').
  */
 
+// Nạp các tệp cấu hình xác thực, kết nối CSDL và hàm tiện ích
 require_once __DIR__ . '/../config/auth.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../functions/helpers.php';
 
+// Khởi tạo phiên làm việc (Session)
 initSession();
 
+// Chỉ chấp nhận yêu cầu POST từ biểu mẫu đăng ký
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../index.php?page=register');
     exit;
 }
 
+// Kiểm tra mã bảo mật CSRF token
 if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null)) {
     setFlash('error', 'Phiên biểu mẫu không hợp lệ.');
     header('Location: ../index.php?page=register');
     exit;
 }
 
+// Nhận dữ liệu đăng ký từ POST và lưu tạm vào Session để điền lại nếu có lỗi
 $tenNd = trim((string)($_POST['ten_nd'] ?? ''));
 $tenDangNhap = trim((string)($_POST['ten_dang_nhap'] ?? ''));
 $email = trim((string)($_POST['email'] ?? ''));
@@ -35,6 +40,7 @@ $_SESSION['old_register'] = [
     'email' => $email,
 ];
 
+// Kiểm tra tính hợp lệ (validate) của họ tên, tên đăng nhập, email và mật khẩu
 if ($tenNd === '' || $tenDangNhap === '' || $email === '') {
     setFlash('error', 'Vui lòng điền đầy đủ Họ tên, Tên đăng nhập và Email.');
     header('Location: ../index.php?page=register');
@@ -66,6 +72,7 @@ if ($matKhau !== $confirm) {
 }
 
 try {
+    // Kết nối CSDL và kiểm tra trùng lặp tên đăng nhập, email
     $pdo = getConnection();
 
     $dupUser = $pdo->prepare('SELECT ID_ND FROM NguoiDung WHERE TenDangNhap = ? LIMIT 1');
@@ -84,6 +91,7 @@ try {
         exit;
     }
 
+    // Băm mật khẩu an toàn và thêm tài khoản khách hàng mới vào bảng NguoiDung
     $hash = password_hash($matKhau, PASSWORD_DEFAULT);
     $ins = $pdo->prepare(
         'INSERT INTO NguoiDung (TenND, TenDangNhap, Email, MatKhau, MaVaiTro, TrangThai)
@@ -91,11 +99,13 @@ try {
     );
     $ins->execute([$tenNd, $tenDangNhap, $email, $hash, 'khachhang']);
 
+    // Xóa dữ liệu form tạm và chuyển hướng sang trang đăng nhập (PRG)
     unset($_SESSION['old_register']);
     setFlash('success', 'Đăng ký tài khoản thành công! Vui lòng đăng nhập.');
     header('Location: ../index.php?page=login');
     exit;
 } catch (PDOException $exception) {
+    // Xử lý ngoại lệ CSDL, ghi log và thông báo lỗi cho người dùng
     error_log('[Hanamiao Storefront Register] ' . $exception->getMessage());
     setFlash('error', 'Không thể tạo tài khoản lúc này. Vui lòng thử lại sau.');
     header('Location: ../index.php?page=register');

@@ -6,11 +6,17 @@ declare(strict_types=1);
  * Nhiệm vụ: Các hàm tiện ích dùng chung (chống XSS, định dạng tiền/ngày, flash, ảnh fallback).
  */
 
+/**
+ * Mã hóa ký tự đặc biệt HTML để chống lỗ hổng XSS khi xuất dữ liệu ra giao diện.
+ */
 function h(mixed $value): string
 {
     return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
+/**
+ * Định dạng số tiền sang chuẩn VNĐ (ví dụ: 450.000 đ); trả 'Liên hệ' nếu chưa có giá.
+ */
 function formatMoney(float|int|string|null $amount): string
 {
     if ($amount === null || $amount === '') {
@@ -19,6 +25,9 @@ function formatMoney(float|int|string|null $amount): string
     return number_format((float)$amount, 0, ',', '.') . ' đ';
 }
 
+/**
+ * Định dạng chuỗi ngày giờ từ CSDL sang định dạng hiển thị tiếng Việt (mặc định d/m/Y H:i).
+ */
 function formatDate(?string $datetime, string $format = 'd/m/Y H:i'): string
 {
     if ($datetime === null || trim($datetime) === '') {
@@ -28,6 +37,9 @@ function formatDate(?string $datetime, string $format = 'd/m/Y H:i'): string
     return $timestamp === false ? h($datetime) : date($format, $timestamp);
 }
 
+/**
+ * Lưu thông báo tạm (Flash Message) vào Session để hiển thị 1 lần sau khi chuyển hướng PRG.
+ */
 function setFlash(string $type, string $message): void
 {
     if (function_exists('initSession')) {
@@ -41,6 +53,9 @@ function setFlash(string $type, string $message): void
     ];
 }
 
+/**
+ * Đọc và xóa ngay thông báo tạm (Flash Message) trong Session để tránh lặp lại khi tải lại trang.
+ */
 function getFlash(): ?array
 {
     if (function_exists('initSession')) {
@@ -56,6 +71,9 @@ function getFlash(): ?array
     return $flash;
 }
 
+/**
+ * Chuẩn hóa đường dẫn ảnh an toàn (chống Path Traversal) và trả về ảnh dự phòng nếu tệp không tồn tại.
+ */
 function getImageUrl(?string $relativePath, string $prefix = ''): string
 {
     $fallback = $prefix . 'images/placeholder.svg';
@@ -74,6 +92,9 @@ function getImageUrl(?string $relativePath, string $prefix = ''): string
     return $prefix . $normalized;
 }
 
+/**
+ * Ánh xạ mã trạng thái đơn hàng trong CSDL sang nhãn tiếng Việt và lớp CSS badge tương ứng.
+ */
 function getOrderStatusMeta(string $status): array
 {
     return match ($status) {
@@ -86,6 +107,9 @@ function getOrderStatusMeta(string $status): array
     };
 }
 
+/**
+ * Đếm tổng số lượng sản phẩm hiện có trong giỏ hàng lưu ở Session.
+ */
 function getCartCount(): int
 {
     if (session_status() === PHP_SESSION_NONE) {
@@ -104,6 +128,9 @@ function getCartCount(): int
 
 
 
+/**
+ * Xử lý tải ảnh lên máy chủ an toàn: kiểm tra dung lượng (<=3MB), kiểm tra MIME thực (JPG/PNG/WebP) và đổi tên ngẫu nhiên.
+ */
 function handleImageUpload(?array $file, string $subFolder, ?string $currentPath = null): array
 {
     if ($file === null || !isset($file['error']) || (int)$file['error'] === UPLOAD_ERR_NO_FILE) {

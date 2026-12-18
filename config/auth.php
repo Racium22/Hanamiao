@@ -7,8 +7,12 @@ declare(strict_types=1);
  *           cho cả khu vực Storefront và khu vực Quản trị (Lab 10 / TX06 / RBAC 5 bảng).
  */
 
+// Tên cookie phiên làm việc riêng cho dự án Hanamiao
 const HANAMIAO_SESSION_NAME = 'HANAMIAO_SESSION';
 
+/**
+ * Khởi tạo PHP Session với các cờ bảo mật cookie (HttpOnly, SameSite=Lax).
+ */
 function initSession(): void
 {
     if (session_status() === PHP_SESSION_NONE) {
@@ -23,6 +27,9 @@ function initSession(): void
     }
 }
 
+/**
+ * Sinh (hoặc lấy lại) mã CSRF ngẫu nhiên 64 ký tự hex lưu trong Session để chống giả mạo form.
+ */
 function generateCsrfToken(): string
 {
     initSession();
@@ -32,12 +39,18 @@ function generateCsrfToken(): string
     return $_SESSION['csrf_token'];
 }
 
+/**
+ * Tạo thẻ <input type="hidden"> chứa mã CSRF để nhúng trực tiếp vào các biểu mẫu POST.
+ */
 function csrfInput(): string
 {
     $token = htmlspecialchars(generateCsrfToken(), ENT_QUOTES, 'UTF-8');
     return '<input type="hidden" name="csrf_token" value="' . $token . '">';
 }
 
+/**
+ * Đối chiếu mã CSRF gửi từ form với mã trong Session bằng hash_equals (chống timing attack).
+ */
 function verifyCsrfToken(?string $token): bool
 {
     initSession();
@@ -47,6 +60,9 @@ function verifyCsrfToken(?string $token): bool
     return hash_equals($_SESSION['csrf_token'], $token);
 }
 
+/**
+ * Lấy thông tin người dùng hiện đang đăng nhập từ Session (trả null nếu là khách vãng lai).
+ */
 function getCurrentUser(): ?array
 {
     initSession();
@@ -60,16 +76,25 @@ function getCurrentUser(): ?array
     return null;
 }
 
+/**
+ * Kiểm tra xem trình duyệt hiện tại đã đăng nhập tài khoản nào chưa.
+ */
 function isLoggedIn(): bool
 {
     return getCurrentUser() !== null;
 }
 
+/**
+ * Bí danh của getCurrentUser(), dùng cho ngữ cảnh khu vực quản trị.
+ */
 function getCurrentAdmin(): ?array
 {
     return getCurrentUser();
 }
 
+/**
+ * Kiểm tra người dùng hiện tại có phải là tài khoản nội bộ (khác guest và khachhang) hay không.
+ */
 function isAdminLoggedIn(): bool
 {
     $user = getCurrentUser();
@@ -80,6 +105,9 @@ function isAdminLoggedIn(): bool
     return $role !== '' && $role !== 'guest' && $role !== 'khachhang';
 }
 
+/**
+ * Kiểm tra người dùng hiện tại có đăng nhập với vai trò Khách hàng hay không.
+ */
 function isCustomerLoggedIn(): bool
 {
     $user = getCurrentUser();
@@ -90,6 +118,9 @@ function isCustomerLoggedIn(): bool
     return $role === 'khachhang';
 }
 
+/**
+ * Thiết lập phiên đăng nhập mới: làm mới Session ID (chống Session Fixation) và lưu thông tin tài khoản.
+ */
 function loginUser(array $user): void
 {
     initSession();
@@ -124,11 +155,17 @@ function loginUser(array $user): void
     $_SESSION['role_code'] = $roleCode;
 }
 
+/**
+ * Bí danh của loginUser() dành cho luồng đăng nhập quản trị.
+ */
 function loginAdmin(array $user): void
 {
     loginUser($user);
 }
 
+/**
+ * Đồng bộ lại thông tin người dùng trong Session ngay sau khi cập nhật hồ sơ hoặc vai trò.
+ */
 function refreshSessionUser(array $updatedFields): void
 {
     initSession();
@@ -149,6 +186,9 @@ function refreshSessionUser(array $updatedFields): void
     $_SESSION['role_code'] = $_SESSION['auth_user']['MaVaiTro'];
 }
 
+/**
+ * Đăng xuất an toàn: xóa sạch dữ liệu Session, hủy cookie trên trình duyệt và đóng phiên trên server.
+ */
 function logoutUser(): void
 {
     initSession();
@@ -171,11 +211,17 @@ function logoutUser(): void
     session_destroy();
 }
 
+/**
+ * Bí danh của logoutUser() dành cho khu vực quản trị.
+ */
 function logoutAdmin(): void
 {
     logoutUser();
 }
 
+/**
+ * Bảo vệ trang/action phía Storefront: bắt buộc đã đăng nhập, nếu chưa thì chuyển hướng về trang login.
+ */
 function requireLogin(string $loginUrl = 'index.php?page=login'): void
 {
     if (!isLoggedIn()) {
@@ -184,6 +230,9 @@ function requireLogin(string $loginUrl = 'index.php?page=login'): void
     }
 }
 
+/**
+ * Bảo vệ khu vực Quản trị: chưa đăng nhập thì chuyển về login, nếu là khách hàng thì chặn 403 Forbidden.
+ */
 function requireAdminLogin(string $loginUrl = 'login.php'): void
 {
     if (!isLoggedIn()) {
@@ -202,6 +251,9 @@ function requireAdminLogin(string $loginUrl = 'login.php'): void
     }
 }
 
+/**
+ * Kiểm tra vai trò hiện tại có nằm trong danh sách vai trò cho phép hay không (trả 403 nếu không đạt).
+ */
 function requireRole(array $allowedRoles, string $fallbackUrl = 'index.php?page=dashboard'): void
 {
     requireAdminLogin();

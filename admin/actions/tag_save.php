@@ -6,24 +6,29 @@ declare(strict_types=1);
  * Xử lý thêm/sửa/đổi trạng thái/xóa thẻ tên và gắn thẻ tên cho sản phẩm (SanPham_TagName).
  */
 
+// Nạp các module xác thực, kết nối CSDL, phân quyền RBAC và hàm tiện ích
 require_once __DIR__ . '/../../config/auth.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../config/permission.php';
 require_once __DIR__ . '/../../functions/helpers.php';
 
+// Yêu cầu đăng nhập quản trị
 requireAdminLogin('../login.php');
 
+// Chỉ chấp nhận phương thức POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../index.php?page=tags');
     exit;
 }
 
+// Xác thực CSRF token chống giả mạo yêu cầu
 if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null)) {
     setFlash('error', 'Phiên biểu mẫu không hợp lệ.');
     header('Location: ../index.php?page=tags');
     exit;
 }
 
+// Đọc loại thao tác, mã thẻ và kiểm tra quyền RBAC tương ứng
 $action = trim((string)($_POST['action'] ?? 'save'));
 $idTag = filter_input(INPUT_POST, 'id_tag', FILTER_VALIDATE_INT) ?: 0;
 
@@ -136,9 +141,11 @@ function syncTagToStorefrontMenu(
     $insStmt->execute([$parentId, $tenTag, $menuDesc, $newUrl, $nextOrder, $trangThai]);
 }
 
+// Thực thi các thao tác CSDL đối với TagName, Menu Storefront và SanPham_TagName
 try {
     $pdo = getConnection();
 
+    // Xử lý bật/tắt trạng thái thẻ tên và đồng bộ trạng thái menu tương ứng
     if ($action === 'toggle') {
         if ($idTag > 0) {
             $tagStmt = $pdo->prepare('SELECT Slug, TrangThai FROM TagName WHERE ID_Tag = ? LIMIT 1');
@@ -162,6 +169,7 @@ try {
         exit;
     }
 
+    // Xử lý xóa thẻ tên và gỡ mục menu Storefront tương ứng trong Transaction
     if ($action === 'delete') {
         if ($idTag > 0) {
             $tagStmt = $pdo->prepare('SELECT Slug FROM TagName WHERE ID_Tag = ? LIMIT 1');
@@ -185,6 +193,7 @@ try {
         exit;
     }
 
+    // Xử lý gắn danh sách thẻ tên cho một sản phẩm cụ thể (SanPham_TagName)
     if ($action === 'assign_product_tags') {
         $idSp = filter_input(INPUT_POST, 'id_sp', FILTER_VALIDATE_INT) ?: 0;
         $returnTo = trim((string)($_POST['return_to'] ?? ''));
@@ -201,6 +210,7 @@ try {
             exit;
         }
 
+        // Lọc và khử trùng lặp danh sách ID thẻ gửi lên
         $rawTags = $_POST['tag_ids'] ?? [];
         $tagIds = [];
         if (is_array($rawTags)) {
@@ -212,6 +222,7 @@ try {
             }
         }
 
+        // Xóa liên kết cũ và ghi lại danh sách thẻ mới trong Transaction
         $pdo->beginTransaction();
         $delStmt = $pdo->prepare('DELETE FROM SanPham_TagName WHERE ID_SP = ?');
         $delStmt->execute([$idSp]);
@@ -229,6 +240,7 @@ try {
         exit;
     }
 
+    // Đọc và kiểm tra hợp lệ dữ liệu thẻ tên khi thêm mới hoặc chỉnh sửa
     $tenTag = trim((string)($_POST['ten_tag'] ?? ''));
     $slug = buildTagSlug($tenTag);
     $mauSac = trim((string)($_POST['mau_sac'] ?? '#7a2e4d'));
@@ -244,6 +256,7 @@ try {
         exit;
     }
 
+    // Kiểm tra trùng Slug với thẻ khác
     $dupStmt = $pdo->prepare('SELECT ID_Tag FROM TagName WHERE Slug = ? AND ID_Tag <> ? LIMIT 1');
     $dupStmt->execute([$slug, $idTag]);
     if ($dupStmt->fetchColumn()) {
@@ -252,6 +265,7 @@ try {
         exit;
     }
 
+    // Thêm mới hoặc cập nhật TagName và đồng bộ sang menu Storefront trong Transaction
     if ($idTag === 0) {
         $pdo->beginTransaction();
         $stmt = $pdo->prepare('INSERT INTO TagName (TenTag, Slug, MauSac, MoTa, TrangThai) VALUES (?, ?, ?, ?, ?)');
@@ -272,6 +286,7 @@ try {
         setFlash('success', 'Đã cập nhật thẻ "' . $tenTag . '" và đồng bộ menu.');
     }
 } catch (PDOException $exception) {
+    // Hoàn tác giao dịch nếu lỗi, ghi log và thông báo người dùng
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
@@ -279,5 +294,6 @@ try {
     setFlash('error', 'Không thể lưu thẻ tên.');
 }
 
+// Chuyển hướng về trang quản lý thẻ tên theo mẫu PRG
 header('Location: ../index.php?page=tags');
 exit;

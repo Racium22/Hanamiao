@@ -10,6 +10,9 @@ declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/database.php';
 
+/**
+ * Lấy mã vai trò (MaVaiTro) của người dùng hiện tại; trả về 'guest' nếu chưa đăng nhập.
+ */
 function getCurrentRoleCode(): string
 {
     $user = getCurrentUser();
@@ -51,6 +54,9 @@ function loadRolePermissions(?PDO $pdo = null, ?string $roleCode = null, bool $f
     return $cache[$role];
 }
 
+/**
+ * Kiểm tra người dùng hiện tại có sở hữu mã quyền cụ thể hay không (admin toàn quyền, permission.manage chỉ dành cho admin).
+ */
 function hasPermission(string $permissionCode, ?PDO $pdo = null): bool
 {
     if ($permissionCode === 'public') {
@@ -71,6 +77,9 @@ function hasPermission(string $permissionCode, ?PDO $pdo = null): bool
     return in_array($permissionCode, $permissions, true);
 }
 
+/**
+ * Kiểm tra người dùng có ít nhất một trong các mã quyền trong danh sách hay không.
+ */
 function hasAnyPermission(array $permissionCodes, ?PDO $pdo = null): bool
 {
     foreach ($permissionCodes as $code) {
@@ -81,6 +90,9 @@ function hasAnyPermission(array $permissionCodes, ?PDO $pdo = null): bool
     return false;
 }
 
+/**
+ * Trả mã HTTP 403 Forbidden cùng giao diện thông báo từ chối truy cập và dừng thực thi ngay lập tức.
+ */
 function renderForbiddenAndExit(string $message = 'Bạn không có quyền truy cập chức năng này.', string $backUrl = 'index.php?page=dashboard'): void
 {
     http_response_code(403);
@@ -97,6 +109,9 @@ function renderForbiddenAndExit(string $message = 'Bạn không có quyền truy
     exit;
 }
 
+/**
+ * Guard phía server cho các trang/action: bắt buộc đăng nhập và có đúng mã quyền RBAC mới được chạy tiếp.
+ */
 function requirePermission(string $permissionCode, ?PDO $pdo = null, string $backUrl = '../index.php?page=dashboard'): void
 {
     if (!isLoggedIn()) {
@@ -109,6 +124,9 @@ function requirePermission(string $permissionCode, ?PDO $pdo = null, string $bac
     }
 }
 
+/**
+ * Guard riêng cho các thao tác tối cao (như phân quyền): chỉ cho phép vai trò 'admin'.
+ */
 function requireAdmin(string $backUrl = '../index.php?page=dashboard'): void
 {
     if (getCurrentRoleCode() !== 'admin') {

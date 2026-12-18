@@ -9,14 +9,17 @@ declare(strict_types=1);
  * - Sang ngày mới sau khi đã duyệt (hoặc DangGiao/HoanThanh/DaHuy): chặn triệt để ở phía server.
  */
 
+// Nạp các tệp cấu hình xác thực, kết nối CSDL, hàm tiện ích và nghiệp vụ
 require_once __DIR__ . '/../config/auth.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../functions/helpers.php';
 require_once __DIR__ . '/../functions/business_functions.php';
 
+// Khởi tạo session và yêu cầu đăng nhập khách hàng
 initSession();
 requireLogin('../index.php?page=login');
 
+// Xác định tab trạng thái đơn hàng để quay lại đúng bộ lọc sau khi xử lý
 $returnStatus = trim((string)($_POST['return_status'] ?? 'all'));
 $allowedTabs = ['all', 'ChoXacNhan', 'DangChuanBi', 'DangGiao', 'HoanThanh', 'DaHuy'];
 if (!in_array($returnStatus, $allowedTabs, true)) {
@@ -24,17 +27,20 @@ if (!in_array($returnStatus, $allowedTabs, true)) {
 }
 $backUrl = '../index.php?page=my_orders' . ($returnStatus === 'all' ? '' : '&status=' . urlencode($returnStatus));
 
+// Chỉ chấp nhận phương thức POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../index.php?page=my_orders');
     exit;
 }
 
+// Kiểm tra mã bảo mật CSRF token
 if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null)) {
     setFlash('error', 'Phiên biểu mẫu không hợp lệ.');
     header('Location: ' . $backUrl);
     exit;
 }
 
+// Lấy thông tin khách hàng hiện tại và kiểm tra tham số hành động, mã đơn hàng
 $currentUser = getCurrentUser();
 $idKh = (int)($currentUser['ID_ND'] ?? 0);
 $action = trim((string)($_POST['action'] ?? ''));
@@ -48,6 +54,7 @@ if ($idDh <= 0 || !in_array($action, ['update_info', 'cancel'], true)) {
 
 $pdo = null;
 try {
+    // Mở kết nối CSDL và bắt đầu Transaction, khóa bản ghi đơn hàng cần thao tác
     $pdo = getConnection();
     $pdo->beginTransaction();
 
@@ -67,9 +74,11 @@ try {
         exit;
     }
 
+    // Kiểm tra quyền sửa/hủy đơn hàng theo trạng thái và quy tắc cùng ngày đặt
     $perm = canCustomerModifyOrder($order);
     $orderCode = '#DH' . str_pad((string)$idDh, 4, '0', STR_PAD_LEFT);
 
+    // Trường hợp 1: Hủy đơn hàng
     if ($action === 'cancel') {
         if (!$perm['can_cancel']) {
             $pdo->rollBack();
@@ -91,6 +100,7 @@ try {
             $restoreReqStmt->execute([$idDh]);
             $restoreList = $restoreReqStmt->fetchAll();
 
+            // Cộng lại tồn kho tổng và hoàn trả vào các lô hoa theo FIFO
             $restoreStmt = $pdo->prepare('UPDATE Hoa SET SoLuongTon = SoLuongTon + ? WHERE ID_H = ?');
             foreach ($restoreList as $item) {
                 $hoanQty = (int)$item['TongBongHoan'];
@@ -101,6 +111,7 @@ try {
             $restoredStock = true;
         }
 
+        // Cập nhật trạng thái đơn sang DaHuy và xác nhận Transaction
         $upd = $pdo->prepare("UPDATE DonHang SET TrangThaiDon = 'DaHuy' WHERE ID_DH = ? AND ID_KhachHang = ?");
         $upd->execute([$idDh, $idKh]);
         $pdo->commit();
@@ -113,7 +124,7 @@ try {
         exit;
     }
 
-    // action === 'update_info'
+    // Trường hợp 2: Cập nhật thông tin giao nhận đơn hàng (action === 'update_info')
     if (!$perm['can_edit']) {
         $pdo->rollBack();
         setFlash('error', $perm['reason']);
@@ -121,6 +132,7 @@ try {
         exit;
     }
 
+    // Nhận và làm sạch dữ liệu chỉnh sửa từ biểu mẫu POST
     $tenKhach = trim((string)($_POST['ten_khach'] ?? ''));
     $sdtKhach = preg_replace('/\s+/', '', trim((string)($_POST['sdt_khach'] ?? '')));
     $tenNguoiNhan = trim((string)($_POST['ten_nguoi_nhan'] ?? ''));
@@ -131,6 +143,7 @@ try {
 
     $editBack = $backUrl . '&edit=' . $idDh;
 
+    // Kiểm tra hợp lệ (validate) thông tin người đặt, người nhận, địa chỉ và thời gian giao
     if ($tenKhach === '' || mb_strlen($tenKhach) > 120 || !preg_match('/^0\d{8,10}$/', $sdtKhach)) {
         $pdo->rollBack();
         setFlash('error', 'Họ tên hoặc SĐT người đặt không hợp lệ.');
@@ -157,6 +170,7 @@ try {
         exit;
     }
 
+    // Cập nhật thông tin đơn hàng vào CSDL và xác nhận Transaction
     $upd = $pdo->prepare(
         'UPDATE DonHang
          SET TenKhach = ?, SDTKhach = ?, TenNguoiNhan = ?, SDTNguoiNhan = ?, DiaChiGiao = ?, NgayGiao = ?, GhiChu = ?
@@ -177,6 +191,7 @@ try {
     $pdo->commit();
     setFlash('success', 'Đã cập nhật thông tin đơn hàng ' . $orderCode . ' thành công.');
 } catch (PDOException $exception) {
+    // Xử lý ngoại lệ CSDL: hoàn tác Transaction nếu đang mở và ghi log lỗi
     if ($pdo instanceof PDO && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
@@ -184,6 +199,7 @@ try {
     setFlash('error', 'Không thể xử lý đơn hàng lúc này.');
 }
 
+// Chuyển hướng về danh sách đơn hàng theo mô hình PRG
 header('Location: ' . $backUrl);
 exit;
 

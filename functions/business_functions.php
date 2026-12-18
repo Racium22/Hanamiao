@@ -6,6 +6,9 @@ declare(strict_types=1);
  * Nhiệm vụ: Các truy vấn nghiệp vụ dùng chung (LichSuGia hiện hành, sức chứa theo ThanhPhanBo, giỏ hàng, đơn hàng).
  */
 
+/**
+ * Lấy giá bán đang có hiệu lực tại thời điểm hiện tại của 1 sản phẩm từ bảng LichSuGia.
+ */
 function getCurrentPrice(PDO $pdo, int $idSP): ?float
 {
     $sql = "SELECT GiaBan
@@ -21,6 +24,9 @@ function getCurrentPrice(PDO $pdo, int $idSP): ?float
     return $row ? (float)$row['GiaBan'] : null;
 }
 
+/**
+ * Tính số lượng bó tối đa có thể kết từ tồn kho hiện tại dựa theo công thức ThanhPhanBo: MIN(FLOOR(SoLuongTon / SoBong)).
+ */
 function getMaxAvailableQty(PDO $pdo, int $idSP): int
 {
     $sql = "SELECT COUNT(*) AS total_parts,
@@ -44,6 +50,9 @@ function getMaxAvailableQty(PDO $pdo, int $idSP): int
     return max(0, (int)($row['max_qty'] ?? 0));
 }
 
+/**
+ * Lấy danh sách sản phẩm đang hoạt động kèm giá bán hiện hành và sức chứa tồn kho (dùng cho trang chủ / danh mục).
+ */
 function getActiveProductsWithMeta(PDO $pdo, int $limit = 6, ?int $idLSP = null): array
 {
     return searchProductsWithMeta($pdo, [
@@ -52,6 +61,9 @@ function getActiveProductsWithMeta(PDO $pdo, int $limit = 6, ?int $idLSP = null)
     ]);
 }
 
+/**
+ * Xây dựng động mệnh đề WHERE, HAVING và mảng tham số PDO cho bộ lọc sản phẩm (danh mục, loại hoa, giống hoa, tag, từ khóa, khoảng giá).
+ */
 function buildProductFilterConditions(array $filters = []): array
 {
     $params = [];
@@ -228,6 +240,9 @@ function getFlowerFilterOptions(PDO $pdo): array
     return $pdo->query($sql)->fetchAll();
 }
 
+/**
+ * Lấy tên hiển thị của bộ lọc Hoa hoặc Loại hoa (ưu tiên tên Hoa cụ thể nếu có) để in tiêu đề trang sản phẩm.
+ */
 function getFlowerFilterTitle(PDO $pdo, int $idLH, int $idHoa): string
 {
     if ($idHoa > 0) {
@@ -249,6 +264,9 @@ function getFlowerFilterTitle(PDO $pdo, int $idLH, int $idHoa): string
     return '';
 }
 
+/**
+ * Lấy tên hiển thị của Thẻ dịp lễ (TagName) theo Slug để in tiêu đề trang lọc theo tag.
+ */
 function getTagFilterTitle(PDO $pdo, string $tagSlug): string
 {
     $tagSlug = trim($tagSlug);
@@ -261,6 +279,9 @@ function getTagFilterTitle(PDO $pdo, string $tagSlug): string
     return (is_string($name) && $name !== '') ? $name : '';
 }
 
+/**
+ * Lấy danh sách các thẻ dịp lễ (TagName) đang hoạt động gắn với một sản phẩm cụ thể.
+ */
 function getProductTags(PDO $pdo, int $idSP): array
 {
     if ($idSP <= 0) {
@@ -277,6 +298,9 @@ function getProductTags(PDO $pdo, int $idSP): array
     return $stmt->fetchAll();
 }
 
+/**
+ * Truy vấn danh sách sản phẩm theo bộ lọc, tự động tính kèm Giá bán hiện tại, Số lượng khả dụng và mức độ khớp hoa.
+ */
 function searchProductsWithMeta(PDO $pdo, array $filters = []): array
 {
     $built = buildProductFilterConditions($filters);
@@ -383,6 +407,9 @@ function searchProductsWithMeta(PDO $pdo, array $filters = []): array
     return $stmt->fetchAll();
 }
 
+/**
+ * Tìm kiếm sản phẩm có phân trang (đếm tổng số bản ghi khớp điều kiện rồi gọi searchProductsWithMeta theo LIMIT/OFFSET).
+ */
 function searchProductsPaginated(PDO $pdo, array $filters = [], int $pageNum = 1, int $perPage = 8): array
 {
     $perPage = max(1, min(48, $perPage));
@@ -431,6 +458,9 @@ function searchProductsPaginated(PDO $pdo, array $filters = [], int $pageNum = 1
     ];
 }
 
+/**
+ * Lấy thông tin chi tiết 1 sản phẩm đang mở bán theo ID_SP kèm giá hiệu lực và số lượng khả dụng.
+ */
 function getProductDetailById(PDO $pdo, int $idSP): ?array
 {
     if ($idSP <= 0) {
@@ -478,6 +508,9 @@ function getProductDetailById(PDO $pdo, int $idSP): ?array
     return $row ?: null;
 }
 
+/**
+ * Lấy bảng thành phần bó hoa (BOM) của 1 sản phẩm: gồm các loại hoa nguyên liệu, số bông cần dùng và tồn kho hiện tại.
+ */
 function getProductBom(PDO $pdo, int $idSP): array
 {
     $sql = "SELECT
@@ -499,6 +532,9 @@ function getProductBom(PDO $pdo, int $idSP): array
     return $stmt->fetchAll();
 }
 
+/**
+ * Tính toán chi tiết giỏ hàng từ Session: nạp giá hiệu lực từ server, kiểm tra trạng thái sản phẩm và tổng nhu cầu hoa dùng chung trong kho.
+ */
 function getCartDetailedItems(PDO $pdo, array $cart): array
 {
     $cleanCart = [];
@@ -660,6 +696,9 @@ function getCartDetailedItems(PDO $pdo, array $cart): array
     ];
 }
 
+/**
+ * Tra cứu thông tin đơn hàng và danh sách sản phẩm chi tiết bằng cặp khóa Mã đơn (ID_DH) + Số điện thoại người đặt.
+ */
 function lookupOrder(PDO $pdo, int $idDH, string $sdtKhach): ?array
 {
     if ($idDH <= 0 || trim($sdtKhach) === '') {
@@ -692,6 +731,9 @@ function lookupOrder(PDO $pdo, int $idDH, string $sdtKhach): ?array
     return $order;
 }
 
+/**
+ * Lấy danh sách mục menu từ bảng Menu (hỗ trợ lọc theo vị trí storefront/admin và trạng thái hoạt động).
+ */
 function getAllMenus(PDO $pdo, ?string $viTri = null, bool $onlyActive = false): array
 {
     $where = [];
@@ -715,6 +757,9 @@ function getAllMenus(PDO $pdo, ?string $viTri = null, bool $onlyActive = false):
     return $stmt->fetchAll();
 }
 
+/**
+ * Lấy danh sách các loại sản phẩm (LoaiSanPham) đang kích hoạt để hiển thị bộ lọc và menu danh mục.
+ */
 function getActiveProductTypes(PDO $pdo): array
 {
     $stmt = $pdo->query("SELECT ID_LSP, TenLoaiSanPham FROM LoaiSanPham WHERE TrangThai = 1 ORDER BY ID_LSP ASC");
@@ -912,6 +957,9 @@ function getUserAddresses(PDO $pdo, int $idNd): array
     return $stmt->fetchAll();
 }
 
+/**
+ * Lấy địa chỉ giao hàng mặc định (hoặc địa chỉ đầu tiên) của một tài khoản khách hàng.
+ */
 function getUserDefaultAddress(PDO $pdo, int $idNd): ?array
 {
     if ($idNd <= 0) {
@@ -929,6 +977,9 @@ function getUserDefaultAddress(PDO $pdo, int $idNd): ?array
     return $row ?: null;
 }
 
+/**
+ * Kiểm tra tài khoản khách hàng đã lưu ít nhất 1 địa chỉ trong sổ địa chỉ hay chưa.
+ */
 function hasUserAddress(PDO $pdo, int $idNd): bool
 {
     if ($idNd <= 0) {

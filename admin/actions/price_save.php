@@ -9,19 +9,23 @@ declare(strict_types=1);
  * - Nếu chưa có mức giá đang mở: nhận NgayBatDau người dùng nhập (mặc định NOW()), NgayKetThuc = NULL.
  */
 
+// Nạp các module xác thực, kết nối CSDL, phân quyền RBAC và hàm tiện ích
 require_once __DIR__ . '/../../config/auth.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../config/permission.php';
 require_once __DIR__ . '/../../functions/helpers.php';
 
+// Yêu cầu đăng nhập quản trị và quyền quản lý giá bán
 requireAdminLogin('../login.php');
 requirePermission('price.manage', null, '../index.php?page=dashboard');
 
+// Chỉ chấp nhận phương thức POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../index.php?page=product_prices');
     exit;
 }
 
+// Xác định URL quay lại (trang chi tiết sản phẩm hoặc trang quản lý giá)
 $idSp = filter_input(INPUT_POST, 'id_sp', FILTER_VALIDATE_INT) ?: 0;
 $returnTo = trim((string)($_POST['return_to'] ?? ''));
 $customBack = sanitizeAdminBackUrl((string)($_POST['back_url'] ?? ''));
@@ -32,12 +36,14 @@ if ($returnTo === 'product_detail' && $idSp > 0) {
     $backUrl = '../index.php?page=product_prices' . ($idSp > 0 ? '&sp=' . $idSp : '');
 }
 
+// Xác thực CSRF token chống giả mạo yêu cầu
 if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null)) {
     setFlash('error', 'Phiên biểu mẫu không hợp lệ.');
     header('Location: ' . $backUrl);
     exit;
 }
 
+// Đọc và kiểm tra hợp lệ dữ liệu giá bán và ngày bắt đầu
 $rawGia = trim((string)($_POST['gia_ban'] ?? ''));
 if ($idSp <= 0 || $rawGia === '' || !is_numeric($rawGia) || (float)$rawGia <= 0) {
     setFlash('error', 'Vui lòng nhập mức giá bán hợp lệ (lớn hơn 0 đ).');
@@ -47,11 +53,13 @@ if ($idSp <= 0 || $rawGia === '' || !is_numeric($rawGia) || (float)$rawGia <= 0)
 $giaBan = round((float)$rawGia);
 $rawStart = trim((string)($_POST['ngay_bat_dau'] ?? ''));
 
+// Thực thi Transaction đóng giá cũ (nếu có) và chèn bản ghi giá mới vào LichSuGia
 $pdo = null;
 try {
     $pdo = getConnection();
     $pdo->beginTransaction();
 
+    // Kiểm tra sản phẩm tồn tại trong CSDL
     $spCheck = $pdo->prepare('SELECT TenSanPham FROM SanPham WHERE ID_SP = ?');
     $spCheck->execute([$idSp]);
     $spRow = $spCheck->fetch();
@@ -113,6 +121,7 @@ try {
         $msg = 'Đã thiết lập giá bán ' . formatMoney($giaBan) . ' cho "' . $spRow['TenSanPham'] . '".';
     }
 
+    // Xác nhận giao dịch và chuyển hướng theo mẫu PRG
     $pdo->commit();
     setFlash('success', $msg);
     if ($customBack !== '') {
@@ -120,6 +129,7 @@ try {
         exit;
     }
 } catch (PDOException $exception) {
+    // Hoàn tác giao dịch nếu xảy ra lỗi CSDL và ghi log
     if ($pdo instanceof PDO && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
@@ -127,6 +137,7 @@ try {
     setFlash('error', 'Không thể lưu lịch sử giá bán.');
 }
 
+// Chuyển hướng về trang trước theo mẫu PRG
 header('Location: ' . $backUrl);
 exit;
 

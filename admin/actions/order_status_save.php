@@ -6,30 +6,36 @@ declare(strict_types=1);
  * Xử lý chuyển trạng thái DonHang theo State Machine chặt chẽ + Transaction trừ/hoàn kho Hoa theo ThanhPhanBo.
  */
 
+// Nạp các file cấu hình, kết nối CSDL, phân quyền RBAC và hàm nghiệp vụ kho/đơn hàng
 require_once __DIR__ . '/../../config/auth.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../config/permission.php';
 require_once __DIR__ . '/../../functions/helpers.php';
 require_once __DIR__ . '/../../functions/business_functions.php';
 
+// Yêu cầu đăng nhập quản trị và kiểm tra quyền cập nhật đơn hàng
 requireAdminLogin('../login.php');
 requirePermission('order.update', null, '../index.php?page=orders');
 
+// Chỉ chấp nhận yêu cầu POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../index.php?page=orders');
     exit;
 }
 
+// Đọc mã đơn hàng, trạng thái đích và tạo URL quay lại
 $idDh = filter_input(INPUT_POST, 'id_dh', FILTER_VALIDATE_INT) ?: 0;
 $nextStatus = trim((string)($_POST['next_status'] ?? ''));
 $backUrl = '../index.php?page=orders' . ($idDh > 0 ? '&view=' . $idDh : '');
 
+// Kiểm tra mã chống giả mạo yêu cầu CSRF
 if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null)) {
     setFlash('error', 'Phiên biểu mẫu không hợp lệ.');
     header('Location: ' . $backUrl);
     exit;
 }
 
+// Kiểm tra tính hợp lệ của tham số đầu vào
 if ($idDh <= 0 || $nextStatus === '') {
     setFlash('error', 'Thông tin đơn hàng hoặc trạng thái chuyển đổi không hợp lệ.');
     header('Location: ../index.php?page=orders');
@@ -45,6 +51,7 @@ $allowedTransitions = [
     'DaHuy' => [],
 ];
 
+// Khởi tạo PDO Transaction và khóa dòng đơn hàng (FOR UPDATE) để tránh xử lý đồng thời
 $currentAdmin = getCurrentAdmin();
 $pdo = null;
 
@@ -63,6 +70,7 @@ try {
         exit;
     }
 
+    // Kiểm tra bước chuyển trạng thái có hợp lệ theo State Machine không
     $currentStatus = (string)$order['TrangThaiDon'];
     $validNext = $allowedTransitions[$currentStatus] ?? [];
     if (!in_array($nextStatus, $validNext, true)) {
@@ -107,6 +115,7 @@ try {
         $reqStmt->execute([$idDh]);
         $requiredMap = $reqStmt->fetchAll();
 
+        // Khóa từng dòng Hoa (FOR UPDATE) và kiểm tra đủ số lượng tồn kho
         $lockHoaStmt = $pdo->prepare('SELECT ID_H, TenHoa, SoLuongTon, TrangThai FROM Hoa WHERE ID_H = ? FOR UPDATE');
         $shortages = [];
         foreach ($requiredMap as $req) {
@@ -128,6 +137,7 @@ try {
             exit;
         }
 
+        // Trừ tồn kho tổng (Hoa.SoLuongTon) và trừ chi tiết lô nhập theo FIFO
         $deductStmt = $pdo->prepare('UPDATE Hoa SET SoLuongTon = SoLuongTon - ? WHERE ID_H = ?');
         foreach ($requiredMap as $req) {
             $needQty = (int)$req['TongBongCan'];
@@ -158,6 +168,7 @@ try {
         }
     }
 
+    // Cập nhật trạng thái mới, nhân viên phụ trách (và thời điểm duyệt nếu mới duyệt đơn)
     if ($currentStatus === 'ChoXacNhan' && $nextStatus === 'DangChuanBi') {
         $updStmt = $pdo->prepare('UPDATE DonHang SET TrangThaiDon = ?, ID_ND = COALESCE(ID_ND, ?), NgayDuyet = COALESCE(NgayDuyet, NOW()) WHERE ID_DH = ?');
     } else {
@@ -165,6 +176,7 @@ try {
     }
     $updStmt->execute([$nextStatus, (int)$currentAdmin['ID_ND'], $idDh]);
 
+    // Xác nhận giao dịch và tạo thông báo kết quả
     $pdo->commit();
 
     $meta = getOrderStatusMeta($nextStatus);
@@ -177,6 +189,7 @@ try {
 
     setFlash('success', 'Đã chuyển đơn hàng sang trạng thái "' . $meta['label'] . '".' . $extra);
 } catch (PDOException $exception) {
+    // Hoàn tác giao dịch nếu có lỗi CSDL và ghi log
     if ($pdo instanceof PDO && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
@@ -184,6 +197,7 @@ try {
     setFlash('error', 'Không thể cập nhật trạng thái đơn hàng.');
 }
 
+// Chuyển hướng về trang chi tiết/danh sách đơn hàng theo mẫu PRG
 header('Location: ' . $backUrl);
 exit;
 

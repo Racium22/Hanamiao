@@ -6,26 +6,31 @@ declare(strict_types=1);
  * Ghi nhận HaoHut + ChiTietHaoHut và trừ Hoa.SoLuongTon trong Transaction (chặn âm kho).
  */
 
+// Nạp các module xác thực, kết nối CSDL, phân quyền RBAC, hàm tiện ích và nghiệp vụ kho
 require_once __DIR__ . '/../../config/auth.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../config/permission.php';
 require_once __DIR__ . '/../../functions/helpers.php';
 require_once __DIR__ . '/../../functions/business_functions.php';
 
+// Yêu cầu đăng nhập quản trị và quyền quản lý hao hụt
 requireAdminLogin('../login.php');
 requirePermission('wastage.manage', null, '../index.php?page=dashboard');
 
+// Chỉ chấp nhận phương thức POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../index.php?page=wastage');
     exit;
 }
 
+// Xác thực CSRF token chống giả mạo yêu cầu
 if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null)) {
     setFlash('error', 'Phiên biểu mẫu không hợp lệ.');
     header('Location: ../index.php?page=wastage');
     exit;
 }
 
+// Đọc và kiểm tra hợp lệ lý do hao hụt cùng mảng hoa / số lượng đầu vào
 $currentAdmin = getCurrentAdmin();
 $lyDo = trim((string)($_POST['ly_do'] ?? ''));
 $idHoaArr = $_POST['id_h'] ?? [];
@@ -55,11 +60,13 @@ if (count($grouped) === 0) {
     exit;
 }
 
+// Thực thi Transaction khóa tồn kho, lập phiếu hao hụt và trừ kho theo FIFO
 $pdo = null;
 try {
     $pdo = getConnection();
     $pdo->beginTransaction();
 
+    // Khóa bản ghi từng loại hoa (FOR UPDATE) và kiểm tra đủ tồn kho trước khi trừ
     $lockStmt = $pdo->prepare('SELECT ID_H, TenHoa, SoLuongTon FROM Hoa WHERE ID_H = ? FOR UPDATE');
     foreach ($grouped as $idH => $qty) {
         $lockStmt->execute([$idH]);
@@ -81,10 +88,12 @@ try {
         }
     }
 
+    // Tạo bản ghi phiếu hao hụt (HaoHut)
     $hhStmt = $pdo->prepare('INSERT INTO HaoHut (ID_ND, NgayGhiNhan, LyDo) VALUES (?, NOW(), ?)');
     $hhStmt->execute([(int)$currentAdmin['ID_ND'], mb_substr($lyDo, 0, 255)]);
     $newHhId = (int)$pdo->lastInsertId();
 
+    // Lưu chi tiết hao hụt (ChiTietHaoHut), trừ tổng tồn kho và trừ lô nhập theo FIFO
     $ctStmt = $pdo->prepare('INSERT INTO ChiTietHaoHut (ID_HH, ID_H, SoLuong) VALUES (?, ?, ?)');
     $subStmt = $pdo->prepare('UPDATE Hoa SET SoLuongTon = SoLuongTon - ? WHERE ID_H = ?');
 
@@ -95,11 +104,13 @@ try {
         deductFlowerStockFifo($pdo, $idH, $qty);
     }
 
+    // Xác nhận giao dịch và chuyển hướng sang chi tiết phiếu hao hụt vừa tạo (PRG)
     $pdo->commit();
     setFlash('success', 'Đã ghi nhận phiếu hao hụt #HH' . str_pad((string)$newHhId, 4, '0', STR_PAD_LEFT) . ' và trừ tồn kho.');
     header('Location: ../index.php?page=wastage&view=' . $newHhId);
     exit;
 } catch (PDOException $exception) {
+    // Hoàn tác giao dịch nếu lỗi, ghi log và chuyển hướng về trang hao hụt
     if ($pdo instanceof PDO && $pdo->inTransaction()) {
         $pdo->rollBack();
     }

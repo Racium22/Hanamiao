@@ -6,24 +6,29 @@ declare(strict_types=1);
  * Xử lý thêm / sửa / đặt mặc định / xóa Sổ địa chỉ người dùng (chuẩn Shopee, PDO Transaction).
  */
 
+// Nạp các tệp cấu hình xác thực, kết nối CSDL và hàm tiện ích
 require_once __DIR__ . '/../config/auth.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../functions/helpers.php';
 
+// Khởi tạo session và yêu cầu người dùng phải đăng nhập
 initSession();
 requireLogin('../index.php?page=login');
 
+// Chỉ chấp nhận yêu cầu POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../index.php?page=addresses');
     exit;
 }
 
+// Kiểm tra mã bảo mật CSRF token
 if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null)) {
     setFlash('error', 'Phiên biểu mẫu không hợp lệ.');
     header('Location: ../index.php?page=addresses');
     exit;
 }
 
+// Lấy thông tin người dùng hiện tại và tham số hành động từ POST
 $currentUser = getCurrentUser();
 $idNd = (int)($currentUser['ID_ND'] ?? 0);
 $action = trim((string)($_POST['action'] ?? 'save'));
@@ -31,14 +36,17 @@ $idDc = filter_input(INPUT_POST, 'id_dc', FILTER_VALIDATE_INT) ?: 0;
 
 $pdo = null;
 try {
+    // Kết nối CSDL để thực thi các thao tác trên sổ địa chỉ
     $pdo = getConnection();
 
+    // Trường hợp 1: Đặt một địa chỉ làm địa chỉ mặc định
     if ($action === 'set_default') {
         if ($idDc <= 0) {
             setFlash('error', 'Địa chỉ không hợp lệ.');
             header('Location: ../index.php?page=addresses');
             exit;
         }
+        // Bắt đầu Transaction kiểm tra quyền sở hữu và cập nhật cờ mặc định
         $pdo->beginTransaction();
         $chk = $pdo->prepare('SELECT ID_DC FROM DiaChiNguoiDung WHERE ID_DC = ? AND ID_ND = ? LIMIT 1');
         $chk->execute([$idDc, $idNd]);
@@ -56,12 +64,14 @@ try {
         exit;
     }
 
+    // Trường hợp 2: Xóa địa chỉ khỏi sổ địa chỉ
     if ($action === 'delete') {
         if ($idDc <= 0) {
             setFlash('error', 'Địa chỉ không hợp lệ.');
             header('Location: ../index.php?page=addresses');
             exit;
         }
+        // Khóa bản ghi địa chỉ trong Transaction để kiểm tra và xóa an toàn
         $pdo->beginTransaction();
         $chk = $pdo->prepare('SELECT ID_DC, MacDinh FROM DiaChiNguoiDung WHERE ID_DC = ? AND ID_ND = ? FOR UPDATE');
         $chk->execute([$idDc, $idNd]);
@@ -72,6 +82,7 @@ try {
             header('Location: ../index.php?page=addresses');
             exit;
         }
+        // Đếm tổng số địa chỉ hiện có của người dùng
         $cntStmt = $pdo->prepare('SELECT COUNT(*) FROM DiaChiNguoiDung WHERE ID_ND = ?');
         $cntStmt->execute([$idNd]);
         $totalAddresses = (int)$cntStmt->fetchColumn();
@@ -84,6 +95,7 @@ try {
             exit;
         }
 
+        // Xóa bản ghi địa chỉ và xác nhận Transaction
         $pdo->prepare('DELETE FROM DiaChiNguoiDung WHERE ID_DC = ? AND ID_ND = ?')->execute([$idDc, $idNd]);
         $pdo->commit();
         setFlash('success', 'Đã xóa địa chỉ khỏi sổ địa chỉ.');
@@ -91,7 +103,7 @@ try {
         exit;
     }
 
-    // Lưu (thêm mới hoặc cập nhật)
+    // Trường hợp 3: Lưu (thêm mới hoặc cập nhật) — nhận và chuẩn hóa dữ liệu đầu vào
     $ten = trim((string)($_POST['ten_nguoi_lien_he'] ?? ''));
     $sdt = preg_replace('/\s+/', '', trim((string)($_POST['sdt'] ?? '')));
     $diaChi = trim((string)($_POST['dia_chi_chi_tiet'] ?? ''));
@@ -104,6 +116,7 @@ try {
 
     $backUrl = '../index.php?page=addresses' . ($idDc > 0 ? '&edit=' . $idDc : '');
 
+    // Kiểm tra tính hợp lệ (validate) của họ tên, số điện thoại và địa chỉ chi tiết
     if ($ten === '' || mb_strlen($ten) > 120) {
         setFlash('error', 'Vui lòng nhập Họ tên liên hệ hợp lệ.');
         header('Location: ' . $backUrl);
@@ -120,6 +133,7 @@ try {
         exit;
     }
 
+    // Mở Transaction để thêm mới hoặc cập nhật địa chỉ đồng bộ với cờ mặc định
     $pdo->beginTransaction();
 
     $cntStmt = $pdo->prepare('SELECT COUNT(*) FROM DiaChiNguoiDung WHERE ID_ND = ?');
@@ -127,7 +141,7 @@ try {
     $existingCount = (int)$cntStmt->fetchColumn();
 
     if ($idDc === 0) {
-        // Địa chỉ đầu tiên luôn tự động là mặc định
+        // Nhánh thêm mới địa chỉ (địa chỉ đầu tiên luôn tự động là mặc định)
         if ($existingCount === 0) {
             $macDinh = 1;
         }
@@ -142,6 +156,7 @@ try {
         $pdo->commit();
         setFlash('success', 'Đã thêm địa chỉ mới vào sổ địa chỉ.');
     } else {
+        // Nhánh cập nhật địa chỉ hiện có (khóa bản ghi để đảm bảo toàn vẹn)
         $chk = $pdo->prepare('SELECT ID_DC, MacDinh FROM DiaChiNguoiDung WHERE ID_DC = ? AND ID_ND = ? FOR UPDATE');
         $chk->execute([$idDc, $idNd]);
         $oldRow = $chk->fetch();
@@ -168,6 +183,7 @@ try {
         setFlash('success', 'Đã cập nhật địa chỉ thành công.');
     }
 } catch (PDOException $exception) {
+    // Xử lý ngoại lệ CSDL: hoàn tác Transaction nếu đang mở và ghi log lỗi
     if ($pdo instanceof PDO && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
@@ -175,6 +191,7 @@ try {
     setFlash('error', 'Không thể lưu địa chỉ lúc này.');
 }
 
+// Chuyển hướng về trang Sổ địa chỉ theo mô hình PRG
 header('Location: ../index.php?page=addresses');
 exit;
 

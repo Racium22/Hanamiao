@@ -6,6 +6,9 @@ declare(strict_types=1);
  * Nhiệm vụ: Xử lý và hiển thị danh mục Menu đa cấp đệ quy từ bảng Menu (kế thừa Lab 08).
  */
 
+/**
+ * Lọc ra danh sách các mục menu con trực tiếp của một ID_Cha từ mảng menu phẳng.
+ */
 function layMenuCon(array $menus, int $idCha): array
 {
     $ketQua = [];
@@ -17,6 +20,9 @@ function layMenuCon(array $menus, int $idCha): array
     return $ketQua;
 }
 
+/**
+ * Kiểm tra URL menu có phải là liên kết nội bộ hợp lệ (?page=...) để tránh chèn link độc hại / XSS.
+ */
 function isSafeInternalUrl(string $url): bool
 {
     if ($url === '') {
@@ -28,6 +34,9 @@ function isSafeInternalUrl(string $url): bool
     );
 }
 
+/**
+ * Vẽ cây danh mục menu đa cấp (<ul><li>) bằng đệ quy theo cặp ID - ID_Cha (giới hạn tối đa 5 cấp).
+ */
 function inMenu(array $menus, int $idCha = 0, string $currentQuery = '', int $depth = 0): void
 {
     $menuCon = layMenuCon($menus, $idCha);
@@ -60,6 +69,9 @@ function inMenu(array $menus, int $idCha = 0, string $currentQuery = '', int $de
     echo '</ul>';
 }
 
+/**
+ * Xuất danh sách thẻ <option> phân cấp bằng đệ quy cho ô chọn Menu cha trong trang quản trị (loại trừ chính nó khi sửa).
+ */
 function inTuyChonCha(
     array $menus,
     int $idCha = 0,

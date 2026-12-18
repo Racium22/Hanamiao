@@ -7,27 +7,32 @@ declare(strict_types=1);
  * Giá bán và tổng tiền được tính lại 100% ở phía server từ LichSuGia.
  */
 
+// Nạp các file cấu hình, kết nối CSDL, phân quyền RBAC và hàm tiện ích
 require_once __DIR__ . '/../../config/auth.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../config/permission.php';
 require_once __DIR__ . '/../../functions/helpers.php';
 
+// Yêu cầu đăng nhập quản trị và kiểm tra quyền cập nhật/lập đơn hàng
 requireAdminLogin('../login.php');
 requirePermission('order.update', null, '../index.php?page=orders');
 
 $backCreateUrl = '../index.php?page=orders&create=1';
 
+// Chỉ chấp nhận yêu cầu POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . $backCreateUrl);
     exit;
 }
 
+// Kiểm tra mã chống giả mạo yêu cầu CSRF
 if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null)) {
     setFlash('error', 'Phiên biểu mẫu không hợp lệ. Vui lòng thử lại.');
     header('Location: ' . $backCreateUrl);
     exit;
 }
 
+// Đọc dữ liệu thông tin khách hàng, người nhận và thời gian giao từ biểu mẫu
 $old = [
     'ten_khach' => trim((string)($_POST['ten_khach'] ?? '')),
     'sdt_khach' => preg_replace('/\s+/', '', trim((string)($_POST['sdt_khach'] ?? ''))),
@@ -38,6 +43,7 @@ $old = [
     'ghi_chu' => trim((string)($_POST['ghi_chu'] ?? '')),
 ];
 
+// Gom nhóm danh sách sản phẩm và cộng dồn số lượng nếu chọn trùng mã sản phẩm
 $rawProductIds = $_POST['product_ids'] ?? [];
 $rawQuantities = $_POST['quantities'] ?? [];
 $selectedItems = [];
@@ -55,6 +61,7 @@ if (is_array($rawProductIds) && is_array($rawQuantities)) {
 }
 $old['items'] = $oldItems;
 
+// Kiểm tra hợp lệ các trường dữ liệu đầu vào (tên, SĐT, địa chỉ, ngày giao, sản phẩm)
 $errors = [];
 
 if ($old['ten_khach'] === '' || mb_strlen($old['ten_khach']) > 120) {
@@ -84,6 +91,7 @@ if (count($selectedItems) === 0) {
     $errors[] = 'Vui lòng chọn ít nhất 1 sản phẩm với số lượng lớn hơn 0.';
 }
 
+// Nếu có lỗi nhập liệu, lưu lại dữ liệu cũ vào session và chuyển hướng về form
 if (count($errors) > 0) {
     $_SESSION['admin_order_old'] = $old;
     setFlash('error', $errors[0]);
@@ -91,16 +99,19 @@ if (count($errors) > 0) {
     exit;
 }
 
+// Chuẩn hóa ngày giao, ghi chú và lấy ID nhân viên đang đăng nhập
 $ngayGiaoSql = date('Y-m-d H:i:s', $deliveryTimestamp);
 $ghiChuSql = $old['ghi_chu'] !== '' ? mb_substr($old['ghi_chu'], 0, 255) : null;
 $currentAdmin = getCurrentAdmin();
 $adminId = $currentAdmin !== null ? (int)$currentAdmin['ID_ND'] : null;
 
+// Thực thi lập đơn hàng, kiểm tra giá/tồn kho và trừ kho trong PDO Transaction
 $pdo = null;
 try {
     $pdo = getConnection();
     $pdo->beginTransaction();
 
+    // Truy vấn thông tin sản phẩm và giá bán hiệu lực hiện tại từ LichSuGia
     $spIds = array_keys($selectedItems);
     $placeholders = implode(',', array_fill(0, count($spIds), '?'));
     $spStmt = $pdo->prepare(
@@ -123,6 +134,7 @@ try {
         $spMap[(int)$row['ID_SP']] = $row;
     }
 
+    // Xác thực trạng thái bán, giá hiệu lực và tính tổng tiền đơn hàng ở phía server
     $orderDetails = [];
     $tongTien = 0.0;
 
@@ -169,6 +181,7 @@ try {
         ];
     }
 
+    // Tính tổng số bông hoa cần dùng theo định mức BOM của từng sản phẩm
     $missingBomNames = [];
     $requiredFlowers = [];
     foreach ($orderDetails as $detail) {
@@ -183,6 +196,7 @@ try {
         }
     }
 
+    // Khóa dòng Hoa (FOR UPDATE) để kiểm tra đủ tồn kho nguyên liệu hay không
     $shortages = [];
     if (count($missingBomNames) === 0 && count($requiredFlowers) > 0) {
         $lockHoaStmt = $pdo->prepare('SELECT ID_H, TenHoa, SoLuongTon, TrangThai FROM Hoa WHERE ID_H = ? FOR UPDATE');
@@ -197,9 +211,11 @@ try {
         }
     }
 
+    // Xác định có đủ điều kiện duyệt thẳng sang "Đang chuẩn bị" và trừ kho hay không
     $canAutoApprove = ($adminId !== null && count($missingBomNames) === 0 && count($shortages) === 0);
 
     if ($canAutoApprove) {
+        // Trừ tồn kho hoa nguyên liệu và tạo đơn hàng ở trạng thái DangChuanBi
         $deductStmt = $pdo->prepare('UPDATE Hoa SET SoLuongTon = SoLuongTon - ? WHERE ID_H = ?');
         foreach ($requiredFlowers as $idH => $need) {
             $deductStmt->execute([$need, $idH]);
@@ -242,6 +258,7 @@ try {
         ]);
     }
 
+    // Ghi danh sách sản phẩm vào bảng ChiTietDonHang
     $newOrderId = (int)$pdo->lastInsertId();
 
     $detailStmt = $pdo->prepare(
@@ -257,6 +274,7 @@ try {
         ]);
     }
 
+    // Xác nhận giao dịch, xóa dữ liệu form tạm và thông báo kết quả (PRG)
     $pdo->commit();
     unset($_SESSION['admin_order_old']);
 
@@ -271,6 +289,7 @@ try {
     header('Location: ../index.php?page=orders&view=' . $newOrderId);
     exit;
 } catch (PDOException $exception) {
+    // Hoàn tác giao dịch nếu có lỗi CSDL, giữ lại dữ liệu form và chuyển hướng
     if ($pdo instanceof PDO && $pdo->inTransaction()) {
         $pdo->rollBack();
     }

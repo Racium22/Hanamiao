@@ -6,29 +6,35 @@ declare(strict_types=1);
  * Xử lý thêm / sửa / xóa bảng Menu đa cấp gắn mã quyền RBAC (Lab 08 / Lab 11 / TX08).
  */
 
+// Nạp các file cấu hình, kết nối CSDL, phân quyền RBAC và hàm xử lý menu
 require_once __DIR__ . '/../../config/auth.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../config/permission.php';
 require_once __DIR__ . '/../../functions/helpers.php';
 require_once __DIR__ . '/../../functions/menu_functions.php';
 
+// Yêu cầu đăng nhập quản trị và kiểm tra quyền quản lý menu
 requireAdminLogin('../login.php');
 requirePermission('menu.manage', null, '../index.php?page=dashboard');
 
+// Chỉ chấp nhận yêu cầu POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../index.php?page=menus');
     exit;
 }
 
+// Kiểm tra mã chống giả mạo yêu cầu CSRF
 if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null)) {
     setFlash('error', 'Phiên biểu mẫu không hợp lệ.');
     header('Location: ../index.php?page=menus');
     exit;
 }
 
+// Đọc loại thao tác (save hoặc delete) và mã menu
 $action = trim((string)($_POST['action'] ?? 'save'));
 $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT) ?: 0;
 
+// Kiểm tra menu cha dự kiến có phải là con/cháu của chính menu đang sửa không (chống vòng lặp cây)
 function isDescendantMenu(array $menus, int $candidateParentId, int $nodeId): bool
 {
     if ($candidateParentId === 0 || $nodeId <= 0) {
@@ -53,6 +59,7 @@ function isDescendantMenu(array $menus, int $candidateParentId, int $nodeId): bo
 try {
     $pdo = getConnection();
 
+    // Xử lý thao tác ẩn (xóa mềm) menu nếu không còn menu con đang hiển thị
     if ($action === 'delete') {
         if ($id <= 0) {
             setFlash('error', 'Mã menu không hợp lệ.');
@@ -76,6 +83,7 @@ try {
         exit;
     }
 
+    // Đọc dữ liệu danh mục menu từ biểu mẫu
     $tenMenu = trim((string)($_POST['ten_menu'] ?? ''));
     $idCha = filter_input(INPUT_POST, 'id_cha', FILTER_VALIDATE_INT);
     $moTa = trim((string)($_POST['mo_ta'] ?? ''));
@@ -87,6 +95,7 @@ try {
 
     $backUrl = '../index.php?page=menus' . ($id > 0 ? '&edit=' . $id : '');
 
+    // Kiểm tra tính hợp lệ của tên, danh mục cha, vị trí, thứ tự và URL nội bộ
     if ($tenMenu === '') {
         setFlash('error', 'Tên danh mục menu không được để trống.');
         header('Location: ' . $backUrl);
@@ -113,6 +122,7 @@ try {
         exit;
     }
 
+    // Xác thực mã quyền RBAC (nếu có gắn quyền) trong bảng Quyen
     if ($maQuyen !== '') {
         $pStmt = $pdo->prepare('SELECT COUNT(*) FROM Quyen WHERE MaQuyen = ?');
         $pStmt->execute([$maQuyen]);
@@ -123,6 +133,7 @@ try {
         }
     }
 
+    // Xác thực danh mục cha tồn tại trong bảng Menu
     if ($idCha > 0) {
         $parentStmt = $pdo->prepare('SELECT COUNT(*) FROM Menu WHERE ID = ?');
         $parentStmt->execute([$idCha]);
@@ -133,6 +144,7 @@ try {
         }
     }
 
+    // Cập nhật menu hiện có (kèm kiểm tra chống vòng lặp cha-con) hoặc thêm menu mới
     if ($id > 0) {
         $allMenus = $pdo->query('SELECT ID, ID_Cha FROM Menu')->fetchAll();
         if ($idCha === $id || isDescendantMenu($allMenus, $idCha, $id)) {
@@ -176,9 +188,11 @@ try {
         setFlash('success', 'Đã thêm danh mục menu "' . $tenMenu . '".');
     }
 } catch (PDOException $exception) {
+    // Ghi log lỗi CSDL và thông báo thất bại
     error_log('[Hanamiao Menu Save] ' . $exception->getMessage());
     setFlash('error', 'Không thể lưu danh mục menu.');
 }
 
+// Chuyển hướng về trang quản lý menu theo mẫu PRG
 header('Location: ../index.php?page=menus');
 exit;
