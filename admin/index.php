@@ -34,7 +34,7 @@ if (isset($_GET['read_noti']) && is_string($_GET['read_noti'])) {
     }
 }
 
-// Whitelist các trang quản trị kèm mã quyền RBAC tương ứng (thay cho mảng vai trò tĩnh)
+// Danh sách trang quản trị hợp lệ kèm mã quyền RBAC tương ứng
 $adminPages = [
     'dashboard' => ['file' => 'pages/dashboard.php', 'title' => 'Tổng quan', 'permission' => 'dashboard.view'],
     'profile' => ['file' => 'pages/profile.php', 'title' => 'Thông tin cá nhân', 'permission' => null],

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * FILE: admin/actions/menu_save.php
- * Xử lý thêm / sửa / xóa bảng Menu đa cấp gắn mã quyền RBAC (Lab 08 / Lab 11 / TX08).
+ * Xử lý thêm / sửa / xóa mềm bảng Menu đa cấp gắn mã quyền RBAC.
  */
 
 // Nạp các file cấu hình, kết nối CSDL, phân quyền RBAC và hàm xử lý menu

@@ -1,6 +1,12 @@
 /* ==========================================================================
  * FILE: admin/js/admin.js
- * Khởi tạo Lucide Icons local, sidebar mobile, xác nhận xóa/khóa và dòng động phiếu nhập/hao hụt.
+ * Tương tác phía Quản trị (Admin):
+ * 1. Khởi tạo Lucide Icons local
+ * 2. Bật/tắt sidebar trên màn hình nhỏ
+ * 3. Thông báo Flash & xác nhận thao tác bằng SweetAlert2 local
+ * 4. Quản lý dòng động phiếu nhập/hao hụt & bộ chọn hoa nguyên liệu kèm ảnh
+ * 5. Panel thông báo trên thanh đầu trang
+ * 6. Đóng & tự ẩn thông báo phản hồi
  * ========================================================================== */
 
 (function () {
@@ -25,7 +31,7 @@
     backdrop.addEventListener('click', closeSidebar);
   }
 
-  // 3. Cảnh báo Flash & Xác nhận hành động bằng SweetAlert2 local (tương tự ThongBao.cs & canhbaoxoa.js)
+  // 3. Hiển thị thông báo Flash & xác nhận thao tác bằng SweetAlert2 local
   var swalFlash = document.getElementById('adminSwalFlash');
   if (swalFlash && window.Swal) {
     var fType = swalFlash.getAttribute('data-swal-type') || 'info';

@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * FILE: admin/actions/permission_save.php
  * Lưu ma trận phân quyền RBAC cho từng vai trò bằng PDO Transaction (chỉ Admin).
- * Vận dụng chuẩn Lab 10 (array_intersect + DELETE + INSERT trong Transaction).
+ * Lọc quyền hợp lệ qua whitelist, sau đó xóa và ghi lại trong Transaction.
  */
 
 // Nạp các file cấu hình, kết nối CSDL, phân quyền RBAC và hàm tiện ích

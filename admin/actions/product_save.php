@@ -76,6 +76,7 @@ try {
         $currentImage = $oldStmt->fetchColumn() ?: null;
     }
 
+    // Xử lý upload ảnh sản phẩm vào images/sanpham/ (giữ ảnh cũ nếu không tải mới)
     $upload = handleImageUpload($_FILES['hinh_anh'] ?? null, 'sanpham', is_string($currentImage) ? $currentImage : null);
     if (!$upload['ok']) {
         setFlash('error', $upload['error']);

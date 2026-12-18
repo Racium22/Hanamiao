@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * FILE: functions/menu_access.php
  * Nhiệm vụ: Kiểm tra quyền mở trang, quyền hiển thị cây menu đa cấp (có $seen chống vòng lặp)
- *           và quyền thao tác nghiệp vụ trên từng menu theo chuẩn RBAC 5 bảng (Lab 11 / TX08).
+ *           và quyền thao tác nghiệp vụ trên từng menu theo mô hình phân quyền RBAC.
  */
 
 require_once __DIR__ . '/../config/permission.php';

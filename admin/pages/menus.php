@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * FILE: admin/pages/menus.php
- * Quản lý Menu đa cấp gắn mã quyền RBAC (Lab 08 / TX04 / Lab 11 / TX08).
+ * Quản lý Menu đa cấp gắn mã quyền RBAC cho cửa hàng và khu vực quản trị.
  */
 
 $menus = [];

@@ -70,6 +70,7 @@ if (count($lines) === 0) {
 $pdo = null;
 try {
     $pdo = getConnection();
+    // Bắt đầu Transaction: ghi phiếu nhập, chi tiết lô (phục vụ FIFO) và cộng tồn kho Hoa
     $pdo->beginTransaction();
 
     // Kiểm tra nhà cung cấp có tồn tại trong CSDL

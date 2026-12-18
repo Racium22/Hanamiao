@@ -38,7 +38,7 @@ if (!is_string($page) || !isset($pages[$page])) {
     $page = 'not_found';
 }
 
-// Bảo vệ các trang cá nhân trước khi xuất HTML (Lab 10 / TX06 / Phase 6)
+// Bảo vệ các trang cá nhân trước khi xuất HTML
 if (in_array($page, ['profile', 'addresses', 'my_orders'], true) && !isLoggedIn()) {
     setFlash('error', 'Vui lòng đăng nhập để sử dụng chức năng này.');
     header('Location: index.php?page=login');
@@ -72,6 +72,7 @@ $dbError = '';
 $menus = [];
 $productTypes = [];
 
+// Kết nối CSDL và nạp dữ liệu menu, danh mục dùng chung cho toàn trang
 try {
     $pdo = getConnection();
     $menus = getAllMenus($pdo, 'storefront', true);

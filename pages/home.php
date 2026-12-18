@@ -2,7 +2,7 @@
 declare(strict_types=1);
 /**
  * FILE: pages/home.php
- * Trang chủ Storefront phong cách FlowerCorner:
+ * Trang chủ Storefront Hanamiao:
  * - Hero Banner Slider bằng JavaScript thuần (3 ảnh local, tự trượt + nút điều hướng + chấm tròn)
  * - Dải cam kết dịch vụ & danh mục nhanh
  * - Lưới 4 cột sản phẩm hoa có mô tả ngắn, hiệu ứng hover mượt, trạng thái Còn hàng / Đặt trước

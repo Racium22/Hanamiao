@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * FILE: admin/components/sidebar.php
  * Thanh điều hướng bên trái Admin đọc động từ bảng Menu (ViTri = 'admin')
- * và hiển thị Enable / Disable theo quyền RBAC 5 bảng (Lab 11 / TX08), giữ nguyên giao diện hiện có.
+ * và hiển thị Enable / Disable theo quyền RBAC từ CSDL.
  */
 
 $adminIconMap = [
@@ -28,6 +28,7 @@ $adminIconMap = [
     'profile' => 'user',
 ];
 
+// Đệ quy hiển thị cây menu quản trị theo phân cấp ID_Cha (kèm mảng $seen chống vòng lặp)
 $renderAdminMenuItems = static function (
     array $allMenus,
     int $parentId,
@@ -72,7 +73,7 @@ $renderAdminMenuItems = static function (
             }
             echo '</a>';
         } else {
-            // Lab 11 & TX08: Mục không có quyền hiển thị span mờ, không bấm được
+            // Mục không có quyền hiển thị span mờ, không bấm được
             echo '<span class="admin-nav-link is-disabled" aria-disabled="true" title="Tài khoản chưa được cấp quyền truy cập mục này">';
             echo '<i data-lucide="' . h($icon) . '" class="admin-nav-icon" aria-hidden="true"></i>';
             echo '<span class="admin-nav-text">' . h($label) . '</span>';

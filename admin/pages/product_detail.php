@@ -235,6 +235,7 @@ if ($pdo instanceof PDO) {
                     <div class="admin-empty-inline"><p class="admin-muted">Sản phẩm này chưa có thành phần hoa nào.</p></div>
                 <?php else: ?>
                     <?php
+                    // Tính giá vốn nhập nguyên liệu cho từng thành phần bó theo phương pháp FIFO
                     $bomRowsWithCost = [];
                     $totalImportCost = 0.0;
                     foreach ($bomItems as $item) {
@@ -467,6 +468,7 @@ if ($pdo instanceof PDO) {
     <?php endif; ?>
 
     <script>
+    // Chuyển tab cấu hình (Thành phần bó / Giá bán / Thẻ dịp lễ) và giữ đồng bộ tham số URL
     (function () {
         var tabBar = document.getElementById('productDetailTabs');
         var tabLinks = tabBar ? Array.prototype.slice.call(tabBar.querySelectorAll('.admin-tab[data-tab-target]')) : [];
@@ -506,6 +508,7 @@ if ($pdo instanceof PDO) {
         }
     })();
 
+    // Bộ tìm kiếm sản phẩm không dấu kèm danh sách gợi ý
     (function () {
         var box = document.getElementById('productSearchBox');
         var input = document.getElementById('productSearchInput');
@@ -579,6 +582,7 @@ if ($pdo instanceof PDO) {
         });
     })();
 
+    // Điền nhanh hoa và số bông vào form khi nhấn nút Sửa trong bảng thành phần bó
     (function () {
         var flowerSelect = document.getElementById('id_h');
         var qtyInput = document.getElementById('so_bong');

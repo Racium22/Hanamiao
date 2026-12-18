@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * FILE: admin/login.php
- * Trang đăng nhập khu vực Quản trị Hanamiao (độc lập, chuẩn form.md).
+ * Trang đăng nhập khu vực Quản trị Hanamiao.
  */
 
 require_once __DIR__ . '/../config/auth.php';
@@ -26,6 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim((string)($_POST['ten_dang_nhap'] ?? ''));
     $password = (string)($_POST['mat_khau'] ?? '');
 
+    // Kiểm tra CSRF token trước khi xác thực tài khoản quản trị
     if (!verifyCsrfToken(is_string($csrfToken) ? $csrfToken : null)) {
         $error = 'Phiên biểu mẫu không hợp lệ. Vui lòng thử lại.';
     } else {
@@ -49,6 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt->execute([$username, $username]);
                 $user = $stmt->fetch();
 
+                // Xác thực mật khẩu, trạng thái hoạt động và chặn vai trò khách hàng
                 if (!$user || !password_verify($password, (string)$user['MatKhau'])) {
                     $error = 'Tên đăng nhập / Email hoặc mật khẩu không chính xác.';
                 } elseif ((int)$user['TrangThai'] !== 1) {

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * FILE: admin/pages/profile.php
- * Trang thông tin cá nhân của tài khoản đang đăng nhập trong khu vực Quản trị (Lab 10 / TX06).
+ * Trang thông tin cá nhân và danh sách quyền hạn của tài khoản đang đăng nhập.
  */
 
 $profileRow = null;

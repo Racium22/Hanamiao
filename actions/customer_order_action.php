@@ -56,6 +56,7 @@ $pdo = null;
 try {
     // Mở kết nối CSDL và bắt đầu Transaction, khóa bản ghi đơn hàng cần thao tác
     $pdo = getConnection();
+    // Mở Transaction và khóa dòng đơn hàng (FOR UPDATE) để tránh xung đột trạng thái/kho
     $pdo->beginTransaction();
 
     $ordStmt = $pdo->prepare(

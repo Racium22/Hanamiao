@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * FILE: config/auth.php
  * Nhiệm vụ: Quản lý Session độc lập (session_name), CSRF Token và trạng thái đăng nhập
- *           cho cả khu vực Storefront và khu vực Quản trị (Lab 10 / TX06 / RBAC 5 bảng).
+ *           cho cả khu vực Storefront và khu vực Quản trị.
  */
 
 // Tên cookie phiên làm việc riêng cho dự án Hanamiao
@@ -139,7 +139,7 @@ function loginUser(array $user): void
         'Email' => (string)($user['Email'] ?? ''),
         'MaVaiTro' => $roleCode,
         'TenVaiTro' => $roleName,
-        // Giữ khóa tương thích ngược cho các đoạn mã cũ nếu có
+        // Giữ khóa Quyen tương thích ngược
         'Quyen' => $roleCode,
     ];
 

@@ -117,6 +117,7 @@ if ($pdo instanceof PDO) {
         </div>
 
         <?php
+        // Bộ chọn hoa nguyên liệu có tìm kiếm nhanh dùng chung cho dòng mặc định và template
         $renderWastageFlowerPicker = static function (array $flowers): void {
             ?>
             <div class="admin-product-search-wrap admin-flower-picker" data-flower-picker>

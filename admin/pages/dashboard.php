@@ -17,6 +17,7 @@ $lowStockFlowers = [];
 
 if ($pdo instanceof PDO) {
     try {
+        // Truy vấn các chỉ số tổng quan, đơn gần đây, cảnh báo tồn thấp và dữ liệu biểu đồ
         $stats['pending_orders'] = (int)$pdo->query(
             "SELECT COUNT(*) FROM DonHang WHERE TrangThaiDon = 'ChoXacNhan'"
         )->fetchColumn();
@@ -101,7 +102,7 @@ $statusColorMap = [
     </div>
 </div>
 
-<!-- Hàng số liệu: 1 khối chia 4 cột kẻ mảnh (chuẩn Dashboard A) -->
+<!-- Hàng chỉ số tổng quan 4 cột -->
 <section class="admin-stat-strip" aria-label="Chỉ số tổng quan">
     <div class="admin-stat-cell">
         <span class="admin-stat-label">Đơn chờ xác nhận</span>
@@ -125,7 +126,7 @@ $statusColorMap = [
     </div>
 </section>
 
-<!-- Biểu đồ trực quan 100% local (SVG Donut + Biểu đồ cột tồn kho) -->
+<!-- Biểu đồ tỷ lệ trạng thái đơn hàng (SVG) và tồn kho hoa nguyên liệu -->
 <div class="admin-chart-grid" style="margin-bottom:16px;">
     <section class="admin-card">
         <div class="admin-card-head">
@@ -215,7 +216,7 @@ $statusColorMap = [
     </section>
 </div>
 
-<!-- Lưới widget 2 cột: Widget chính chiếm 2/3, Widget phụ chiếm 1/3 -->
+<!-- Đơn hàng gần đây và cảnh báo hoa tồn kho thấp -->
 <div class="admin-dashboard-grid">
     <section class="admin-card">
         <div class="admin-card-head">

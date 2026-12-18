@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * FILE: pages/login.php
- * Trang đăng nhập thành viên phía Storefront (Lab 10 / TX06).
+ * Trang đăng nhập thành viên phía Storefront.
  */
 
 $oldLogin = $_SESSION['old_login'] ?? [];

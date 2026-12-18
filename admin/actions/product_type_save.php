@@ -32,6 +32,7 @@ if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_toke
 $action = trim((string)($_POST['action'] ?? 'save'));
 $idLsp = filter_input(INPUT_POST, 'id_lsp', FILTER_VALIDATE_INT) ?: 0;
 
+// Kiểm tra quyền RBAC theo từng thao tác (xóa mềm / cập nhật / thêm mới)
 if ($action === 'toggle') {
     requirePermission('product.delete', null, '../index.php?page=product_types');
 } elseif ($idLsp > 0) {

@@ -32,6 +32,7 @@ if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_toke
 $action = trim((string)($_POST['action'] ?? 'save'));
 $idH = filter_input(INPUT_POST, 'id_h', FILTER_VALIDATE_INT) ?: 0;
 
+// Kiểm tra quyền RBAC theo từng thao tác (xóa mềm / cập nhật / thêm mới)
 if ($action === 'toggle') {
     requirePermission('flower.delete', null, '../index.php?page=flowers');
 } elseif ($idH > 0) {

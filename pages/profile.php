@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * FILE: pages/profile.php
- * Trang thông tin cá nhân được bảo vệ bởi Session (Lab 10 / TX06).
+ * Trang thông tin cá nhân được bảo vệ bởi phiên đăng nhập (Session).
  */
 
 $currentUser = getCurrentUser();

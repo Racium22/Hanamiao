@@ -11,6 +11,7 @@ $keyword = isset($_GET['q']) && is_string($_GET['q']) ? trim($_GET['q']) : '';
 $viewId = isset($_GET['view']) ? (int)$_GET['view'] : 0;
 $isCreate = isset($_GET['create']) && $_GET['create'] === '1';
 
+// Kiểm tra quyền lập/cập nhật đơn hàng trước khi mở biểu mẫu tạo đơn mới
 $canOrderUpdate = hasPermission('order.update', $pdo);
 
 if ($isCreate && !$canOrderUpdate) {
@@ -110,6 +111,7 @@ if ($pdo instanceof PDO) {
                 $iStmt->execute([$viewId]);
                 $viewItems = $iStmt->fetchAll();
 
+                // Tổng hợp định mức hoa nguyên liệu cần dùng (BOM) cho toàn bộ đơn hàng
                 $bStmt = $pdo->prepare(
                     'SELECT h.ID_H, h.TenHoa, h.SoLuongTon, h.TrangThai,
                             SUM(ct.SoLuong * t.SoBong) AS TongBongCan
@@ -125,6 +127,7 @@ if ($pdo instanceof PDO) {
             }
         }
 
+        // Tải danh sách sản phẩm đang bán kèm giá hiệu lực hiện hành cho form lập đơn
         if ($isCreate) {
             $sellableProducts = $pdo->query(
                 'SELECT sp.ID_SP, sp.TenSanPham, sp.HinhAnh,
@@ -315,6 +318,7 @@ $statusTabs = [
             </form>
 
             <script>
+            // Xử lý form lập đơn: đồng bộ người nhận, tìm chọn sản phẩm, thêm/xóa dòng và tính tổng tiền
             (function () {
                 var buyerName = document.getElementById('ten_khach');
                 var buyerPhone = document.getElementById('sdt_khach');

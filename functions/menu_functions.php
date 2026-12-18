@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * FILE: functions/menu_functions.php
- * Nhiệm vụ: Xử lý và hiển thị danh mục Menu đa cấp đệ quy từ bảng Menu (kế thừa Lab 08).
+ * Nhiệm vụ: Xử lý và hiển thị danh mục Menu đa cấp đệ quy từ bảng Menu.
  */
 
 /**

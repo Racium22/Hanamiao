@@ -30,6 +30,7 @@ if ($pdo instanceof PDO) {
             $editTag = $stmt->fetch() ?: null;
         }
 
+        // Tải danh sách sản phẩm thuộc thẻ đang chọn kèm giá hiện hành và số thành phần bó
         if ($viewTagId > 0) {
             $tagInfoStmt = $pdo->prepare('SELECT ID_Tag, TenTag, Slug, MauSac, MoTa, TrangThai FROM TagName WHERE ID_Tag = ? LIMIT 1');
             $tagInfoStmt->execute([$viewTagId]);

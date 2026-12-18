@@ -64,6 +64,7 @@ if (count($grouped) === 0) {
 $pdo = null;
 try {
     $pdo = getConnection();
+    // Bắt đầu Transaction và khóa tồn kho Hoa (FOR UPDATE) để chặn âm kho
     $pdo->beginTransaction();
 
     // Khóa bản ghi từng loại hoa (FOR UPDATE) và kiểm tra đủ tồn kho trước khi trừ

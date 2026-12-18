@@ -32,6 +32,7 @@ if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_toke
 $action = trim((string)($_POST['action'] ?? 'save'));
 $idTag = filter_input(INPUT_POST, 'id_tag', FILTER_VALIDATE_INT) ?: 0;
 
+// Kiểm tra quyền RBAC theo từng thao tác (xóa / cập nhật / thêm mới)
 if ($action === 'toggle' || $action === 'delete') {
     requirePermission('product.delete', null, '../index.php?page=tags');
 } elseif ($action === 'assign_product_tags' || $idTag > 0) {

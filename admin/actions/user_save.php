@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * FILE: admin/actions/user_save.php
- * Xử lý đăng ký / cập nhật / khóa mở tài khoản NguoiDung theo chuẩn LAB_DangKy & TX05 + RBAC.
+ * Xử lý đăng ký / cập nhật / khóa mở tài khoản NguoiDung theo phân quyền RBAC.
  * Lưu ý: Không thay đổi Session Admin hiện tại khi tạo tài khoản mới.
  */
 
@@ -158,7 +158,7 @@ try {
             $stmt->execute([$tenNd, $tenDangNhap, $email, $hash, $maVaiTro, $trangThai, $idNd]);
             $passwordChanged = true;
         } else {
-            // Để trống cả 2 ô mật khẩu -> giữ nguyên mật khẩu cũ (TX05)
+            // Để trống cả 2 ô mật khẩu -> giữ nguyên mật khẩu cũ
             $stmt = $pdo->prepare(
                 'UPDATE NguoiDung
                  SET TenND = ?, TenDangNhap = ?, Email = ?, MaVaiTro = ?, TrangThai = ?

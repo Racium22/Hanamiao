@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * FILE: actions/address_save.php
- * Xử lý thêm / sửa / đặt mặc định / xóa Sổ địa chỉ người dùng (chuẩn Shopee, PDO Transaction).
+ * Xử lý thêm / sửa / đặt mặc định / xóa Sổ địa chỉ người dùng (PDO Transaction + PRG).
  */
 
 // Nạp các tệp cấu hình xác thực, kết nối CSDL và hàm tiện ích
@@ -87,7 +87,7 @@ try {
         $cntStmt->execute([$idNd]);
         $totalAddresses = (int)$cntStmt->fetchColumn();
 
-        // Quy tắc Shopee: không xóa địa chỉ mặc định nếu vẫn còn địa chỉ khác
+        // Không cho phép xóa địa chỉ mặc định nếu vẫn còn địa chỉ khác
         if ((int)$row['MacDinh'] === 1 && $totalAddresses > 1) {
             $pdo->rollBack();
             setFlash('error', 'Không thể xóa địa chỉ đang đặt mặc định. Hãy đặt địa chỉ khác làm mặc định trước khi xóa.');

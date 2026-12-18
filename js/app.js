@@ -1,11 +1,13 @@
 /* ==========================================================================
  * FILE: js/app.js
- * Tương tác nhẹ phía Storefront:
- * 1. Hero Banner Slider tự động trượt + nút điều hướng + chấm tròn
- * 2. Chuông thông báo khách hàng (dropdown)
+ * Tương tác phía Storefront (Khách hàng):
+ * 1. Hero Banner Slider tự động trượt vòng lặp + điều hướng + chấm chỉ báo
+ * 2. Dropdown chuông thông báo khách hàng
  * 3. Nút tăng/giảm số lượng sản phẩm
  * 4. Checkbox "Người nhận giống người đặt" trên trang đặt hàng
- * 5. Xác nhận trước các hành động nguy hiểm
+ * 5. Thêm vào giỏ hàng qua AJAX + hiệu ứng bay vào giỏ & thông báo toast
+ * 6. Xác nhận trước các hành động nguy hiểm bằng SweetAlert2 local
+ * 7. Bộ lọc sidebar dạng accordion & tự động lọc khi thay đổi lựa chọn
  * ========================================================================== */
 
 (function () {
@@ -376,7 +378,7 @@
     });
   });
 
-  // 6. Bộ lọc sidebar: đóng/mở nhóm accordion & tự động lọc khi chọn
+  // 7. Bộ lọc sidebar: đóng/mở nhóm accordion & tự động lọc khi chọn
   document.querySelectorAll('[data-filter-accordion]').forEach(function (group) {
     var trigger = group.querySelector('[data-accordion-trigger]');
     if (!trigger) return;

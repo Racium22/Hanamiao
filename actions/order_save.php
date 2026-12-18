@@ -92,6 +92,7 @@ $pdo = null;
 try {
     // Kết nối CSDL và bắt đầu Transaction lưu đơn hàng cùng chi tiết đơn hàng
     $pdo = getConnection();
+    // Transaction tạo đồng bộ DonHang + ChiTietDonHang; rollback nếu phát sinh lỗi hoặc thiếu nguyên liệu
     $pdo->beginTransaction();
 
     // Tải lại chi tiết sản phẩm & giá bán hiệu lực từ CSDL (không tin giá từ client)

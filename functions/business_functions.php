@@ -768,7 +768,7 @@ function getActiveProductTypes(PDO $pdo): array
 
 
 /**
- * Tổng hợp danh sách thông báo vận hành thực tế cho khu vực Admin từ 15 bảng CSDL hiện có.
+ * Tổng hợp danh sách thông báo vận hành thực tế cho khu vực Admin từ CSDL hiện có.
  * Khi nghiệp vụ gốc được xử lý xong (duyệt đơn, nhập thêm hoa, bổ sung giá/BOM),
  * thông báo tương ứng tự động biến mất khỏi danh sách.
  */
@@ -940,7 +940,7 @@ function getAdminNotifications(PDO $pdo, array $readKeys = []): array
 }
 
 /**
- * Sổ địa chỉ người dùng (Phase 6 - chuẩn Shopee: nhiều địa chỉ, 1 mặc định).
+ * Quản lý sổ địa chỉ người dùng (hỗ trợ nhiều địa chỉ và 1 địa chỉ mặc định).
  */
 function getUserAddresses(PDO $pdo, int $idNd): array
 {
@@ -991,7 +991,7 @@ function hasUserAddress(PDO $pdo, int $idNd): bool
 }
 
 /**
- * Quy tắc nghiệp vụ cho phép Khách hàng sửa thông tin / hủy đơn hàng (Phase 6):
+ * Quy tắc nghiệp vụ cho phép Khách hàng sửa thông tin / hủy đơn hàng:
  * - ChoXacNhan (chưa duyệt): luôn được phép sửa thông tin và hủy đơn.
  * - DangChuanBi (đã duyệt): chỉ được phép sửa/hủy trong CÙNG NGÀY ĐẶT (DATE(NgayLapDon) = hôm nay).
  *   Nếu đã sang ngày mới kể từ lúc đặt thì khóa hoàn toàn sửa & hủy.

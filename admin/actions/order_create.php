@@ -109,6 +109,7 @@ $adminId = $currentAdmin !== null ? (int)$currentAdmin['ID_ND'] : null;
 $pdo = null;
 try {
     $pdo = getConnection();
+    // Bắt đầu Transaction: lấy giá bán hiệu lực từ LichSuGia, kiểm tra kho và lập đơn
     $pdo->beginTransaction();
 
     // Truy vấn thông tin sản phẩm và giá bán hiệu lực hiện tại từ LichSuGia
@@ -214,6 +215,7 @@ try {
     // Xác định có đủ điều kiện duyệt thẳng sang "Đang chuẩn bị" và trừ kho hay không
     $canAutoApprove = ($adminId !== null && count($missingBomNames) === 0 && count($shortages) === 0);
 
+    // Đủ định mức và tồn kho -> tự động trừ tồn kho Hoa và duyệt thẳng sang DangChuanBi
     if ($canAutoApprove) {
         // Trừ tồn kho hoa nguyên liệu và tạo đơn hàng ở trạng thái DangChuanBi
         $deductStmt = $pdo->prepare('UPDATE Hoa SET SoLuongTon = SoLuongTon - ? WHERE ID_H = ?');
