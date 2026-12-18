@@ -1,7 +1,7 @@
 /* ==========================================================================
  * FILE: admin/css/style.css
  * CSS ĐỘC LẬP của khu vực Quản trị Hanamiao (không nạp css/style.css Storefront)
- * Áp dụng bố cục 2 vùng cuộn độc lập (Lab 02) & chuẩn UI/UX Flat Design
+ * Áp dụng bố cục 2 vùng cuộn độc lập & phong cách Flat Design
  * ========================================================================== */
 
 html,
@@ -166,7 +166,7 @@ body.admin-body {
   background-color: var(--item-hover);
 }
 
-/* Luật khóa #8: sidebar đang chọn dùng --secondary + font-weight 500, không màu nhấn, không viền */
+/* Mục sidebar đang chọn dùng nền --secondary, chữ đậm 500 */
 .admin-nav-link.active {
   background-color: var(--secondary);
   font-weight: 500;
@@ -256,7 +256,7 @@ body.admin-body {
   background-color: var(--primary-hover);
 }
 
-/* Nút nguy hiểm chuẩn locked-rules #2: nền mờ danger-bg, chữ danger, không viền */
+/* Nút hành động nguy hiểm: nền mờ danger-bg, chữ danger, không viền */
 .admin-btn-danger {
   background-color: var(--danger-bg);
   color: var(--danger);
@@ -328,7 +328,7 @@ body.admin-body {
   flex-wrap: wrap;
 }
 
-/* Hàng số liệu gộp 1 card chia 4 cột kẻ mảnh (Dashboard A) */
+/* Hàng số liệu tổng quan gộp 1 card chia 4 cột kẻ mảnh */
 .admin-stat-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -537,7 +537,7 @@ body.admin-body {
   color: var(--neutral);
 }
 
-/* ===== AUTH PAGE (LOGIN) — MỘT CỘT GIỮA MÀN, KHÔNG VIỀN (M29) ===== */
+/* ===== AUTH PAGE (LOGIN) — MỘT CỘT GIỮA MÀN, KHÔNG VIỀN ===== */
 .admin-auth-body {
   min-height: 100vh;
   background-color: var(--background);
@@ -782,7 +782,7 @@ select.admin-input {
 
 
 /* ==========================================================================
- * PHASE 3 — LUCIDE ICONS SIDEBAR, FORM CRUD, ẢNH THẬT & PHIẾU ĐỘNG
+ * LUCIDE ICONS SIDEBAR, FORM CRUD, ẢNH THẬT & PHIẾU ĐỘNG
  * ========================================================================== */
 
 .admin-nav-link {
@@ -969,7 +969,7 @@ select.admin-input {
 
 
 /* ==========================================================================
- * PHASE 4 — ĐƠN HÀNG, MENU ĐA CẤP, PANEL THÔNG BÁO (OVERLAY.MD) & TOAST
+ * ĐƠN HÀNG, MENU ĐA CẤP, PANEL THÔNG BÁO & TOAST
  * ========================================================================== */
 
 .admin-nav-text {
@@ -1118,7 +1118,7 @@ select.admin-input {
   color: var(--muted);
 }
 
-/* ===== NOTIFICATION BELL & POPOVER (OVERLAY.MD) ===== */
+/* ===== NOTIFICATION BELL & POPOVER ===== */
 .admin-noti-wrap {
   position: relative;
 }
@@ -1294,7 +1294,7 @@ select.admin-input {
   color: var(--muted);
 }
 
-/* Chấm chưa đọc chuẩn overlay.md: dùng --foreground, không màu nhấn, không đỏ */
+/* Chấm chưa đọc: dùng --foreground, không màu nhấn, không đỏ */
 .admin-noti-dot {
   width: 8px;
   height: 8px;
@@ -1415,7 +1415,7 @@ select.admin-input {
 }
 
 
-/* RBAC 5 bảng: trạng thái Enable/Disable cho menu & nút thao tác thiếu quyền (Lab 11 / TX08) */
+/* RBAC 5 bảng: trạng thái Enable/Disable cho menu & nút thao tác thiếu quyền */
 .admin-nav-link.is-disabled,
 .admin-nav-heading.is-disabled,
 .admin-nav-sublabel.is-disabled {
@@ -1437,7 +1437,7 @@ select.admin-input {
 
 
 /* ==========================================================================
- * PHASE 8 — BIỂU ĐỒ THỐNG KÊ LOCAL (SVG DONUT & HORIZONTAL BAR)
+ * BIỂU ĐỒ THỐNG KÊ LOCAL (SVG DONUT & HORIZONTAL BAR)
  * ========================================================================== */
 .admin-chart-grid {
   display: grid;
@@ -1769,7 +1769,7 @@ button.admin-product-suggest-item {
 
 
 /* ==========================================================================
- * CÂN BẰNG BỐ CỤC ADMIN TRÊN MÀN HÌNH LAPTOP 13"-14" (<= 1380px, VD: Latitude 7390)
+ * CÂN BẰNG BỐ CỤC ADMIN TRÊN MÀN HÌNH LAPTOP 13"-14" (<= 1380px)
  * ========================================================================== */
 .admin-badge {
   white-space: nowrap;

@@ -14,6 +14,7 @@ $detailId = isset($_GET['detail']) ? (int)$_GET['detail'] : 0;
 $detailFlower = null;
 $detailBatches = [];
 
+// Kiểm tra quyền RBAC cho các thao tác quản lý kho hoa và chặn truy cập ?edit trái phép
 $canFlowerCreate = hasPermission('flower.create', $pdo);
 $canFlowerUpdate = hasPermission('flower.update', $pdo);
 $canFlowerDelete = hasPermission('flower.delete', $pdo);
@@ -40,6 +41,7 @@ if ($pdo instanceof PDO) {
             $editFlower = $stmt->fetch() ?: null;
         }
 
+        // Tải chi tiết các lô nhập còn/đã dùng theo thứ tự FIFO
         if ($detailId > 0) {
             $dStmt = $pdo->prepare(
                 'SELECT h.ID_H, h.TenHoa, h.SoLuongTon, h.HinhAnh, lh.TenLH

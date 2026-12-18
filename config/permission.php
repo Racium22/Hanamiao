@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * FILE: config/permission.php
  * Nhiệm vụ: Kiểm tra phân quyền RBAC phía máy chủ đọc trực tiếp từ CSDL (VaiTroQuyen)
- *           ở mỗi yêu cầu (chuẩn Lab 10 / TX07 / Lab 11 / TX08).
+ *           ở mỗi yêu cầu.
  */
 
 require_once __DIR__ . '/auth.php';
@@ -63,7 +63,7 @@ function hasPermission(string $permissionCode, ?PDO $pdo = null): bool
     }
 
     if ($permissionCode === 'permission.manage') {
-        // Quy ước Lab 10 & anh1.jpg: chỉ Admin được phân quyền để chống tự nâng quyền
+        // Chỉ Admin được phép phân quyền để chống tự nâng quyền
         return false;
     }
 

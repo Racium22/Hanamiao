@@ -15,7 +15,7 @@ $canProductCreate = hasPermission('product.create', $pdo);
 $canProductUpdate = hasPermission('product.update', $pdo);
 $canProductDelete = hasPermission('product.delete', $pdo);
 
-// Chặn truy cập trực tiếp ?edit=... khi không có quyền product.update (Lab 11 / TX08)
+// Chặn truy cập trực tiếp ?edit=... khi không có quyền product.update
 if ($editId > 0 && !$canProductUpdate) {
     renderForbiddenAndExit('Tài khoản của bạn không có quyền "product.update" để chỉnh sửa sản phẩm.', 'index.php?page=products');
 }
@@ -217,6 +217,7 @@ if ($pdo instanceof PDO) {
             </div>
 
             <script>
+            // Lọc nhanh bảng sản phẩm theo tên hoặc loại (hỗ trợ gõ tiếng Việt không dấu)
             (function () {
                 var input = document.getElementById('productListSearch');
                 var table = document.getElementById('productListTable');

@@ -84,6 +84,7 @@ try {
         exit;
     }
 
+    // Bắt buộc xác thực mật khẩu hiện tại khi người dùng thay đổi email hoặc mật khẩu
     if ($changingSensitive || $wantsPasswordChange) {
         $currentHash = (string)$dbUser['MatKhau'];
         if ($matKhauCu === '' || $currentHash === '' || !password_verify($matKhauCu, $currentHash)) {

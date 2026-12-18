@@ -77,6 +77,7 @@ try {
         exit;
     }
 
+    // Xác thực mật khẩu hiện tại trước khi băm và cập nhật mật khẩu mới
     if ($wantsPasswordChange) {
         $pwStmt = $pdo->prepare('SELECT MatKhau FROM NguoiDung WHERE ID_ND = ? LIMIT 1');
         $pwStmt->execute([$idNd]);

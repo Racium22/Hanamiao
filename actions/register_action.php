@@ -84,6 +84,7 @@ try {
         exit;
     }
 
+    // Băm mật khẩu an toàn và gán vai trò mặc định là khách hàng (khachhang)
     $hash = password_hash($matKhau, PASSWORD_DEFAULT);
     $ins = $pdo->prepare(
         'INSERT INTO NguoiDung (TenND, TenDangNhap, Email, MatKhau, MaVaiTro, TrangThai)

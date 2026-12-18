@@ -18,6 +18,7 @@ if ($pdo instanceof PDO) {
         $suppliers = $pdo->query('SELECT ID_NCC, TenNCC FROM NhaCungCap WHERE TrangThai = 1 ORDER BY TenNCC ASC')->fetchAll();
         $flowers = $pdo->query('SELECT ID_H, TenHoa, SoLuongTon, HinhAnh FROM Hoa WHERE TrangThai = 1 ORDER BY TenHoa ASC')->fetchAll();
 
+        // Truy vấn 30 phiếu nhập gần nhất kèm tổng số bông và tổng giá trị
         $imports = $pdo->query(
             'SELECT pn.ID_PN, pn.NgayLapPhieu, ncc.TenNCC, nd.TenND,
                     COUNT(ct.ID_CTPN) AS SoDong,
@@ -144,6 +145,7 @@ if ($pdo instanceof PDO) {
         </div>
 
         <?php
+        // Bộ chọn hoa nguyên liệu có tìm kiếm nhanh dùng chung cho dòng mặc định và template
         $renderFlowerPicker = static function (array $flowers): void {
             ?>
             <div class="admin-product-search-wrap admin-flower-picker" data-flower-picker>

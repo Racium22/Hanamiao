@@ -49,6 +49,7 @@ if ($idDh <= 0 || !in_array($action, ['update_info', 'cancel'], true)) {
 $pdo = null;
 try {
     $pdo = getConnection();
+    // Mở Transaction và khóa dòng đơn hàng (FOR UPDATE) để tránh xung đột trạng thái/kho
     $pdo->beginTransaction();
 
     $ordStmt = $pdo->prepare(

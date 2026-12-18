@@ -66,6 +66,7 @@ if ($pdo instanceof PDO && $idKh > 0) {
         }
         $orders = $ordStmt->fetchAll();
 
+        // Tải gộp chi tiết sản phẩm của tất cả đơn hàng đang hiển thị bằng IN (...) để tránh N+1 query
         if (count($orders) > 0) {
             $orderIds = array_map(static fn(array $o): int => (int)$o['ID_DH'], $orders);
             $ph = implode(',', array_fill(0, count($orderIds), '?'));

@@ -27,6 +27,7 @@ if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_toke
 $action = trim((string)($_POST['action'] ?? 'save'));
 $idLh = filter_input(INPUT_POST, 'id_lh', FILTER_VALIDATE_INT) ?: 0;
 
+// Kiểm tra quyền RBAC theo từng thao tác (xóa mềm / cập nhật / thêm mới)
 if ($action === 'toggle') {
     requirePermission('flower.delete', null, '../index.php?page=flower_types');
 } elseif ($idLh > 0) {
@@ -38,6 +39,7 @@ if ($action === 'toggle') {
 try {
     $pdo = getConnection();
 
+    // Xóa mềm: đảo trạng thái hoạt động (1 <-> 0)
     if ($action === 'toggle') {
         if ($idLh > 0) {
             $stmt = $pdo->prepare('UPDATE LoaiHoa SET TrangThai = IF(TrangThai = 1, 0, 1) WHERE ID_LH = ?');

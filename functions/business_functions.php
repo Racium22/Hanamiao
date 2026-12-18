@@ -6,6 +6,7 @@ declare(strict_types=1);
  * Nhiệm vụ: Các truy vấn nghiệp vụ dùng chung (LichSuGia hiện hành, sức chứa theo ThanhPhanBo, giỏ hàng, đơn hàng).
  */
 
+// Lấy giá bán hiện hành của sản phẩm theo khoảng hiệu lực từ bảng LichSuGia
 function getCurrentPrice(PDO $pdo, int $idSP): ?float
 {
     $sql = "SELECT GiaBan
@@ -21,6 +22,7 @@ function getCurrentPrice(PDO $pdo, int $idSP): ?float
     return $row ? (float)$row['GiaBan'] : null;
 }
 
+// Tính số bó tối đa có thể kết ngay dựa trên định mức BOM (ThanhPhanBo) và tồn kho hoa
 function getMaxAvailableQty(PDO $pdo, int $idSP): int
 {
     $sql = "SELECT COUNT(*) AS total_parts,
@@ -277,6 +279,7 @@ function getProductTags(PDO $pdo, int $idSP): array
     return $stmt->fetchAll();
 }
 
+// Tìm kiếm/lọc sản phẩm đa tiêu chí kèm giá hiện hành và số lượng khả dụng theo BOM
 function searchProductsWithMeta(PDO $pdo, array $filters = []): array
 {
     $built = buildProductFilterConditions($filters);
@@ -499,6 +502,7 @@ function getProductBom(PDO $pdo, int $idSP): array
     return $stmt->fetchAll();
 }
 
+// Nạp chi tiết giỏ hàng từ CSDL, tính thành tiền và kiểm tra tồn kho nguyên liệu dùng chung
 function getCartDetailedItems(PDO $pdo, array $cart): array
 {
     $cleanCart = [];
@@ -723,7 +727,7 @@ function getActiveProductTypes(PDO $pdo): array
 
 
 /**
- * Tổng hợp danh sách thông báo vận hành thực tế cho khu vực Admin từ 15 bảng CSDL hiện có.
+ * Tổng hợp danh sách thông báo vận hành thực tế cho khu vực Admin từ CSDL hiện có.
  * Khi nghiệp vụ gốc được xử lý xong (duyệt đơn, nhập thêm hoa, bổ sung giá/BOM),
  * thông báo tương ứng tự động biến mất khỏi danh sách.
  */
@@ -895,7 +899,7 @@ function getAdminNotifications(PDO $pdo, array $readKeys = []): array
 }
 
 /**
- * Sổ địa chỉ người dùng (Phase 6 - chuẩn Shopee: nhiều địa chỉ, 1 mặc định).
+ * Quản lý sổ địa chỉ người dùng (hỗ trợ nhiều địa chỉ và 1 địa chỉ mặc định).
  */
 function getUserAddresses(PDO $pdo, int $idNd): array
 {
@@ -940,7 +944,7 @@ function hasUserAddress(PDO $pdo, int $idNd): bool
 }
 
 /**
- * Quy tắc nghiệp vụ cho phép Khách hàng sửa thông tin / hủy đơn hàng (Phase 6):
+ * Quy tắc nghiệp vụ cho phép Khách hàng sửa thông tin / hủy đơn hàng:
  * - ChoXacNhan (chưa duyệt): luôn được phép sửa thông tin và hủy đơn.
  * - DangChuanBi (đã duyệt): chỉ được phép sửa/hủy trong CÙNG NGÀY ĐẶT (DATE(NgayLapDon) = hôm nay).
  *   Nếu đã sang ngày mới kể từ lúc đặt thì khóa hoàn toàn sửa & hủy.

@@ -31,6 +31,7 @@ $idNcc = filter_input(INPUT_POST, 'id_ncc', FILTER_VALIDATE_INT) ?: 0;
 try {
     $pdo = getConnection();
 
+    // Xóa mềm: đảo trạng thái hoạt động (1 <-> 0) để giữ lịch sử phiếu nhập
     if ($action === 'toggle') {
         if ($idNcc > 0) {
             $stmt = $pdo->prepare('UPDATE NhaCungCap SET TrangThai = IF(TrangThai = 1, 0, 1) WHERE ID_NCC = ?');

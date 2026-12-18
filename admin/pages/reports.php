@@ -4,10 +4,12 @@ declare(strict_types=1);
 /**
  * FILE: admin/pages/reports.php
  * Báo cáo & Thống kê doanh thu, đơn hàng, nhập kho và hao hụt hoa tươi.
- * Bảo vệ bằng quyền RBAC `order.report` (đáp ứng yêu cầu TX07).
+ * Yêu cầu quyền RBAC `order.report`.
  */
 
 requirePermission('order.report', $pdo, 'index.php?page=dashboard');
+
+// Xác định khoảng thời gian lọc theo ngày, tháng, quý hoặc năm
 
 $filterType = trim((string)($_GET['loai'] ?? 'khoangngay'));
 if (!in_array($filterType, ['khoangngay', 'thang', 'quy', 'nam'], true)) {
@@ -61,6 +63,7 @@ $flowerFlow = [];
 
 if ($pdo instanceof PDO) {
     try {
+        // Tổng hợp đơn hàng theo trạng thái, chi phí nhập kho, hao hụt và top sản phẩm bán chạy trong kỳ
         $ordStmt = $pdo->prepare(
             'SELECT TrangThaiDon, COUNT(*) AS SoDon, COALESCE(SUM(TongTien), 0) AS TongGiaTri
              FROM DonHang

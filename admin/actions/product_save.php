@@ -39,6 +39,7 @@ if ($action === 'toggle') {
 try {
     $pdo = getConnection();
 
+    // Xóa mềm: đảo trạng thái bán (1 <-> 0) để giữ toàn vẹn lịch sử đơn hàng
     if ($action === 'toggle') {
         if ($idSp > 0) {
             $stmt = $pdo->prepare('UPDATE SanPham SET TrangThai = IF(TrangThai = 1, 0, 1) WHERE ID_SP = ?');
@@ -67,6 +68,7 @@ try {
         $currentImage = $oldStmt->fetchColumn() ?: null;
     }
 
+    // Xử lý upload ảnh sản phẩm vào images/sanpham/ (giữ ảnh cũ nếu không tải mới)
     $upload = handleImageUpload($_FILES['hinh_anh'] ?? null, 'sanpham', is_string($currentImage) ? $currentImage : null);
     if (!$upload['ok']) {
         setFlash('error', $upload['error']);

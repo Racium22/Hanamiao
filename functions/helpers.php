@@ -56,6 +56,7 @@ function getFlash(): ?array
     return $flash;
 }
 
+// Chuẩn hóa đường dẫn ảnh tương đối, chống Path Traversal và trả ảnh mặc định nếu thiếu file
 function getImageUrl(?string $relativePath, string $prefix = ''): string
 {
     $fallback = $prefix . 'images/placeholder.svg';
@@ -104,6 +105,7 @@ function getCartCount(): int
 
 
 
+// Xử lý tải ảnh lên: kiểm tra dung lượng (<= 3MB), MIME thật qua finfo và lưu theo thư mục hợp lệ
 function handleImageUpload(?array $file, string $subFolder, ?string $currentPath = null): array
 {
     if ($file === null || !isset($file['error']) || (int)$file['error'] === UPLOAD_ERR_NO_FILE) {

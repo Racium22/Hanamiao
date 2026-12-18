@@ -1,6 +1,6 @@
 -- ============================================================================
--- FILE: database/hanamiao_seed.sql
--- Dữ liệu mẫu khởi đầu cho 18 bảng của dự án Hanamiao (RBAC 5 bảng)
+-- FILE: database/hanamiao_du_lieu.sql
+-- Dữ liệu mẫu khởi đầu cho 21 bảng của dự án Hanamiao (16 bảng nghiệp vụ + 5 bảng RBAC)
 -- Tài khoản mẫu (đã băm bằng password_hash):
 --   1. Quản trị viên: TenDangNhap = admin     | Email = admin@hanamiao.local     | MatKhau = admin123
 --   2. Quản lý:       TenDangNhap = quanly    | Email = quanly@hanamiao.local    | MatKhau = ql123456
@@ -303,7 +303,7 @@ INSERT INTO `ChiTietDonHang` (`ID_CTDH`, `ID_DH`, `ID_SP`, `SoLuong`, `DonGia`, 
 (2, 2, 2, 2, 520000, 1040000)
 ON DUPLICATE KEY UPDATE `ThanhTien` = VALUES(`ThanhTien`);
 
--- 19. DiaChiNguoiDung (mẫu sổ địa chỉ cho tài khoản khachhang ID_ND = 4)
+-- 18. DiaChiNguoiDung (mẫu sổ địa chỉ cho tài khoản khachhang ID_ND = 4)
 INSERT INTO `DiaChiNguoiDung` (`ID_DC`, `ID_ND`, `TenNguoiLienHe`, `SDT`, `DiaChiChiTiet`, `LoaiDiaChi`, `MacDinh`, `NgayTao`) VALUES
 (1, 4, 'Phạm Ngọc Lan', '0987654321', 'Số 18, Khu 2, Phường Hiệp Hoà, Quảng Ninh', 'NhaRieng', 1, '2026-11-25 10:05:00'),
 (2, 4, 'Phạm Ngọc Lan', '0987654321', 'Tầng 3, Tòa nhà Văn phòng, Phường Hiệp Hoà, Quảng Ninh', 'VanPhong', 0, '2026-11-26 09:00:00')
@@ -314,7 +314,7 @@ ON DUPLICATE KEY UPDATE
     `LoaiDiaChi` = VALUES(`LoaiDiaChi`),
     `MacDinh` = VALUES(`MacDinh`);
 
--- 18. Menu đa cấp gắn quyền RBAC (storefront + admin)
+-- 19. Menu đa cấp gắn quyền RBAC (storefront + admin)
 INSERT INTO `Menu` (`ID`, `ID_Cha`, `TenMenu`, `MoTa`, `url`, `MaQuyen`, `ViTri`, `ThuTu`, `TrangThai`) VALUES
 -- Khu vực Storefront (Khách hàng — dùng ID 1..9 & 50..64 tránh trùng ID Admin 10..43)
 (1, 0, 'Trang chủ', 'Trang chủ tiệm hoa Hanamiao', 'index.php?page=home', 'public', 'storefront', 1, 1),
@@ -375,7 +375,7 @@ ON DUPLICATE KEY UPDATE
     `ThuTu` = VALUES(`ThuTu`),
     `TrangThai` = VALUES(`TrangThai`);
 
--- 19. Thẻ tên (Thẻ dịp lễ & chủ đề)
+-- 20. TagName (Thẻ dịp lễ & chủ đề)
 INSERT INTO `TagName` (`ID_Tag`, `TenTag`, `Slug`, `MauSac`, `MoTa`, `TrangThai`) VALUES
 (1, 'Hoa sinh nhật', 'sinh-nhat', '#d97706', 'Hoa tươi chúc mừng sinh nhật', 1),
 (2, 'Hoa khai trương', 'khai-truong', '#ea580c', 'Giỏ hoa chúc mừng khai trương, thịnh vượng', 1),
@@ -390,7 +390,7 @@ ON DUPLICATE KEY UPDATE
     `MoTa` = VALUES(`MoTa`),
     `TrangThai` = VALUES(`TrangThai`);
 
--- 20. SanPham_TagName (Gắn thẻ dịp lễ cho sản phẩm)
+-- 21. SanPham_TagName (Gắn thẻ dịp lễ cho sản phẩm)
 INSERT IGNORE INTO `SanPham_TagName` (`ID_SP`, `ID_Tag`) VALUES
 (1, 1), (1, 3), (1, 6),
 (2, 1), (2, 2),

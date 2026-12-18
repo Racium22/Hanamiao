@@ -4,9 +4,9 @@ declare(strict_types=1);
 /**
  * FILE: admin/pages/permissions.php
  * Màn hình Ma trận phân quyền theo vai trò (RBAC) — chỉ dành cho Quản trị viên (Admin).
- * Thiết kế theo mẫu ma trận vai trò x quyền (Lab 10 / TX07 / anh1.jpg).
  */
 
+// Chỉ cho phép vai trò Admin truy cập trang phân quyền
 requireAdmin('index.php?page=dashboard');
 
 $roles = [];
@@ -67,6 +67,7 @@ if ($pdo instanceof PDO) {
             $permissions = $allPermissions;
         }
 
+        // Nạp bản đồ quyền đã cấp theo từng vai trò (VaiTroQuyen)
         $rows = $pdo->query('SELECT MaVaiTro, MaQuyen FROM VaiTroQuyen')->fetchAll();
         foreach ($rows as $row) {
             $grantedByRole[(string)$row['MaVaiTro']][(string)$row['MaQuyen']] = true;

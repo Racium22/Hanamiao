@@ -4,11 +4,12 @@ declare(strict_types=1);
 /**
  * FILE: config/auth.php
  * Nhiệm vụ: Quản lý Session độc lập (session_name), CSRF Token và trạng thái đăng nhập
- *           cho cả khu vực Storefront và khu vực Quản trị (Lab 10 / TX06 / RBAC 5 bảng).
+ *           cho cả khu vực Storefront và khu vực Quản trị.
  */
 
 const HANAMIAO_SESSION_NAME = 'HANAMIAO_SESSION';
 
+// Khởi tạo Session với cookie HttpOnly và SameSite=Lax
 function initSession(): void
 {
     if (session_status() === PHP_SESSION_NONE) {
@@ -23,6 +24,7 @@ function initSession(): void
     }
 }
 
+// Sinh và xác thực CSRF token chống giả mạo yêu cầu liên trang
 function generateCsrfToken(): string
 {
     initSession();
@@ -90,6 +92,7 @@ function isCustomerLoggedIn(): bool
     return $role === 'khachhang';
 }
 
+// Thiết lập phiên đăng nhập và tái sinh Session ID để chống Session Fixation
 function loginUser(array $user): void
 {
     initSession();
@@ -108,7 +111,7 @@ function loginUser(array $user): void
         'Email' => (string)($user['Email'] ?? ''),
         'MaVaiTro' => $roleCode,
         'TenVaiTro' => $roleName,
-        // Giữ khóa tương thích ngược cho các đoạn mã cũ nếu có
+        // Giữ khóa Quyen tương thích ngược
         'Quyen' => $roleCode,
     ];
 
@@ -149,6 +152,7 @@ function refreshSessionUser(array $updatedFields): void
     $_SESSION['role_code'] = $_SESSION['auth_user']['MaVaiTro'];
 }
 
+// Hủy phiên đăng nhập và xóa cookie phiên phía trình duyệt
 function logoutUser(): void
 {
     initSession();

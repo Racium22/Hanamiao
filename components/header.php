@@ -2,7 +2,7 @@
 declare(strict_types=1);
 /**
  * FILE: components/header.php
- * Header Storefront phong cách FlowerCorner giữ nguyên bảng màu Hanamiao:
+ * Header Storefront Hanamiao:
  * - Top bar liên hệ & tài khoản
  * - Main bar: Logo Hanamiao, Tìm kiếm, Chuông thông báo khách hàng, Giỏ hàng
  * - Thanh Menu ngang đa cấp dropdown đọc động từ bảng Menu (MySQL)

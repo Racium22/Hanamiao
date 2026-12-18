@@ -1,8 +1,8 @@
 -- ============================================================================
--- FILE: database/hanamiao_schema.sql
+-- FILE: database/hanamiao_bang.sql
 -- Dự án: Xây dựng phần mềm quản lý tiệm hoa - Hanamiao
--- CSDL: hanamiao_db (18 bảng chuẩn theo CSDLHanamiao_HieuChinh.docx)
---       Bao gồm 13 bảng nghiệp vụ tiệm hoa + 5 bảng mô hình RBAC
+-- CSDL: hanamiao_db (21 bảng)
+--       Bao gồm 16 bảng nghiệp vụ tiệm hoa + 5 bảng mô hình RBAC
 --       (VaiTro, Quyen, VaiTroQuyen, NguoiDung, Menu)
 -- Engine: InnoDB | Charset: utf8mb4 / utf8mb4_unicode_ci
 -- ============================================================================
@@ -262,7 +262,7 @@ CREATE TABLE IF NOT EXISTS `ChiTietDonHang` (
         REFERENCES `SanPham` (`ID_SP`) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 18. Menu đa cấp gắn quyền (RBAC 5 bảng: Lab 08 + Lab 11 + TX08)
+-- 18. Menu đa cấp gắn quyền (mô hình RBAC 5 bảng)
 CREATE TABLE IF NOT EXISTS `Menu` (
     `ID` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `ID_Cha` INT UNSIGNED NOT NULL DEFAULT 0,
@@ -281,7 +281,7 @@ CREATE TABLE IF NOT EXISTS `Menu` (
         REFERENCES `Quyen` (`MaQuyen`) ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 19. Sổ địa chỉ người dùng (chuẩn Shopee: nhiều địa chỉ, 1 địa chỉ mặc định)
+-- 19. Sổ địa chỉ người dùng (hỗ trợ nhiều địa chỉ, 1 địa chỉ mặc định)
 CREATE TABLE IF NOT EXISTS `DiaChiNguoiDung` (
     `ID_DC` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `ID_ND` INT UNSIGNED NOT NULL,

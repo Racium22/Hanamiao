@@ -27,6 +27,7 @@ if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_toke
 $action = trim((string)($_POST['action'] ?? 'save'));
 $idLsp = filter_input(INPUT_POST, 'id_lsp', FILTER_VALIDATE_INT) ?: 0;
 
+// Kiểm tra quyền RBAC theo từng thao tác (xóa mềm / cập nhật / thêm mới)
 if ($action === 'toggle') {
     requirePermission('product.delete', null, '../index.php?page=product_types');
 } elseif ($idLsp > 0) {
@@ -38,6 +39,7 @@ if ($action === 'toggle') {
 try {
     $pdo = getConnection();
 
+    // Xóa mềm: đảo trạng thái hiển thị (1 <-> 0)
     if ($action === 'toggle') {
         if ($idLsp > 0) {
             $stmt = $pdo->prepare('UPDATE LoaiSanPham SET TrangThai = IF(TrangThai = 1, 0, 1) WHERE ID_LSP = ?');

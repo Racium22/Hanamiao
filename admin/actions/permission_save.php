@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * FILE: admin/actions/permission_save.php
  * Lưu ma trận phân quyền RBAC cho từng vai trò bằng PDO Transaction (chỉ Admin).
- * Vận dụng chuẩn Lab 10 (array_intersect + DELETE + INSERT trong Transaction).
+ * Lọc quyền hợp lệ qua whitelist, sau đó xóa và ghi lại trong Transaction.
  */
 
 require_once __DIR__ . '/../../config/auth.php';
@@ -62,6 +62,7 @@ try {
 
     $granted = array_values(array_intersect($visibleSubmitted, $submitted));
 
+    // Transaction: xóa quyền cũ trong phạm vi nhóm đang hiển thị và ghi lại quyền mới
     $pdo->beginTransaction();
     try {
         if (count($visibleSubmitted) > 0) {

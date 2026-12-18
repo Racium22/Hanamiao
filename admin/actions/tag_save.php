@@ -27,6 +27,7 @@ if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_toke
 $action = trim((string)($_POST['action'] ?? 'save'));
 $idTag = filter_input(INPUT_POST, 'id_tag', FILTER_VALIDATE_INT) ?: 0;
 
+// Kiểm tra quyền RBAC theo từng thao tác (xóa / cập nhật / thêm mới)
 if ($action === 'toggle' || $action === 'delete') {
     requirePermission('product.delete', null, '../index.php?page=tags');
 } elseif ($action === 'assign_product_tags' || $idTag > 0) {
@@ -139,6 +140,7 @@ function syncTagToStorefrontMenu(
 try {
     $pdo = getConnection();
 
+    // Xóa mềm: đảo trạng thái thẻ và đồng bộ ẩn/hiện mục menu Storefront tương ứng
     if ($action === 'toggle') {
         if ($idTag > 0) {
             $tagStmt = $pdo->prepare('SELECT Slug, TrangThai FROM TagName WHERE ID_Tag = ? LIMIT 1');
@@ -185,6 +187,7 @@ try {
         exit;
     }
 
+    // Gắn lại danh sách thẻ cho sản phẩm trong Transaction (xóa cũ, chèn mới)
     if ($action === 'assign_product_tags') {
         $idSp = filter_input(INPUT_POST, 'id_sp', FILTER_VALIDATE_INT) ?: 0;
         $returnTo = trim((string)($_POST['return_to'] ?? ''));

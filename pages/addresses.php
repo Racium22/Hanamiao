@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * FILE: pages/addresses.php
- * Sổ địa chỉ người dùng theo nghiệp vụ Shopee: thêm/sửa/xóa, nhiều mẫu địa chỉ, 1 địa chỉ mặc định duy nhất.
+ * Sổ địa chỉ người dùng: thêm/sửa/xóa, hỗ trợ nhiều địa chỉ và 1 địa chỉ mặc định duy nhất.
  */
 
 $currentUser = getCurrentUser();

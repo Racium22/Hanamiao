@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 function getConnection(): PDO
 {
+    // Dùng mẫu Singleton để tái sử dụng 1 kết nối PDO trong suốt vòng đời HTTP request
     static $connection = null;
 
     if ($connection instanceof PDO) {
@@ -22,6 +23,7 @@ function getConnection(): PDO
 
     $dsn = "mysql:host={$host};port={$port};dbname={$database};charset=utf8mb4";
 
+    // Bật Exception khi lỗi SQL, trả mảng kết hợp và tắt giả lập Prepared Statements
     $options = [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,

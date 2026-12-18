@@ -27,7 +27,7 @@ $old = isset($_SESSION['checkout_old']) && is_array($_SESSION['checkout_old']) ?
 $errors = isset($_SESSION['checkout_errors']) && is_array($_SESSION['checkout_errors']) ? $_SESSION['checkout_errors'] : [];
 unset($_SESSION['checkout_old'], $_SESSION['checkout_errors']);
 
-// Tự động nạp Sổ địa chỉ và điền địa chỉ mặc định nếu khách đã đăng nhập (chuẩn Shopee)
+// Tự động nạp Sổ địa chỉ và điền địa chỉ mặc định nếu khách đã đăng nhập
 $currentUser = getCurrentUser();
 $userAddresses = [];
 $defaultAddr = null;

@@ -99,6 +99,7 @@ $adminId = $currentAdmin !== null ? (int)$currentAdmin['ID_ND'] : null;
 $pdo = null;
 try {
     $pdo = getConnection();
+    // Bắt đầu Transaction: lấy giá bán hiệu lực từ LichSuGia, kiểm tra kho và lập đơn
     $pdo->beginTransaction();
 
     $spIds = array_keys($selectedItems);
@@ -199,6 +200,7 @@ try {
 
     $canAutoApprove = ($adminId !== null && count($missingBomNames) === 0 && count($shortages) === 0);
 
+    // Đủ định mức và tồn kho -> tự động trừ tồn kho Hoa và duyệt thẳng sang DangChuanBi
     if ($canAutoApprove) {
         $deductStmt = $pdo->prepare('UPDATE Hoa SET SoLuongTon = SoLuongTon - ? WHERE ID_H = ?');
         foreach ($requiredFlowers as $idH => $need) {

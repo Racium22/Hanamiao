@@ -1,4 +1,8 @@
-/* Local Inter Font (vietnamese + latin + latin-ext) — 100% offline */
+/* ==========================================================================
+ * FILE: css/fonts.css
+ * Khai báo font chữ Inter tự lưu trữ cục bộ (vietnamese, latin-ext, latin)
+ * Hỗ trợ các mức đậm: 400, 500, 600, 700
+ * ========================================================================== */
 
 @font-face {
   font-family: "Inter";

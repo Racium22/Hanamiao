@@ -61,6 +61,7 @@ try {
         exit;
     }
 
+    // Thêm mới hoặc cập nhật lại định mức (UPSERT) nếu cặp (ID_SP, ID_H) đã tồn tại
     $stmt = $pdo->prepare(
         'INSERT INTO ThanhPhanBo (ID_SP, ID_H, SoBong, TrangThai) VALUES (?, ?, ?, 1)
          ON DUPLICATE KEY UPDATE SoBong = VALUES(SoBong), TrangThai = 1'

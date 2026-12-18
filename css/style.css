@@ -684,7 +684,7 @@
 
 
 /* ==========================================================================
- * PHASE 2 — BỘ LỌC SẢN PHẨM, CHI TIẾT BÓ HOA, GIỎ HÀNG, ĐẶT ĐƠN & TRA CỨU
+ * BỘ LỌC SẢN PHẨM, CHI TIẾT BÓ HOA, GIỎ HÀNG, ĐẶT ĐƠN & TRA CỨU
  * ========================================================================== */
 
 .store-layout-wide {
@@ -1241,7 +1241,7 @@
 
 
 /* ==========================================================================
- * PHASE 3 — HERO BANNER ẢNH THẬT & BIỂU TƯỢNG GIỎ HÀNG SVG
+ * HERO BANNER & BIỂU TƯỢNG GIỎ HÀNG SVG
  * ========================================================================== */
 
 .btn-cart-icon {
@@ -1319,7 +1319,7 @@
 
 
 /* ==========================================================================
- * PHASE 7 — NÂNG CẤP GIAO DIỆN STOREFRONT KIỂU FLOWERCORNER (GIỮ MÀU HANAMIAO)
+ * GIAO DIỆN STOREFRONT MỞ RỘNG (UTILITY BAR, NAVBAR DROPDOWN, SLIDER & LƯỚI 4 CỘT)
  * ========================================================================== */
 
 .store-layout-full {
@@ -1486,7 +1486,7 @@
   margin-top: 4px;
 }
 
-/* Horizontal Navbar + Dropdown kiểu FlowerCorner */
+/* Thanh điều hướng ngang & menu thả xuống */
 .site-navbar {
   background-color: var(--surface);
   border-top: 1px solid var(--border);
@@ -1770,7 +1770,7 @@
   color: var(--primary-foreground);
 }
 
-/* Product Grid 4 Columns & Smooth Hover Effect (Flat + Crisp Border chuẩn UI/UX) */
+/* Lưới sản phẩm 4 cột & hiệu ứng hover */
 .product-grid-4 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2013,7 +2013,7 @@
   cursor: not-allowed;
 }
 
-/* Responsive Phase 7 */
+/* Responsive lưới 4 cột & Hero Slider */
 @media (max-width: 1024px) {
   .product-grid-4 {
     grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * FILE: admin/pages/users.php
- * Quản lý tài khoản NguoiDung (đọc danh mục VaiTro động, có Email & xác nhận mật khẩu theo LAB_DangKy / TX05).
+ * Quản lý tài khoản người dùng (NguoiDung) và phân vai trò động theo bảng VaiTro.
  */
 
 $users = [];

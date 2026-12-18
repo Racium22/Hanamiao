@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * FILE: functions/menu_functions.php
- * Nhiệm vụ: Xử lý và hiển thị danh mục Menu đa cấp đệ quy từ bảng Menu (kế thừa Lab 08).
+ * Nhiệm vụ: Xử lý và hiển thị danh mục Menu đa cấp đệ quy từ bảng Menu.
  */
 
 function layMenuCon(array $menus, int $idCha): array
@@ -28,6 +28,7 @@ function isSafeInternalUrl(string $url): bool
     );
 }
 
+// Xuất cây menu HTML đa cấp bằng đệ quy (giới hạn tối đa 5 cấp để tránh vòng lặp sâu)
 function inMenu(array $menus, int $idCha = 0, string $currentQuery = '', int $depth = 0): void
 {
     $menuCon = layMenuCon($menus, $idCha);

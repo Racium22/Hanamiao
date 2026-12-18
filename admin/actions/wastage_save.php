@@ -58,6 +58,7 @@ if (count($grouped) === 0) {
 $pdo = null;
 try {
     $pdo = getConnection();
+    // Bắt đầu Transaction và khóa tồn kho Hoa (FOR UPDATE) để chặn âm kho
     $pdo->beginTransaction();
 
     $lockStmt = $pdo->prepare('SELECT ID_H, TenHoa, SoLuongTon FROM Hoa WHERE ID_H = ? FOR UPDATE');

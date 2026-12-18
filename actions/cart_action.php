@@ -13,6 +13,7 @@ require_once __DIR__ . '/../functions/business_functions.php';
 
 initSession();
 
+// Hỗ trợ phản hồi kép: trả JSON khi gọi qua AJAX hoặc chuyển hướng PRG khi gửi form thường
 $isAjax = (
     (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower((string)$_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest')
     || ((string)($_POST['ajax'] ?? '') === '1')

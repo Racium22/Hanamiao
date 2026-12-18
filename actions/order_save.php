@@ -82,6 +82,7 @@ $ghiChuSql = $old['ghi_chu'] !== '' ? mb_substr($old['ghi_chu'], 0, 255) : null;
 $pdo = null;
 try {
     $pdo = getConnection();
+    // Transaction tạo đồng bộ DonHang + ChiTietDonHang; rollback nếu phát sinh lỗi hoặc thiếu nguyên liệu
     $pdo->beginTransaction();
 
     $cartData = getCartDetailedItems($pdo, $sessionCart);

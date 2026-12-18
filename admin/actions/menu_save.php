@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * FILE: admin/actions/menu_save.php
- * Xử lý thêm / sửa / xóa bảng Menu đa cấp gắn mã quyền RBAC (Lab 08 / Lab 11 / TX08).
+ * Xử lý thêm / sửa / xóa mềm bảng Menu đa cấp gắn mã quyền RBAC.
  */
 
 require_once __DIR__ . '/../../config/auth.php';
@@ -29,6 +29,7 @@ if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_toke
 $action = trim((string)($_POST['action'] ?? 'save'));
 $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT) ?: 0;
 
+// Kiểm tra $candidateParentId có phải con/cháu của $nodeId để chống vòng lặp cha-con
 function isDescendantMenu(array $menus, int $candidateParentId, int $nodeId): bool
 {
     if ($candidateParentId === 0 || $nodeId <= 0) {

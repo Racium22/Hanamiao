@@ -128,6 +128,7 @@ try {
             exit;
         }
 
+        // Trừ tổng tồn kho Hoa và trừ dần theo lô nhập FIFO (ưu tiên lô cũ trước)
         $deductStmt = $pdo->prepare('UPDATE Hoa SET SoLuongTon = SoLuongTon - ? WHERE ID_H = ?');
         foreach ($requiredMap as $req) {
             $needQty = (int)$req['TongBongCan'];
@@ -149,6 +150,7 @@ try {
         $restoreReqStmt->execute([$idDh]);
         $restoreList = $restoreReqStmt->fetchAll();
 
+        // Cộng hoàn tổng tồn kho Hoa và hoàn trả về các lô nhập theo FIFO
         $restoreStmt = $pdo->prepare('UPDATE Hoa SET SoLuongTon = SoLuongTon + ? WHERE ID_H = ?');
         foreach ($restoreList as $item) {
             $hoanQty = (int)$item['TongBongHoan'];

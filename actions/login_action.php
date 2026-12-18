@@ -45,6 +45,7 @@ try {
     $stmt->execute([$username, $username]);
     $user = $stmt->fetch();
 
+    // Xác thực mật khẩu bằng password_verify và kiểm tra trạng thái hoạt động của tài khoản
     if (!$user || !password_verify($password, (string)$user['MatKhau'])) {
         setFlash('error', 'Sai tên đăng nhập/email hoặc mật khẩu.');
         header('Location: ../index.php?page=login');

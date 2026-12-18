@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * FILE: admin/pages/notifications.php
- * Trung tâm Thông báo & Xử lý Thông báo phía Admin (REQ-NOTI-01).
+ * Trung tâm Thông báo & Xử lý Thông báo phía Admin.
  */
 
 $filter = isset($_GET['filter']) && is_string($_GET['filter']) ? trim($_GET['filter']) : 'all';

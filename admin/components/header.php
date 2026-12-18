@@ -2,7 +2,7 @@
 declare(strict_types=1);
 /**
  * FILE: admin/components/header.php
- * Đầu trang Admin độc lập + nút chuông & panel thông báo theo chuẩn overlay.md.
+ * Đầu trang Admin gồm nút chuông và panel thông báo nhanh.
  */
 $adminName = $currentAdmin['TenND'] ?? 'Nhân viên';
 $adminRoleLabel = $currentAdmin['TenVaiTro'] ?? (($currentAdmin['MaVaiTro'] ?? '') === 'admin' ? 'Quản trị viên' : 'Nhân viên');

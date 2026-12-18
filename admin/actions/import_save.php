@@ -63,6 +63,7 @@ if (count($lines) === 0) {
 $pdo = null;
 try {
     $pdo = getConnection();
+    // Bắt đầu Transaction: ghi phiếu nhập, chi tiết lô (phục vụ FIFO) và cộng tồn kho Hoa
     $pdo->beginTransaction();
 
     $nccCheck = $pdo->prepare('SELECT COUNT(*) FROM NhaCungCap WHERE ID_NCC = ?');
@@ -78,6 +79,7 @@ try {
     $pnStmt->execute([(int)$currentAdmin['ID_ND'], $idNcc]);
     $newPnId = (int)$pdo->lastInsertId();
 
+    // Khóa bản ghi Hoa (FOR UPDATE), ghi lô nhập (SoLuongCon = SoLuong) và cộng tồn kho
     $hoaCheck = $pdo->prepare('SELECT ID_H FROM Hoa WHERE ID_H = ? FOR UPDATE');
     $ctStmt = $pdo->prepare(
         'INSERT INTO ChiTietPhieuNhap (ID_PN, ID_H, SoLuong, SoLuongCon, GiaNhap, ThanhTien) VALUES (?, ?, ?, ?, ?, ?)'

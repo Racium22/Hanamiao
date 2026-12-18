@@ -27,6 +27,7 @@ if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_toke
 $action = trim((string)($_POST['action'] ?? 'save'));
 $idH = filter_input(INPUT_POST, 'id_h', FILTER_VALIDATE_INT) ?: 0;
 
+// Kiểm tra quyền RBAC theo từng thao tác (xóa mềm / cập nhật / thêm mới)
 if ($action === 'toggle') {
     requirePermission('flower.delete', null, '../index.php?page=flowers');
 } elseif ($idH > 0) {
@@ -38,6 +39,7 @@ if ($action === 'toggle') {
 try {
     $pdo = getConnection();
 
+    // Xóa mềm: đảo trạng thái hiển thị (1 <-> 0) để giữ toàn vẹn lịch sử kho
     if ($action === 'toggle') {
         if ($idH > 0) {
             $stmt = $pdo->prepare('UPDATE Hoa SET TrangThai = IF(TrangThai = 1, 0, 1) WHERE ID_H = ?');
@@ -66,6 +68,7 @@ try {
         $currentImage = $oldStmt->fetchColumn() ?: null;
     }
 
+    // Xử lý upload ảnh hoa vào thư mục images/hoa/ (giữ ảnh cũ nếu không tải mới)
     $upload = handleImageUpload($_FILES['hinh_anh'] ?? null, 'hoa', is_string($currentImage) ? $currentImage : null);
     if (!$upload['ok']) {
         setFlash('error', $upload['error']);
