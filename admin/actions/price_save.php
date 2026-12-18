@@ -68,14 +68,16 @@ try {
     $openRows = $openStmt->fetchAll();
 
     if (count($openRows) > 0) {
-        // Có đợt giá cũ đang mở -> dùng chính thời điểm hiện tại NOW() để đóng cũ và mở mới
-        $closeStmt = $pdo->prepare('UPDATE LichSuGia SET NgayKetThuc = NOW() WHERE ID_SP = ? AND NgayKetThuc IS NULL');
-        $closeStmt->execute([$idSp]);
+        // Lấy một mốc thời gian duy nhất từ MySQL để đóng giá cũ và mở giá mới khớp tuyệt đối
+        $now = (string)$pdo->query('SELECT NOW()')->fetchColumn();
+
+        $closeStmt = $pdo->prepare('UPDATE LichSuGia SET NgayKetThuc = ? WHERE ID_SP = ? AND NgayKetThuc IS NULL');
+        $closeStmt->execute([$now, $idSp]);
 
         $insertStmt = $pdo->prepare(
-            'INSERT INTO LichSuGia (ID_SP, GiaBan, NgayBatDau, NgayKetThuc) VALUES (?, ?, NOW(), NULL)'
+            'INSERT INTO LichSuGia (ID_SP, GiaBan, NgayBatDau, NgayKetThuc) VALUES (?, ?, ?, NULL)'
         );
-        $insertStmt->execute([$idSp, $giaBan]);
+        $insertStmt->execute([$idSp, $giaBan, $now]);
         $msg = 'Đã đóng mức giá cũ theo thời điểm hiện tại và áp dụng giá mới ' . formatMoney($giaBan) . '.';
     } else {
         // Đợt giá đầu tiên -> cho phép nhập NgayBatDau (mặc định NOW()), NgayKetThuc = NULL

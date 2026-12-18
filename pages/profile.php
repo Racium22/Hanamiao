@@ -41,23 +41,6 @@ if ($pdo instanceof PDO && $currentUser !== null) {
             <?php echo csrfInput(); ?>
 
             <div class="form-group">
-                <label for="pf_ten_dang_nhap" class="form-label">Tên đăng nhập <span class="required-mark">*</span></label>
-                <input
-                    id="pf_ten_dang_nhap"
-                    name="ten_dang_nhap"
-                    type="text"
-                    class="input-control"
-                    minlength="3"
-                    maxlength="60"
-                    pattern="[A-Za-z0-9._-]{3,60}"
-                    title="Tên đăng nhập gồm 3–60 ký tự chữ, số hoặc dấu chấm, gạch dưới, gạch nối (không có khoảng trắng)."
-                    value="<?php echo h($profileRow['TenDangNhap']); ?>"
-                    autocomplete="username"
-                    required
-                >
-            </div>
-
-            <div class="form-group">
                 <label for="pf_ten_nd" class="form-label">Họ và tên <span class="required-mark">*</span></label>
                 <input id="pf_ten_nd" name="ten_nd" type="text" class="input-control" maxlength="120" value="<?php echo h($profileRow['TenND']); ?>" required>
             </div>
@@ -68,7 +51,7 @@ if ($pdo instanceof PDO && $currentUser !== null) {
             </div>
 
             <div class="form-group">
-                <label for="pf_mat_khau_cu" class="form-label">Mật khẩu hiện tại (chỉ nhập khi muốn đổi mật khẩu)</label>
+                <label for="pf_mat_khau_cu" class="form-label">Mật khẩu hiện tại (bắt buộc khi đổi email hoặc mật khẩu)</label>
                 <input id="pf_mat_khau_cu" name="mat_khau_cu" type="password" class="input-control" autocomplete="current-password">
             </div>
 

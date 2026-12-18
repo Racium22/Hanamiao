@@ -27,18 +27,11 @@ if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_toke
 
 $currentUser = getCurrentUser();
 $idNd = (int)($currentUser['ID_ND'] ?? 0);
-$tenDangNhap = trim((string)($_POST['ten_dang_nhap'] ?? ''));
 $tenNd = trim((string)($_POST['ten_nd'] ?? ''));
 $email = trim((string)($_POST['email'] ?? ''));
 $matKhauCu = (string)($_POST['mat_khau_cu'] ?? '');
 $matKhauMoi = (string)($_POST['mat_khau_moi'] ?? '');
 $confirm = (string)($_POST['confirm_password'] ?? '');
-
-if (!preg_match('/^[A-Za-z0-9._-]{3,60}$/', $tenDangNhap)) {
-    setFlash('error', 'Tên đăng nhập phải từ 3–60 ký tự, chỉ gồm chữ, số và dấu chấm/gạch dưới/gạch nối (không khoảng trắng).');
-    header('Location: ../index.php?page=profile');
-    exit;
-}
 
 if ($tenNd === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     setFlash('error', 'Vui lòng nhập Họ tên hợp lệ và đúng định dạng Email.');
@@ -46,16 +39,11 @@ if ($tenNd === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     exit;
 }
 
-// Kiểm tra 2 chiều: không cho phép bỏ trống mật khẩu mới khi đã nhập xác nhận hoặc mật khẩu hiện tại
-$wantsPasswordChange = ($matKhauCu !== '' || $matKhauMoi !== '' || $confirm !== '');
+// Xác định ý định đổi mật khẩu dựa trên 2 ô mật khẩu mới / nhập lại
+$wantsPasswordChange = ($matKhauMoi !== '' || $confirm !== '');
 if ($wantsPasswordChange) {
     if ($matKhauMoi === '' && $confirm !== '') {
         setFlash('error', 'Bạn đã nhập ô "Nhập lại mật khẩu mới" nhưng chưa nhập "Mật khẩu mới". Vui lòng kiểm tra lại.');
-        header('Location: ../index.php?page=profile');
-        exit;
-    }
-    if ($matKhauMoi === '') {
-        setFlash('error', 'Vui lòng nhập Mật khẩu mới (hoặc để trống cả 3 ô mật khẩu nếu không muốn đổi).');
         header('Location: ../index.php?page=profile');
         exit;
     }
@@ -79,12 +67,30 @@ if ($wantsPasswordChange) {
 try {
     $pdo = getConnection();
 
-    $dupUser = $pdo->prepare('SELECT COUNT(*) FROM NguoiDung WHERE TenDangNhap = ? AND ID_ND <> ?');
-    $dupUser->execute([$tenDangNhap, $idNd]);
-    if ((int)$dupUser->fetchColumn() > 0) {
-        setFlash('error', 'Tên đăng nhập "' . $tenDangNhap . '" đã được sử dụng bởi tài khoản khác.');
+    $curStmt = $pdo->prepare('SELECT Email, MatKhau FROM NguoiDung WHERE ID_ND = ? LIMIT 1');
+    $curStmt->execute([$idNd]);
+    $dbUser = $curStmt->fetch();
+    if (!$dbUser) {
+        setFlash('error', 'Không tìm thấy tài khoản hiện tại.');
         header('Location: ../index.php?page=profile');
         exit;
+    }
+
+    $changingSensitive = ($email !== (string)$dbUser['Email']);
+
+    if (!$changingSensitive && !$wantsPasswordChange && $matKhauCu !== '') {
+        setFlash('error', 'Vui lòng nhập Mật khẩu mới (hoặc để trống ô mật khẩu hiện tại nếu không đổi email hay mật khẩu).');
+        header('Location: ../index.php?page=profile');
+        exit;
+    }
+
+    if ($changingSensitive || $wantsPasswordChange) {
+        $currentHash = (string)$dbUser['MatKhau'];
+        if ($matKhauCu === '' || $currentHash === '' || !password_verify($matKhauCu, $currentHash)) {
+            setFlash('error', 'Cần nhập đúng mật khẩu hiện tại để thay đổi email hoặc mật khẩu.');
+            header('Location: ../index.php?page=profile');
+            exit;
+        }
     }
 
     $dupEmail = $pdo->prepare('SELECT COUNT(*) FROM NguoiDung WHERE Email = ? AND ID_ND <> ?');
@@ -96,24 +102,16 @@ try {
     }
 
     if ($wantsPasswordChange) {
-        $pwStmt = $pdo->prepare('SELECT MatKhau FROM NguoiDung WHERE ID_ND = ? LIMIT 1');
-        $pwStmt->execute([$idNd]);
-        $currentHash = (string)$pwStmt->fetchColumn();
-        if ($currentHash === '' || !password_verify($matKhauCu, $currentHash)) {
-            setFlash('error', 'Mật khẩu hiện tại không chính xác. Không thể đổi mật khẩu.');
-            header('Location: ../index.php?page=profile');
-            exit;
-        }
-
         $hash = password_hash($matKhauMoi, PASSWORD_DEFAULT);
-        $stmt = $pdo->prepare('UPDATE NguoiDung SET TenDangNhap = ?, TenND = ?, Email = ?, MatKhau = ? WHERE ID_ND = ?');
-        $stmt->execute([$tenDangNhap, $tenNd, $email, $hash, $idNd]);
-        refreshSessionUser(['TenDangNhap' => $tenDangNhap, 'TenND' => $tenNd, 'Email' => $email]);
+        $stmt = $pdo->prepare('UPDATE NguoiDung SET TenND = ?, Email = ?, MatKhau = ? WHERE ID_ND = ?');
+        $stmt->execute([$tenNd, $email, $hash, $idNd]);
+        session_regenerate_id(true);
+        refreshSessionUser(['TenND' => $tenNd, 'Email' => $email]);
         setFlash('success', 'Đã cập nhật thông tin cá nhân và đổi mật khẩu thành công.');
     } else {
-        $stmt = $pdo->prepare('UPDATE NguoiDung SET TenDangNhap = ?, TenND = ?, Email = ? WHERE ID_ND = ?');
-        $stmt->execute([$tenDangNhap, $tenNd, $email, $idNd]);
-        refreshSessionUser(['TenDangNhap' => $tenDangNhap, 'TenND' => $tenNd, 'Email' => $email]);
+        $stmt = $pdo->prepare('UPDATE NguoiDung SET TenND = ?, Email = ? WHERE ID_ND = ?');
+        $stmt->execute([$tenNd, $email, $idNd]);
+        refreshSessionUser(['TenND' => $tenNd, 'Email' => $email]);
         setFlash('success', 'Đã cập nhật thông tin cá nhân thành công.');
     }
 } catch (PDOException $exception) {
