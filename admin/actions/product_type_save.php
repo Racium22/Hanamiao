@@ -32,8 +32,8 @@ if (!verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_toke
 $action = trim((string)($_POST['action'] ?? 'save'));
 $idLsp = filter_input(INPUT_POST, 'id_lsp', FILTER_VALIDATE_INT) ?: 0;
 
-// Kiểm tra quyền RBAC theo từng thao tác (xóa mềm / cập nhật / thêm mới)
-if ($action === 'toggle') {
+// Kiểm tra quyền RBAC theo từng thao tác (xóa / cập nhật / thêm mới)
+if ($action === 'toggle' || $action === 'delete') {
     requirePermission('product.delete', null, '../index.php?page=product_types');
 } elseif ($idLsp > 0) {
     requirePermission('product.update', null, '../index.php?page=product_types');
@@ -41,16 +41,127 @@ if ($action === 'toggle') {
     requirePermission('product.create', null, '../index.php?page=product_types');
 }
 
-// Thực thi thao tác CSDL cho bảng LoaiSanPham
+/**
+ * Tìm ID menu cha "Sản phẩm" trên Storefront để tự động gắn submenu cho loại sản phẩm.
+ */
+function findProductParentMenuId(PDO $pdo): int
+{
+    $stmt = $pdo->prepare(
+        "SELECT ID FROM Menu
+         WHERE ViTri = 'storefront' AND ID_Cha = 0 AND (url = 'index.php?page=products' OR TenMenu = ?)
+         ORDER BY (url = 'index.php?page=products') DESC, ID ASC
+         LIMIT 1"
+    );
+    $stmt->execute(['Sản phẩm']);
+    $id = (int)$stmt->fetchColumn();
+    if ($id > 0) {
+        return $id;
+    }
+
+    $fallback = $pdo->query(
+        "SELECT ID_Cha FROM Menu
+         WHERE ViTri = 'storefront' AND ID_Cha > 0 AND url LIKE 'index.php?page=products&lsp=%'
+         ORDER BY ID ASC
+         LIMIT 1"
+    );
+    return (int)$fallback->fetchColumn();
+}
+
+/**
+ * Đồng bộ loại sản phẩm sang mục menu con dưới "Sản phẩm" trên Storefront.
+ */
+function syncProductTypeToStorefrontMenu(
+    PDO $pdo,
+    int $idLsp,
+    string $tenLsp,
+    int $trangThai
+): void {
+    $menuUrl = 'index.php?page=products&lsp=' . $idLsp;
+
+    $findStmt = $pdo->prepare(
+        "SELECT ID FROM Menu WHERE ViTri = 'storefront' AND url = ? LIMIT 1"
+    );
+    $findStmt->execute([$menuUrl]);
+    $existingMenuId = (int)$findStmt->fetchColumn();
+
+    if ($existingMenuId > 0) {
+        $updStmt = $pdo->prepare(
+            'UPDATE Menu SET TenMenu = ?, TrangThai = ? WHERE ID = ?'
+        );
+        $updStmt->execute([$tenLsp, $trangThai, $existingMenuId]);
+        return;
+    }
+
+    $parentId = findProductParentMenuId($pdo);
+    if ($parentId <= 0) {
+        return;
+    }
+
+    $orderStmt = $pdo->prepare(
+        "SELECT COALESCE(MAX(ThuTu), 0) + 1 FROM Menu WHERE ViTri = 'storefront' AND ID_Cha = ?"
+    );
+    $orderStmt->execute([$parentId]);
+    $nextOrder = (int)$orderStmt->fetchColumn();
+
+    $menuDesc = 'Danh mục ' . $tenLsp . ' tại Hanamiao';
+    $insStmt = $pdo->prepare(
+        "INSERT INTO Menu (ID_Cha, TenMenu, MoTa, url, MaQuyen, ViTri, ThuTu, TrangThai)
+         VALUES (?, ?, ?, ?, 'public', 'storefront', ?, ?)"
+    );
+    $insStmt->execute([$parentId, $tenLsp, $menuDesc, $menuUrl, $nextOrder, $trangThai]);
+}
+
+// Thực thi thao tác CSDL cho bảng LoaiSanPham và đồng bộ Menu Storefront
 try {
     $pdo = getConnection();
 
-    // Xử lý bật/tắt trạng thái hiển thị loại sản phẩm
+    // Xử lý bật/tắt trạng thái hiển thị loại sản phẩm và đồng bộ menu tương ứng
     if ($action === 'toggle') {
         if ($idLsp > 0) {
-            $stmt = $pdo->prepare('UPDATE LoaiSanPham SET TrangThai = IF(TrangThai = 1, 0, 1) WHERE ID_LSP = ?');
+            $lspStmt = $pdo->prepare('SELECT TenLoaiSanPham, TrangThai FROM LoaiSanPham WHERE ID_LSP = ? LIMIT 1');
+            $lspStmt->execute([$idLsp]);
+            $lspRow = $lspStmt->fetch();
+            if ($lspRow) {
+                $newStatus = ((int)$lspRow['TrangThai'] === 1) ? 0 : 1;
+                $pdo->beginTransaction();
+                $stmt = $pdo->prepare('UPDATE LoaiSanPham SET TrangThai = ? WHERE ID_LSP = ?');
+                $stmt->execute([$newStatus, $idLsp]);
+                syncProductTypeToStorefrontMenu($pdo, $idLsp, (string)$lspRow['TenLoaiSanPham'], $newStatus);
+                $pdo->commit();
+
+                setFlash('success', 'Đã cập nhật trạng thái loại sản phẩm và đồng bộ menu.');
+            }
+        }
+        header('Location: ../index.php?page=product_types');
+        exit;
+    }
+
+    // Xử lý xóa loại sản phẩm (chỉ khi không còn sản phẩm trực thuộc) và gỡ mục menu Storefront tương ứng
+    if ($action === 'delete') {
+        if ($idLsp > 0) {
+            $cntStmt = $pdo->prepare('SELECT COUNT(*) FROM SanPham WHERE ID_LSP = ?');
+            $cntStmt->execute([$idLsp]);
+            $productCount = (int)$cntStmt->fetchColumn();
+
+            if ($productCount > 0) {
+                setFlash(
+                    'error',
+                    'Không thể xóa loại sản phẩm này vì đang có ' . $productCount . ' sản phẩm thuộc loại. Vui lòng chuyển sản phẩm sang loại khác hoặc chọn "Ẩn".'
+                );
+                header('Location: ../index.php?page=product_types');
+                exit;
+            }
+
+            $pdo->beginTransaction();
+            $stmt = $pdo->prepare('DELETE FROM LoaiSanPham WHERE ID_LSP = ?');
             $stmt->execute([$idLsp]);
-            setFlash('success', 'Đã cập nhật trạng thái loại sản phẩm.');
+
+            $menuUrl = 'index.php?page=products&lsp=' . $idLsp;
+            $menuStmt = $pdo->prepare("DELETE FROM Menu WHERE ViTri = 'storefront' AND url = ?");
+            $menuStmt->execute([$menuUrl]);
+            $pdo->commit();
+
+            setFlash('success', 'Đã xóa loại sản phẩm và mục menu tương ứng.');
         }
         header('Location: ../index.php?page=product_types');
         exit;
@@ -66,18 +177,28 @@ try {
         exit;
     }
 
-    // Thêm mới hoặc cập nhật bản ghi LoaiSanPham
+    // Thêm mới hoặc cập nhật bản ghi LoaiSanPham và đồng bộ sang menu Storefront trong Transaction
     if ($idLsp === 0) {
+        $pdo->beginTransaction();
         $stmt = $pdo->prepare('INSERT INTO LoaiSanPham (TenLoaiSanPham, TrangThai) VALUES (?, ?)');
         $stmt->execute([$tenLsp, $trangThai]);
-        setFlash('success', 'Đã thêm loại sản phẩm "' . $tenLsp . '".');
+        $newIdLsp = (int)$pdo->lastInsertId();
+        syncProductTypeToStorefrontMenu($pdo, $newIdLsp, $tenLsp, $trangThai);
+        $pdo->commit();
+        setFlash('success', 'Đã thêm loại sản phẩm "' . $tenLsp . '" và tự động thêm vào menu Sản phẩm.');
     } else {
+        $pdo->beginTransaction();
         $stmt = $pdo->prepare('UPDATE LoaiSanPham SET TenLoaiSanPham = ?, TrangThai = ? WHERE ID_LSP = ?');
         $stmt->execute([$tenLsp, $trangThai, $idLsp]);
-        setFlash('success', 'Đã cập nhật loại sản phẩm.');
+        syncProductTypeToStorefrontMenu($pdo, $idLsp, $tenLsp, $trangThai);
+        $pdo->commit();
+        setFlash('success', 'Đã cập nhật loại sản phẩm "' . $tenLsp . '" và đồng bộ menu.');
     }
 } catch (PDOException $exception) {
-    // Ghi log lỗi CSDL và thông báo cho người dùng
+    // Hoàn tác giao dịch nếu lỗi, ghi log CSDL và thông báo cho người dùng
+    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     error_log('[Hanamiao Product Type Save] ' . $exception->getMessage());
     setFlash('error', 'Không thể lưu loại sản phẩm.');
 }

@@ -116,9 +116,15 @@ if ($pdo instanceof PDO) {
                                             <?php echo csrfInput(); ?>
                                             <input type="hidden" name="action" value="toggle">
                                             <input type="hidden" name="id_lsp" value="<?php echo $id; ?>">
-                                            <button type="submit" class="admin-btn <?php echo $active ? 'admin-btn-danger' : 'admin-btn-outline'; ?> admin-btn-sm">
+                                            <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm">
                                                 <?php echo $active ? 'Ẩn' : 'Hiện'; ?>
                                             </button>
+                                        </form>
+                                        <form action="actions/product_type_save.php" method="post" data-confirm="Xóa loại sản phẩm &quot;<?php echo h($lsp['TenLoaiSanPham']); ?>&quot; khỏi hệ thống?">
+                                            <?php echo csrfInput(); ?>
+                                            <input type="hidden" name="action" value="delete">
+                                            <input type="hidden" name="id_lsp" value="<?php echo $id; ?>">
+                                            <button type="submit" class="admin-btn admin-btn-danger admin-btn-sm">Xóa</button>
                                         </form>
                                     </div>
                                 </td>
