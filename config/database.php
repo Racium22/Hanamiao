@@ -6,6 +6,9 @@ declare(strict_types=1);
  * Nhiệm vụ: Khởi tạo kết nối MySQL duy nhất cho toàn dự án Hanamiao bằng PDO.
  */
 
+// Thiết lập múi giờ mặc định của PHP sang giờ Việt Nam (UTC+7) cho toàn dự án
+date_default_timezone_set('Asia/Ho_Chi_Minh');
+
 /**
  * Khởi tạo và trả về kết nối PDO tới CSDL MySQL (mẫu Singleton trong phạm vi 1 HTTP request).
  */
@@ -37,6 +40,8 @@ function getConnection(): PDO
 
     // Tạo đối tượng PDO và lưu lại cho các lần gọi kế tiếp
     $connection = new PDO($dsn, $username, $password, $options);
+    // Đồng bộ múi giờ phiên kết nối MySQL sang giờ Việt Nam (UTC+7)
+    $connection->exec("SET time_zone = '+07:00'");
     return $connection;
 }
 
